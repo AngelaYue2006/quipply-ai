@@ -1,0 +1,1 @@
+ALTER TABLE `resume_imports` ADD `format_report` text;

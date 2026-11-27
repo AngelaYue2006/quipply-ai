@@ -6,7 +6,54 @@ import { useToast } from '../components/toast';
 import { navigate } from '../router';
 
 type Item = { id: string; section: string; label: string; current: string; imported: string; kind: 'new' | 'changed'; defaultChecked: boolean };
-type Review = { id: number; status: 'pending' | 'accepted' | 'discarded'; items: Item[] };
+type FormatChange = { label: string; before: string; after: string };
+type FormatReport = { model: string; changed: FormatChange[]; rejected: FormatChange[]; error: string | null };
+type Review = { id: number; status: 'pending' | 'accepted' | 'discarded'; items: Item[]; formatReport: FormatReport | null };
+
+function FormatChanges({ report }: { report: FormatReport }) {
+  if (report.error) {
+    return (
+      <p className="rounded-md border border-amber-800 bg-amber-950 px-3 py-2 text-sm text-amber-200">
+        Formatting cleanup didn't run ({report.error}). The fields below are exactly as imported.
+      </p>
+    );
+  }
+  if (report.changed.length === 0 && report.rejected.length === 0) {
+    return <p className="text-xs text-slate-400">Formatting cleanup ({report.model}) found nothing to change.</p>;
+  }
+  const rows = (list: FormatChange[]) => (
+    <ul className="mt-2 space-y-2">
+      {list.map((c, i) => (
+        <li key={i} className="text-xs">
+          <p className="font-medium text-slate-300">{c.label}</p>
+          <p className="mt-0.5 border-l-2 border-slate-800 pl-2 whitespace-pre-wrap text-slate-400">
+            <span className="text-slate-500">Before:</span> {c.before}
+            <br />
+            <span className="text-slate-500">After:</span> {c.after}
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <details className="rounded-md border border-slate-800 bg-slate-950 px-3 py-2">
+      <summary className="cursor-pointer text-sm text-slate-300">
+        Formatting cleaned up in {report.changed.length} place{report.changed.length === 1 ? '' : 's'}
+        {report.rejected.length > 0 && `; ${report.rejected.length} change${report.rejected.length === 1 ? '' : 's'} rejected because the wording changed`}
+      </summary>
+      <p className="mt-2 text-xs text-slate-400">
+        {report.model} reformatted the draft by the rubric in resume-format@1. Only changes that kept every word, number and symbol were applied.
+      </p>
+      {report.changed.length > 0 && rows(report.changed)}
+      {report.rejected.length > 0 && (
+        <>
+          <p className="mt-3 text-xs font-medium text-amber-200">Rejected (kept as imported)</p>
+          {rows(report.rejected)}
+        </>
+      )}
+    </details>
+  );
+}
 
 const SECTION_ORDER = ['identity', 'contact', 'links', 'education', 'experience', 'projects', 'skills'];
 const SECTION_TITLE: Record<string, string> = {
@@ -85,6 +132,7 @@ export function ResumeImportPage({ id }: { id: number }) {
               New fields are checked; fields that would replace something you entered are not. Nothing is saved until you click Accept.
               Work authorization, standard answers and preferences are never imported.
             </p>
+            {r.formatReport && <FormatChanges report={r.formatReport} />}
             {grouped.map(([section, items]) => (
               <Card key={section} title={SECTION_TITLE[section]}>
                 <div className="review-table"><table className="w-full text-sm">

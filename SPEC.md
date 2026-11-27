@@ -156,6 +156,20 @@ Uploading a resume can pre-fill the profile, but only as a draft you approve. Th
 
 Prompt rules: extract only what is written; never guess dates, GPA or contact details; leave a field empty rather than infer it; keep bullet text verbatim. Work authorization, standard answers and preferences are excluded from the schema entirely.
 
+**Formatting pass (added Nov 27, 2026).** Between steps 2 and 3, a second model call (`FORMAT_MODEL`, a fast model by default) reformats the draft by a rubric in `src/llm/prompts/resume-format@1.md`:
+- no bullet characters or trailing periods,
+- broken words rejoined,
+- straight quotes,
+- spaced en dash between a name and its subtitle,
+- capitalization of names kept.
+
+Code then keeps a change only if the field's content is identical: the same letters and digits in order, plus `% ~ + $ # & @` and decimal points, ignoring case, spacing, dashes, bullets, quotes, commas and periods. Other rules:
+- Bullets may be split or joined if the combined content matches.
+- Dates, URLs, email, phone, GPA, degree type, employment type and `current` are never taken from the model.
+- A section whose entry count changed is left as imported.
+
+Applied and rejected changes are stored in `resume_imports.format_report` and shown, with before and after, on the review screen. If the call fails, the unformatted draft is used and the error is shown there.
+
 Also store plain extracted text of the resume (with a PDF text library such as `pdf-parse`, no model) in `resumes.extracted_text`, for search and later matching.
 
 ## Job board

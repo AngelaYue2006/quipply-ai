@@ -23,6 +23,8 @@ const ModelId = z
 export const EditableSettings = z.object({
   matchModel: ModelId,
   importModel: ModelId,
+  /** Cleans up the formatting of an imported resume draft; code rejects any change to content. */
+  formatModel: ModelId,
   listingsUrl: z.url(),
   /** 0 means "all". */
   pullWindowDays: z.number().int().min(0).max(3650),
@@ -30,9 +32,9 @@ export const EditableSettings = z.object({
 export type EditableSettings = z.infer<typeof EditableSettings>;
 
 /** Used when .env and settings.json don't name a model. Gemini wins when GEMINI_API_KEY is set. */
-export const DEFAULT_MODELS: Record<LlmProvider, { match: string; import: string }> = {
-  gemini: { match: 'gemini-3.5-flash-lite', import: 'gemini-3.8-flash' },
-  anthropic: { match: 'claude-haiku-5-5', import: 'claude-opus-5-5' },
+export const DEFAULT_MODELS: Record<LlmProvider, { match: string; import: string; format: string }> = {
+  gemini: { match: 'gemini-3.5-flash-lite', import: 'gemini-3.8-flash', format: 'gemini-3.5-flash-lite' },
+  anthropic: { match: 'claude-haiku-5-5', import: 'claude-opus-5-5', format: 'claude-haiku-5-5' },
 };
 
 /**
@@ -81,6 +83,7 @@ function envDefaults(geminiApiKey: string): EditableSettings {
   return {
     matchModel: process.env.MATCH_MODEL || models.match,
     importModel: process.env.IMPORT_MODEL || models.import,
+    formatModel: process.env.FORMAT_MODEL || models.format,
     listingsUrl:
       process.env.LISTINGS_URL ||
       'https://raw.githubusercontent.com/SimplifyJobs/Summer2027-Internships/dev/.github/scripts/listings.json',
@@ -121,7 +124,11 @@ const KEY_NAME: Record<LlmProvider, 'ANTHROPIC_API_KEY' | 'GEMINI_API_KEY'> = { 
 /** One message per configured model whose provider has no API key in .env. */
 export function missingKeys(cfg: AppConfig): string[] {
   const out: string[] = [];
-  for (const [label, model] of [['Score match', cfg.matchModel], ['Resume import', cfg.importModel]] as const) {
+  for (const [label, model] of [
+    ['Score match', cfg.matchModel],
+    ['Resume import', cfg.importModel],
+    ['Resume formatting', cfg.formatModel],
+  ] as const) {
     const provider = providerFor(model);
     if (!provider) continue;
     const key = provider === 'gemini' ? cfg.geminiApiKey : cfg.anthropicApiKey;

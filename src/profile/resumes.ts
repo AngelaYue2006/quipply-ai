@@ -9,6 +9,7 @@ import type { AppConfig } from '../config';
 import type { LlmClient } from '../llm/client';
 import { loadPrompt, structured } from '../llm/structured';
 import { ResumeDraft, applyDraftItems, buildDraftItems, normalizeDraft } from './resume-draft';
+import { formatDraft } from './resume-format';
 import { getProfile, writeProfile } from './service';
 
 export const MAX_RESUME_BYTES = 10 * 1024 * 1024;
@@ -112,10 +113,11 @@ export async function importFromResume(db: Db, cfg: AppConfig, client: LlmClient
     documents: [{ kind: 'pdf', base64 }],
     schema: ResumeDraft,
   });
-  const draft = normalizeDraft(result.data);
+  // Second pass: clean up formatting only. Code rejects any change to content; failures keep the raw draft.
+  const formatted = await formatDraft(db, cfg, client, normalizeDraft(result.data));
   return db
     .insert(resumeImports)
-    .values({ resumeId, draft, status: 'pending', llmCallId: result.callId })
+    .values({ resumeId, draft: formatted.draft, status: 'pending', llmCallId: result.callId, formatReport: formatted.report })
     .returning({ id: resumeImports.id })
     .get();
 }
@@ -130,7 +132,14 @@ export function getImportReview(db: Db, id: number) {
   const row = getImport(db, id);
   const { data } = getProfile(db);
   const items = row.status === 'pending' ? buildDraftItems(data, ResumeDraft.parse(row.draft)) : [];
-  return { id: row.id, resumeId: row.resumeId, status: row.status, createdAt: row.createdAt, items: items.map(({ op: _op, ...rest }) => rest) };
+  return {
+    id: row.id,
+    resumeId: row.resumeId,
+    status: row.status,
+    createdAt: row.createdAt,
+    items: items.map(({ op: _op, ...rest }) => rest),
+    formatReport: row.formatReport ?? null,
+  };
 }
 
 export function acceptImport(db: Db, id: number, itemIds: string[]) {

@@ -25,6 +25,7 @@ export const settingsRoutes =
         settings: {
           matchModel: cfg.matchModel,
           importModel: cfg.importModel,
+          formatModel: cfg.formatModel,
           listingsUrl: cfg.listingsUrl,
           pullWindowDays: cfg.pullWindowDays,
         },

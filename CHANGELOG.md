@@ -1,5 +1,13 @@
 # Changelog
 
+## Resume import: formatting pass (2026-11-27)
+
+- After a resume import, a second model call reformats the draft by an editable rubric (`src/llm/prompts/resume-format@1.md`): no bullet characters or trailing periods, rejoined broken words, straight quotes, spaced en dash for name–subtitle separators, original capitalization of names.
+- Code guard (`src/profile/resume-format.ts`): a change is kept only if `contentKey` (letters, digits, `% ~ + $ # & @` and decimal points) is identical before and after. Bullets can be split or joined; locked fields (dates, URLs, email, phone, GPA, degree/employment type, current) never come from the model; a section with a different entry count is left as imported. If the call fails, the import still succeeds unformatted.
+- New setting `formatModel` (`FORMAT_MODEL`; default `gemini-3.5-flash-lite`, or `claude-haiku-5-5` without a Gemini key). Migration `0001_resume_format_report` adds `resume_imports.format_report`; the review screen lists applied and rejected changes with before/after.
+- Live check (on the real latest draft, in-memory database, nothing saved): 4.0 s; 1 change applied ("AggieMatch–Roommate Matching Website" → "AggieMatch – Roommate Matching Website"); 0 rejected. It did not straighten the curly apostrophe in "Texas’s".
+- Tests: 125 pass (9 new: content key, applied/rejected/locked/split/entry-count merges, failure fallback, import flow with two model calls).
+
 ## Matching: list evidence and score basis, `rubric@2` (2026-11-01)
 
 - **Problem:** scores on real jobs came out as 0 or 100. `gemini-3.5-flash-lite` cites several profile entries at once ("Python, TypeScript, JavaScript"); the exact-quote check rejected those, mostly on "yes" items because "no" items need no profile quote. Scores then rested on 1–2 leftover items. In three real runs, the check rejected 5, 4 and 2 items.

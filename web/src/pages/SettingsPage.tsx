@@ -6,7 +6,7 @@ import { Badge, Button, Card, Input, Label } from '../components/ui';
 import { useToast } from '../components/toast';
 import { usd } from '../format';
 
-type Settings = { matchModel: string; importModel: string; listingsUrl: string; pullWindowDays: number };
+type Settings = { matchModel: string; importModel: string; formatModel: string; listingsUrl: string; pullWindowDays: number };
 type SettingsView = {
   settings: Settings;
   dataDir: string;
@@ -67,6 +67,10 @@ export function SettingsPage() {
               <div>
                 <Label htmlFor="import-model">Resume import model</Label>
                 <Input id="import-model" {...form.register('importModel', { required: true })} />
+              </div>
+              <div>
+                <Label htmlFor="format-model">Resume formatting model</Label>
+                <Input id="format-model" {...form.register('formatModel', { required: true })} />
               </div>
               <p className="text-xs text-slate-400 sm:col-span-2">
                 Models starting with <code>gemini-</code> use Google; <code>claude-</code> uses Anthropic. Examples: gemini-3.5-flash-lite, gemini-3.8-flash, claude-haiku-5-5.
