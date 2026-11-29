@@ -10,7 +10,7 @@ export function useUpdateJobRow() {
     qc.setQueryData(['job', detail.id], detail);
     qc.setQueriesData<JobsResponse>({ queryKey: ['jobs'] }, (old) => {
       if (!old) return old;
-      const { companyUrl: _c, dateUpdated: _d, description: _desc, matchResult: _m, ...row } = detail;
+      const { companyUrl: _c, dateUpdated: _d, description: _desc, matchResult: _m, eligibilityChecks: _e, ...row } = detail;
       return { ...old, jobs: old.jobs.map((j) => (j.id === detail.id ? { ...j, ...row } : j)) };
     });
   };

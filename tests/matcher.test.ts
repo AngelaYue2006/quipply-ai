@@ -3,7 +3,7 @@ import { jobDescriptions, jobs, llmCalls } from '../src/db/schema';
 import { FakeLlmClient, LlmError } from '../src/llm/client';
 import { buildFitMessages, makeLlmFit } from '../src/match/llm-fit';
 import { NO_DESCRIPTION, NotScoredMatcher, RubricMatcher } from '../src/match/matcher';
-import { verifyQuotes } from '../src/match/quote-check';
+import { unwrapJsonEvidence, verifyQuotes } from '../src/match/quote-check';
 import { scoreJob } from '../src/match/service';
 import { getJobDetail, listJobs } from '../src/jobs/queries';
 import { saveSection, writeProfile } from '../src/profile/service';
@@ -95,6 +95,17 @@ describe('quote check', () => {
     expect(evidenceCheck('Software Engineering Intern, Acme Widgets (2025-06 - 2025-08)')).toBe(true);
   });
 
+  it('accepts evidence quoted as profile JSON, but still checks every value', () => {
+    // Real case (gemini-3.8-flash): the model quoted the JSON it was given.
+    expect(evidenceCheck('"majors": [\n        "Computer Science"\n      ]')).toBe(true);
+    expect(evidenceCheck('"name": "Python"')).toBe(true);
+    expect(evidenceCheck('"degreeType": "BS"')).toBe(true);
+    expect(evidenceCheck('"majors": ["Data Science"]')).toBe(false); // wrong value
+    expect(evidenceCheck('"name": "Kubernetes"')).toBe(false); // not in the profile
+    expect(unwrapJsonEvidence('"majors": [\n "Computer Science"\n ]')).toBe('majors: Computer Science');
+    expect(unwrapJsonEvidence('Python, TypeScript')).toBe('Python, TypeScript');
+  });
+
   it('rejects stitched evidence with a wrong value, a partial value or fields from different entries', () => {
     expect(evidenceCheck('BS Data Science')).toBe(false); // wrong major
     expect(evidenceCheck('Example State University, graduation 2026-05')).toBe(false); // wrong date
@@ -125,8 +136,10 @@ describe('RubricMatcher', () => {
     expect(result.verdict).toBe('strong');
     expect(result.strengths.map((s) => s.point)).not.toContain('Kubernetes in production');
     expect(result.warnings.join('\n')).toMatch(/1 item\(s\) quoted text/);
-    expect(result.eligibility).toEqual({ eligible: true, blockers: [] });
-    expect(db.select().from(llmCalls).get()).toMatchObject({ action: 'match_fit', promptVersion: 'match-fit@1', ok: true });
+    expect(result.eligibility).toMatchObject({ eligible: true, blockers: [] });
+    expect(result.eligibility.checks!.length).toBeGreaterThan(0);
+    expect(result.cap).toBeNull();
+    expect(db.select().from(llmCalls).get()).toMatchObject({ action: 'match_fit', promptVersion: 'match-fit@2', ok: true });
   });
 
   it('sends only education, experience, projects and skills to the model', () => {
@@ -171,6 +184,19 @@ describe('stored matches', () => {
     saveSection(db, 'skills', { languages: [{ name: 'Go' }] });
     expect(getJobDetail(db, jobId)!.matchResult!.stale).toBe(true);
     expect(listJobs(db)[0]!.match!.stale).toBe(true);
+  });
+
+  it('runs the eligibility rules live on the board, with no model call, and follows profile changes', () => {
+    const { db, jobId } = seed(null);
+    db.update(jobs).set({ sponsorship: 'U.S. Citizenship is Required' }).run();
+    const row = () => listJobs(db)[0]!;
+    expect(row().match).toBeNull(); // never scored
+    expect(row().eligibility).toMatchObject({ blockers: [{ rule: 'citizenship' }], usedDescription: false });
+    expect(getJobDetail(db, jobId)!.eligibilityChecks.find((c) => c.rule === 'citizenship')!.status).toBe('fail');
+
+    saveSection(db, 'workAuth', { ...fakeProfile().workAuth, citizenship: 'us_citizen' });
+    expect(row().eligibility.blockers).toEqual([]);
+    expect(getJobDetail(db, jobId)!.eligibilityChecks.find((c) => c.rule === 'citizenship')!.status).toBe('pass');
   });
 
   it('marks a result stale when the matcher version changes', async () => {

@@ -35,6 +35,44 @@ export const NO_SPONSORSHIP: RegExp[] = [
   /\bnot eligible for (?:visa |immigration )?sponsorship\b/i,
 ];
 
+const US = String.raw`u\.?\s?s\.?`;
+
+/**
+ * Export control: the posting clearly requires "U.S. person" status (ITAR/EAR). U.S. persons are citizens,
+ * permanent residents, and protected individuals such as refugees and asylees.
+ */
+export const US_PERSON_REQUIRED: RegExp[] = [
+  new RegExp(String.raw`\bmust (?:be|qualify as) (?:a |an )?${US} persons?\b`, 'i'),
+  new RegExp(String.raw`\b${US} persons? (?:status )?(?:is |are )?required\b`, 'i'),
+  new RegExp(String.raw`\brequires? (?:candidates |applicants )?(?:to be )?(?:a )?${US} persons?\b`, 'i'),
+  new RegExp(String.raw`\b(?:only|limited to|restricted to|open only to) ${US} persons\b`, 'i'),
+];
+
+/** Any export-control mention (ITAR, export-controlled data): a warning, never a blocker on its own. */
+export const EXPORT_CONTROL_MENTION = new RegExp(
+  String.raw`\bITAR\b|international traffic in arms|export[- ]control|export administration regulations|\b${US} persons?\b`,
+  'i',
+);
+
+/** The posting says you must still be a student after the internship. */
+export const RETURNING_TO_SCHOOL: RegExp[] = [
+  /\breturning to (?:school|campus|your (?:studies|program|university|school)|(?:a |an |your )?(?:degree|academic|university) program)\b/i,
+  /\b(?:continue|continuing|resume|resuming) (?:your |their )?(?:education|studies|degree|enrollment)\b[^.\n]{0,40}?\b(?:after|following|upon completion of) (?:the |this |your )?(?:internship|co-?op)/i,
+  /\benrolled\b[^.\n]{0,60}?\b(?:after|following|upon completion of|at the conclusion of|at the end of) (?:the |this |your )?(?:internship|co-?op)/i,
+  /\bat least one (?:more )?(?:semester|quarter|term|academic term)s? (?:of (?:school|study|coursework) )?(?:remaining|left)\b/i,
+  /\b(?:semester|quarter|term)s? (?:of (?:school|study|coursework) )?remaining (?:after|following|upon)\b/i,
+];
+
+/** "Summer 2027" → the first and last month of the term (months since year 0), or null. */
+const TERM_MONTHS: Record<string, [number, number]> = { spring: [0, 4], summer: [4, 7], fall: [8, 11], autumn: [8, 11], winter: [0, 2] };
+export function parseTerm(s: string): { start: number; end: number } | null {
+  const m = /\b(spring|summer|fall|autumn|winter)\s+(20\d\d)\b/i.exec(s);
+  if (!m) return null;
+  const [from, to] = TERM_MONTHS[m[1]!.toLowerCase()]!;
+  const year = Number(m[2]);
+  return { start: year * 12 + from, end: year * 12 + to };
+}
+
 const MONTHS = [
   ['jan', 'january'],
   ['feb', 'february'],

@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { checkEligibility } from '../src/match/eligibility';
-import { CITIZENSHIP_REQUIRED, CLEARANCE_REQUIRED, NO_SPONSORSHIP, matchesAny, parseMonthYear } from '../src/match/phrases';
+import {
+  CITIZENSHIP_REQUIRED,
+  CLEARANCE_REQUIRED,
+  NO_SPONSORSHIP,
+  RETURNING_TO_SCHOOL,
+  US_PERSON_REQUIRED,
+  matchesAny,
+  parseMonthYear,
+  parseTerm,
+} from '../src/match/phrases';
 import type { MatchInput, MatchJob } from '../src/match/types';
 import type { Profile } from '../src/shared/profile';
 import { fakeProfile } from './helpers';
@@ -21,6 +30,7 @@ const input = (description: string, j: Partial<MatchJob> = {}, p: Partial<Profil
   description,
 });
 const rules = (i: MatchInput) => checkEligibility(i).blockers.map((b) => b.rule);
+const status = (i: MatchInput, rule: string) => checkEligibility(i).checks.find((c) => c.rule === rule)?.status;
 const citizen = (c: Profile['workAuth']['citizenship']) => ({ workAuth: { ...fakeProfile().workAuth, citizenship: c } });
 
 describe('phrase lists', () => {
@@ -99,7 +109,7 @@ describe('checkEligibility', () => {
     expect(rules(input('An active Secret clearance is required.'))).toEqual(['clearance']);
     const mention = checkEligibility(input('Ability to obtain a security clearance.'));
     expect(mention.blockers).toEqual([]);
-    expect(mention.warnings).toContain('posting mentions a clearance requirement');
+    expect(mention.checks.find((c) => c.rule === 'clearance')).toMatchObject({ status: 'warn', quote: 'security clearance' });
   });
 
   it('sponsorship: blocks when the company will not sponsor and you need it', () => {
@@ -121,4 +131,72 @@ describe('checkEligibility', () => {
     expect(e.blockers).toEqual([]);
     expect(e.warnings.join(' ')).toMatch(/preferred locations/);
   });
+
+  it('export control: a clear "U.S. person" requirement blocks visa holders; a bare ITAR mention only warns', () => {
+    const text = 'Due to ITAR, applicants must be a U.S. person.';
+    expect(rules(input(text, {}, citizen('visa')))).toEqual(['export_control']);
+    expect(rules(input(text, {}, citizen('permanent_resident')))).toEqual([]);
+    expect(status(input(text, {}, citizen('permanent_resident')), 'export_control')).toBe('pass');
+    expect(status(input(text, {}, citizen('other')), 'export_control')).toBe('warn'); // refugees and asylees qualify
+    expect(status(input(text, {}, citizen('')), 'export_control')).toBe('unknown');
+    const mention = input('This role works with export-controlled technical data.', {}, citizen('visa'));
+    expect(rules(mention)).toEqual([]);
+    expect(status(mention, 'export_control')).toBe('warn');
+    expect(status(input('Ability to lawfully access information subject to US export controls.', {}, citizen('')), 'export_control')).toBe('unknown');
+    // "If you are not a U.S. person, we will apply for a license" must not block.
+    expect(rules(input('If you are not a U.S. person, we may apply for an export license.', {}, citizen('visa')))).toEqual([]);
+  });
+
+  it('student status: blocks only when the posting says you must be returning to school', () => {
+    const grad = (g: string) => ({ education: [{ ...fakeProfile().education[0]!, graduation: g }] });
+    const text = 'Candidates must be returning to school after the internship.';
+    expect(rules(input(text, {}, grad('2027-05')))).toEqual(['student_status']);
+    expect(rules(input(text, {}, grad('2028-05')))).toEqual([]);
+    expect(status(input(text, {}, grad('2028-05')), 'student_status')).toBe('pass');
+    expect(rules(input('You must have at least one semester remaining after the internship.', {}, grad('2027-08')))).toEqual(['student_status']);
+    // No statement: graduating before the term ends is a warning, not a blocker.
+    expect(rules(input('Python required.', {}, grad('2027-05')))).toEqual([]);
+    expect(status(input('Python required.', {}, grad('2027-05')), 'student_status')).toBe('warn');
+    // Several terms: the earliest one you want decides.
+    expect(status(input(text, { terms: ['Summer 2027', 'Fall 2027'] }, { ...grad('2027-10'), preferences: { ...fakeProfile().preferences, terms: ['Fall 2027'] } }), 'student_status')).toBe('fail');
+    expect(status(input(text, { terms: ['Summer 2027'] }, { ...grad('2027-12') }), 'student_status')).toBe('pass');
+  });
+
+  it('records a checklist row for every rule, including ones the posting never mentions', () => {
+    const e = checkEligibility(input('Python required.'));
+    expect(e.checks.map((c) => c.rule)).toEqual(['term', 'degree', 'student_status', 'grad_window', 'citizenship', 'export_control', 'clearance', 'sponsorship', 'location']);
+    expect(e.checks.find((c) => c.rule === 'citizenship')!.status).toBe('not_mentioned');
+    expect(e.checks.find((c) => c.rule === 'term')!.status).toBe('pass');
+    expect(e.checks.every((c) => c.source === 'rule')).toBe(true);
+  });
+
+  it('works on listing fields alone when there is no description', () => {
+    const e = checkEligibility({ ...input('', { sponsorship: 'U.S. Citizenship is Required' }), description: null });
+    expect(e.blockers.map((b) => b.rule)).toEqual(['citizenship']);
+    expect(e.checks.find((c) => c.rule === 'citizenship')!.quote).toBe('U.S. Citizenship is Required');
+  });
+});
+
+describe('term and returning-to-school phrases', () => {
+  it('parses listing terms into month ranges', () => {
+    expect(parseTerm('Summer 2027')).toEqual({ start: 2027 * 12 + 4, end: 2027 * 12 + 7 });
+    expect(parseTerm('Fall 2026')).toEqual({ start: 2026 * 12 + 8, end: 2026 * 12 + 11 });
+    expect(parseTerm('N/A')).toBeNull();
+  });
+
+  it.each([
+    ['Must be returning to school after the internship.', true],
+    ['Must be enrolled in a degree program following the internship.', true],
+    ['Students must continue their education after the co-op.', true],
+    ['At least one semester remaining after the internship.', true],
+    ['Must be enrolled in a Bachelor’s program.', false],
+    ['We welcome students from all schools.', false],
+  ])('%s → %s', (text, hit) => expect(Boolean(matchesAny(text, RETURNING_TO_SCHOOL))).toBe(hit));
+
+  it.each([
+    ['Applicants must be a U.S. person as defined by ITAR.', true],
+    ['U.S. person status is required.', true],
+    ['This position is open only to U.S. persons.', true],
+    ['If you are not a U.S. person, we may apply for an export license.', false],
+  ])('U.S. person: %s → %s', (text, hit) => expect(Boolean(matchesAny(text, US_PERSON_REQUIRED))).toBe(hit));
 });

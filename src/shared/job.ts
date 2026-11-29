@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MatchResult } from './match';
+import type { Blocker, EligibilityCheck, MatchResult } from './match';
 
 export const USER_STATUSES = ['new', 'interested', 'skipped', 'applied'] as const;
 export type UserStatus = (typeof USER_STATUSES)[number];
@@ -35,9 +35,16 @@ export type JobRow = {
     stale: boolean;
     basis?: MatchResult['basis'];
   } | null;
+  /**
+   * The code eligibility rules, run live against your current profile on every load (free, no model).
+   * Uses the description when one is saved, otherwise the listing fields only.
+   */
+  eligibility: { blockers: Blocker[]; unknown: number; usedDescription: boolean };
 };
 
 export type JobDetail = JobRow & {
+  /** Every eligibility rule and how it came out, live. */
+  eligibilityChecks: EligibilityCheck[];
   companyUrl: string;
   dateUpdated: number;
   description: { text: string | null; method: string | null; fetchedAt: number | null; error: string | null } | null;

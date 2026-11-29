@@ -11,7 +11,7 @@ import { jobDescriptions, jobs } from '../db/schema';
 import { createLlmClient } from '../llm/create';
 import { getProfile } from '../profile/service';
 import { Profile } from '../shared/profile';
-import { buildFitMessages, makeLlmFit } from './llm-fit';
+import { buildFitMessages, makeLlmFit, MATCH_PROMPT_VERSION } from './llm-fit';
 import { checkEligibility } from './eligibility';
 import { RubricMatcher } from './matcher';
 import type { MatchInput, MatchJob } from './types';
@@ -52,7 +52,7 @@ if (values.profile || values.job || values.description) {
 
 const section = (title: string) => console.log(`\n${'='.repeat(20)} ${title} ${'='.repeat(20)}\n`);
 const msg = buildFitMessages(input);
-section('SYSTEM PROMPT (match-fit@1)');
+section(`SYSTEM PROMPT (${MATCH_PROMPT_VERSION})`);
 console.log(msg.system);
 section('USER MESSAGE');
 console.log(msg.user);

@@ -1,6 +1,6 @@
 import { SCORE_CONFIG } from '../config';
-import type { FitChecklist, MatchResult, Verdict } from '../shared/match';
-import { hardKind, type Eligibility } from './eligibility';
+import type { EligibilityCheck, FitChecklist, MatchResult, Verdict } from '../shared/match';
+import { hardKind, RULE_LABELS, type Eligibility } from './eligibility';
 
 type ScoreConfig = typeof SCORE_CONFIG;
 
@@ -11,10 +11,15 @@ export function verdictFor(score: number, cfg: ScoreConfig = SCORE_CONFIG): Excl
   return 'weak';
 }
 
-/** Weighted share of met requirements, 0-100. Unclear items are left out. Null when nothing could be judged. */
-export function computeScore(fit: FitChecklist, cfg: ScoreConfig = SCORE_CONFIG): { score: number | null; judged: number } {
+type Cap = NonNullable<MatchResult['cap']>;
+
+/**
+ * Weighted share of met requirements, 0-100. Unclear items are left out. Null when nothing could be judged.
+ * cap is set only when the required-items cap actually lowered the score.
+ */
+export function computeScore(fit: FitChecklist, cfg: ScoreConfig = SCORE_CONFIG): { score: number | null; judged: number; cap: Cap | null } {
   const judged = fit.requirements.filter((r) => r.met !== 'unclear');
-  if (judged.length === 0) return { score: null, judged: 0 };
+  if (judged.length === 0) return { score: null, judged: 0, cap: null };
   let earned = 0;
   let total = 0;
   for (const r of judged) {
@@ -22,14 +27,49 @@ export function computeScore(fit: FitChecklist, cfg: ScoreConfig = SCORE_CONFIG)
     total += w;
     earned += w * cfg.values[r.met as 'yes' | 'partial' | 'no'];
   }
-  let score = Math.round((100 * earned) / total);
+  const uncapped = Math.round((100 * earned) / total);
   const requiredNo = judged.filter((r) => r.kind === 'required' && r.met === 'no').length;
-  if (requiredNo >= cfg.requiredNoCapCount) score = Math.min(score, cfg.requiredNoCap);
-  return { score, judged: judged.length };
+  if (requiredNo >= cfg.requiredNoCapCount && uncapped > cfg.requiredNoCap) {
+    return { score: cfg.requiredNoCap, judged: judged.length, cap: { limit: cfg.requiredNoCap, requiredMissing: requiredNo, uncapped } };
+  }
+  return { score: uncapped, judged: judged.length, cap: null };
 }
 
 const skillChip = (r: FitChecklist['requirements'][number]) =>
   r.met === 'partial' ? { skill: r.text, have: false, partial: true } : { skill: r.text, have: r.met === 'yes' };
+
+const modelCheck = (rule: string, status: EligibilityCheck['status'], detail: string, quote: string | null, label = RULE_LABELS[rule] ?? rule): EligibilityCheck => ({
+  rule,
+  label,
+  status,
+  detail,
+  quote,
+  source: 'model',
+});
+
+/**
+ * Checks the model judged. Field of study is fuzzy ("CS or a related field"), so the model decides it and it
+ * counts toward the score like any requirement, but it never makes a job ineligible. Hard requirements the
+ * model found that no code rule handled are listed for you to check yourself.
+ */
+export function modelChecks(elig: Eligibility, fit: FitChecklist): EligibilityCheck[] {
+  const out: EligibilityCheck[] = [];
+  const fields = fit.requirements.filter((r) => r.category === 'field_of_study');
+  if (!fields.length) out.push(modelCheck('field_of_study', 'not_mentioned', 'The posting doesn’t name a field of study.', null));
+  for (const r of fields) {
+    const you = r.profileEvidence ? ` You: “${r.profileEvidence}”.` : '';
+    if (r.met === 'yes') out.push(modelCheck('field_of_study', 'pass', `${r.text}.${you}`, r.jobQuote));
+    else if (r.met === 'partial') out.push(modelCheck('field_of_study', 'warn', `${r.text}: partly matches your major.${you} Lowers the score; never blocks.`, r.jobQuote));
+    else if (r.met === 'no') out.push(modelCheck('field_of_study', 'warn', `${r.text}: your major doesn't look like a match. Lowers the score; never blocks.`, r.jobQuote));
+    else out.push(modelCheck('field_of_study', 'unknown', `${r.text}: couldn't be judged from your profile, so it doesn't count.`, r.jobQuote));
+  }
+  for (const h of fit.hardRequirements) {
+    const kind = hardKind(`${h.text} ${h.jobQuote}`);
+    if (kind && elig.handled.has(kind)) continue;
+    out.push(modelCheck('model_flag', 'warn', `${h.text}. No rule checks this; read it yourself.`, h.jobQuote || null, kind ? RULE_LABELS[kind] ?? 'Other requirement' : 'Other requirement'));
+  }
+  return out;
+}
 
 /** Turn eligibility + a quote-checked checklist into the result the dashboard shows. */
 export function assemble(
@@ -38,16 +78,13 @@ export function assemble(
   extra: { quoteFailures: number; truncated: boolean; ignored?: MatchResult['ignored'] },
   cfg: ScoreConfig = SCORE_CONFIG,
 ): MatchResult {
-  const { score, judged } = computeScore(fit, cfg);
-  const warnings = [...elig.warnings];
+  const { score, judged, cap } = computeScore(fit, cfg);
+  // Eligibility warnings live in the checklist rows now, so they aren't repeated here.
+  const warnings: string[] = [];
   if (extra.truncated) warnings.push(`Description was longer than ${cfg.descriptionCharLimit.toLocaleString()} characters and was cut.`);
   if (extra.quoteFailures > 0)
     warnings.push(`${extra.quoteFailures} item(s) quoted text that isn't in the posting or your profile, so they were ignored.`);
   if (judged < cfg.lowConfidenceBelow) warnings.push('low confidence');
-  for (const h of fit.hardRequirements) {
-    const kind = hardKind(`${h.text} ${h.jobQuote}`);
-    if (!kind || !elig.handled.has(kind)) warnings.push(`posting mentions a ${kind?.replace('_', ' ') ?? 'hard'} requirement: "${h.jobQuote || h.text}"`);
-  }
 
   const order = { required: 0, preferred: 1 } as const;
   const skillItems = fit.requirements.filter((r) => r.category === 'skill' && r.met !== 'unclear');
@@ -55,7 +92,9 @@ export function assemble(
     status: 'scored',
     score,
     verdict: score === null ? null : verdictFor(score, cfg),
-    eligibility: { eligible: true, blockers: [] },
+    eligibility: { eligible: true, blockers: [], checks: elig.checks },
+    modelChecks: modelChecks(elig, fit),
+    cap,
     strengths: fit.requirements
       .filter((r) => r.met === 'yes')
       .map((r) => ({ point: r.text, evidence: { job: r.jobQuote, profile: r.profileEvidence ?? '' } })),

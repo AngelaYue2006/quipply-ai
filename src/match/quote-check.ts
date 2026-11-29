@@ -105,6 +105,21 @@ function builtFromEntry(phrase: string, entry: ProfileEntry): boolean {
   return reach[n] === 2;
 }
 
+/**
+ * Some models quote the profile as JSON ('"majors": ["Computer Science"]', '"name": "SQL"'). Turn that into
+ * plain "field: value" text so it is checked like any other evidence; only punctuation is removed, so every
+ * word must still be a real field name or value. Text without JSON keys is returned unchanged.
+ */
+export function unwrapJsonEvidence(s: string): string {
+  if (!/"[A-Za-z]+"\s*:/.test(s)) return s;
+  return s
+    .replace(/"([A-Za-z]+)"\s*:/g, (_, k: string) => ` ${k.replace(/([a-z])([A-Z])/g, '$1 $2')}: `)
+    .replace(/[{}[\]"]/g, ' ')
+    .replace(/\s*,\s*/g, ', ')
+    .replace(/\s+/g, ' ')
+    .replace(/^[\s,]+|[\s,]+$/g, '');
+}
+
 const stripEnds = (p: string) => p.replace(/^["'(\s]+|["'.)\s]+$/g, '').trim();
 
 /** A quote is found when every part between "..." ellipses appears in the haystack. */
@@ -163,7 +178,8 @@ export function verifyQuotes(
   const entries = profileEntries(profileSubset);
   let failed = 0;
   const ignored: IgnoredItem[] = [];
-  const requirements = fit.requirements.map((r) => {
+  const requirements = fit.requirements.map((original) => {
+    const r = original.profileEvidence === null ? original : { ...original, profileEvidence: unwrapJsonEvidence(original.profileEvidence) };
     if (r.met === 'unclear') return { ...r, profileEvidence: null };
     const jobOk = found(r.jobQuote, desc);
     const needsEvidence = r.met === 'yes' || r.met === 'partial';
@@ -182,5 +198,7 @@ export function verifyQuotes(
     });
     return { ...r, met: 'unclear' as const, profileEvidence: null };
   });
-  return { fit: { ...fit, requirements }, failed, ignored };
+  // Hard requirements are only shown for you to check, but an invented quote still shouldn't be.
+  const hardRequirements = fit.hardRequirements.filter((h) => h.jobQuote.trim() !== '' && found(h.jobQuote, desc));
+  return { fit: { ...fit, requirements, hardRequirements }, failed, ignored };
 }

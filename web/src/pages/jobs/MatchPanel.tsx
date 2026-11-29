@@ -6,6 +6,7 @@ import { VERDICT_COLOR, timeAgo } from '../../format';
 import type { JobDetail } from '../../../../src/shared/job';
 import { MATCHER_VERSION } from '../../../../src/shared/match';
 import { useUpdateJobRow } from './useJobs';
+import { EligibilityChecklist } from './EligibilityChecklist';
 
 export function MatchPanel({ job }: { job: JobDetail }) {
   const toast = useToast();
@@ -20,6 +21,7 @@ export function MatchPanel({ job }: { job: JobDetail }) {
   });
   const m = job.matchResult;
   const hasDescription = Boolean(job.description?.text);
+  const liveBlocked = job.eligibility.blockers.length > 0;
 
   const scoreButton = (label: string) => (
     <Button size="sm" variant={m && !m.stale ? 'secondary' : 'primary'} onClick={() => score.mutate()} loading={score.isPending} disabled={!hasDescription}>
@@ -34,6 +36,10 @@ export function MatchPanel({ job }: { job: JobDetail }) {
         {m ? scoreButton('Rescore') : null}
       </div>
 
+      <div className="mb-4">
+        <EligibilityChecklist job={job} />
+      </div>
+
       {score.isPending && (
         <p className="mb-2 flex items-center gap-2 text-sm text-slate-300">
           <Spinner /> Checking the posting against your profile…
@@ -43,7 +49,11 @@ export function MatchPanel({ job }: { job: JobDetail }) {
       {!m ? (
         <div className="rounded-lg border border-dashed border-slate-700 p-4 text-sm text-slate-300">
           <p className="mb-1 font-medium text-slate-200">See how this role fits you.</p>
-          <p className="mb-4 text-xs leading-relaxed text-slate-400">Compare the requirements with your profile to see strengths, gaps, and eligibility. Scoring uses a model request.</p>
+          <p className="mb-4 text-xs leading-relaxed text-slate-400">
+            {liveBlocked
+              ? 'A rule above makes you ineligible, so scoring would stop there without a model request.'
+              : 'Compare the requirements with your profile to see strengths and gaps. Scoring uses a model request.'}
+          </p>
           {scoreButton('Score match')}
           {!hasDescription && <p className="mt-2 text-xs text-slate-400">Fetch or paste the description first; jobs without one aren't scored.</p>}
         </div>
@@ -59,19 +69,9 @@ export function MatchPanel({ job }: { job: JobDetail }) {
           {m.status === 'error' && <p className="rounded-md bg-red-950 px-3 py-2 text-sm text-red-200">Scoring failed: {m.warnings[0]}</p>}
 
           {m.status === 'scored' && m.verdict === 'ineligible' && (
-            <div className="rounded-lg border border-red-800 bg-red-950 p-3">
-              <p className="text-sm font-semibold text-red-200">Ineligible</p>
-              <ul className="mt-1.5 space-y-1 text-sm text-red-200">
-                {m.eligibility.blockers.map((b) => (
-                  <li key={b.rule}>
-                    <Badge color="red" className="mr-1.5">
-                      {b.rule}
-                    </Badge>
-                    {b.detail}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <p className="text-sm text-slate-300">
+              Not scored: {m.eligibility.blockers.map((b) => b.detail).join(' ')} No model request was made.
+            </p>
           )}
 
           {m.status === 'scored' && m.verdict !== 'ineligible' && (
@@ -85,6 +85,12 @@ export function MatchPanel({ job }: { job: JobDetail }) {
                     Based on {m.basis.judged} of {m.basis.total} requirement{m.basis.total === 1 ? '' : 's'}.
                     {m.basis.judged < m.basis.total &&
                       ` The other ${m.basis.total - m.basis.judged} couldn't be judged from your profile (soft skills, or evidence not found) and don't count.`}
+                  </p>
+                )}
+                {m.cap && (
+                  <p className="w-full rounded-md bg-amber-950 px-2 py-1.5 text-xs text-amber-200">
+                    Capped at {m.cap.limit}: {m.cap.requiredMissing} required items are missing, so the score can't go higher. It would be{' '}
+                    {m.cap.uncapped} otherwise.
                   </p>
                 )}
               </div>

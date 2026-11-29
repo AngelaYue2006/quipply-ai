@@ -14,9 +14,9 @@ export function notScored(message: string): MatchResult {
 
 export function ineligible(elig: Eligibility): MatchResult {
   return {
-    ...emptyResult('scored', elig.warnings),
+    ...emptyResult('scored'),
     verdict: 'ineligible',
-    eligibility: { eligible: false, blockers: elig.blockers },
+    eligibility: { eligible: false, blockers: elig.blockers, checks: elig.checks },
   };
 }
 

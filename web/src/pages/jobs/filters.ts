@@ -13,8 +13,10 @@ export type Filters = {
   status: string;
   minScore: number | ''; 
   prefs: boolean;
+  /** Hide jobs a code eligibility rule blocks for your current profile. */
+  hideIneligible: boolean;
 };
-export const NO_FILTERS: Filters = { q: '', category: '', term: '', location: '', remote: false, ats: '', postedDays: 0, degree: '', status: 'not_skipped', minScore: '', prefs: false };
+export const NO_FILTERS: Filters = { q: '', category: '', term: '', location: '', remote: false, ats: '', postedDays: 0, degree: '', status: 'not_skipped', minScore: '', prefs: false, hideIneligible: false };
 const SUPPORTED_ATS = ['greenhouse', 'lever', 'ashby', 'workday'];
 
 export function applyFilters(jobs: JobRow[], f: Filters, profile: Profile | undefined): JobRow[] {
@@ -37,7 +39,8 @@ export function applyFilters(jobs: JobRow[], f: Filters, profile: Profile | unde
     if (cutoff && j.datePosted < cutoff) return false;
     if (f.degree && !j.degrees.includes(f.degree)) return false;
     if (f.status === 'not_skipped' ? j.userStatus === 'skipped' : f.status && j.userStatus !== f.status) return false;
-    if (f.minScore !== '' && (j.match?.status !== 'scored' || j.match.score === null || j.match.score < f.minScore)) return false;
+    if (f.hideIneligible && j.eligibility.blockers.length > 0) return false;
+    if (f.minScore !== '' &&(j.match?.status !== 'scored' || j.match.score === null || j.match.score < f.minScore)) return false;
     if (f.prefs && pr) {
       if (pr.targetRoles.length && !pr.targetRoles.includes(j.category)) return false;
       if (prefTerms.length && !j.terms.some((t) => prefTerms.includes(t.toLowerCase()) || t === 'N/A')) return false;

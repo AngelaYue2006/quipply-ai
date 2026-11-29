@@ -38,6 +38,6 @@ export function JobFilters({ filters: f, set, options, showClosed, setShowClosed
       </div>
       {f.prefs && <p className="filter-help">Using your saved categories, terms, locations, remote preference, and company exclusions.</p>}
     </div>}
-    {changed && <div className="active-filters"><span>Filtered view</span>{f.q && <span>“{f.q}”</span>}{f.category && <span>{f.category}</span>}{f.term && <span>{f.term}</span>}{f.minScore !== '' && <span>Score ≥ {f.minScore} · scored jobs only</span>}{extraCount > 0 && !expanded && <button onClick={() => setExpanded(true)}>{extraCount} more filter{extraCount === 1 ? '' : 's'}</button>}<button className="reset-filters" onClick={reset}>Reset all</button></div>}
+    {changed && <div className="active-filters"><span>Filtered view</span>{f.q && <span>“{f.q}”</span>}{f.category && <span>{f.category}</span>}{f.term && <span>{f.term}</span>}{f.minScore !== '' && <span>Score ≥ {f.minScore} · scored jobs only</span>}{f.hideIneligible && <span>Ineligible hidden</span>}{extraCount > 0 && !expanded && <button onClick={() => setExpanded(true)}>{extraCount} more filter{extraCount === 1 ? '' : 's'}</button>}<button className="reset-filters" onClick={reset}>Reset all</button></div>}
   </div>;
 }

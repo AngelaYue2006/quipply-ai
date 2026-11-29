@@ -234,7 +234,10 @@ export type MatchResult = {
   status: 'not_scored' | 'scored' | 'error';
   score: number | null;                                   // 0-100, computed in code
   verdict: 'strong' | 'good' | 'stretch' | 'weak' | 'ineligible' | null;
-  eligibility: { eligible: boolean | null; blockers: { rule: string; detail: string }[] };
+  eligibility: { eligible: boolean | null; blockers: { rule: string; detail: string }[];
+                 checks?: EligibilityCheck[] };       // every code rule and its outcome (rubric@4+)
+  modelChecks?: EligibilityCheck[];                    // field of study + hard requirements no rule handles; never block
+  cap?: { limit: number; requiredMissing: number; uncapped: number } | null;  // set when the cap lowered the score
   strengths: { point: string; evidence: { job: string; profile: string } }[];
   gaps: { point: string; severity: 'required' | 'preferred' }[];
   skills: { required: { skill: string; have: boolean; partial?: boolean }[];   // partial = met "partial"
@@ -247,12 +250,21 @@ export type MatchResult = {
               reasons: ('job_quote_not_found' | 'evidence_not_found')[] }[];  // quote-check rejects, shown under "Not counted"
 };
 
+// One checklist row. fail = blocker (code rules only); unknown = your profile doesn't answer it;
+// warn = worth checking, never blocks; pending = judged by the model when you score.
+export type EligibilityCheck = {
+  rule: string; label: string;
+  status: 'fail' | 'unknown' | 'warn' | 'pass' | 'pending' | 'not_mentioned';
+  detail: string; quote: string | null;           // the listing/posting text the rule matched
+  source: 'rule' | 'model';
+};
+
 // What the model returns (Zod schema); the model never returns a score
 export type FitChecklist = {
   requirements: {
     text: string;                                  // short paraphrase
     kind: 'required' | 'preferred';
-    category: 'skill' | 'experience' | 'education' | 'other';
+    category: 'skill' | 'experience' | 'education' | 'field_of_study' | 'other';
     met: 'yes' | 'partial' | 'no' | 'unclear';
     jobQuote: string;                              // exact words from the posting
     profileEvidence: string | null;                // exact words from the profile
@@ -262,7 +274,8 @@ export type FitChecklist = {
 };
 
 export class RubricMatcher implements Matcher {
-  version = 'rubric@3';   // rubric@1 until Nov 1, 2026; @2 and @3 loosened the quote check (see Quote check)
+  version = 'rubric@4';   // rubric@1 until Nov 1, 2026; @2 and @3 loosened the quote check (see Quote check);
+                          // @4 (Nov 27, 2026): eligibility checklist, two new rules, field of study, visible cap
   async score(input: MatchInput): Promise<MatchResult> {
     if (!input.description) return notScored('No description yet; fetch it first.');
     const elig = checkEligibility(input);           // eligibility.ts, no model
@@ -283,12 +296,16 @@ export class RubricMatcher implements Matcher {
 | `clearance` | The description requires an active security clearance and you don't have one | Description, work authorization |
 | `sponsorship` | The description says the company won't sponsor ("unable to sponsor", "will not provide sponsorship") and you need sponsorship now or later | Description, work authorization |
 | `grad_window` | The description gives a graduation range ("graduating between Dec 2026 and Jun 2027") and your expected graduation is outside it | Description, education |
+| `student_status` | The description says you must be returning to school ("returning to school after the internship", "at least one semester remaining") and you graduate before the earliest wanted listing term ends. Without that statement, graduating before the term ends is only a warning | Description, listing `terms`, education |
+| `export_control` | The description clearly requires U.S. person status ("must be a U.S. person", "open only to U.S. persons") and you're on a visa. A bare ITAR or export-control mention, or citizenship "other" (refugees and asylees qualify), is a warning | Description, work authorization |
 
 Location mismatches are a warning, not a blocker. Keep the phrase lists in one file with tests for wordings that must and must not trigger ("sponsorship is available" must not block).
 
-**Step 2 — Fit check, one model call** (`llm-fit.ts`, prompt in `src/llm/prompts/match-fit@1.md`). The model gets the job title, company and description (truncated at 15,000 characters with a warning) and only the education, experience, projects and skills sections of the profile, as JSON. It never sees contact details, work authorization, EEO answers or writing samples. Use a small model from config (`MATCH_MODEL`) and compare it against a stronger one on the labeled set before settling.
+*Added Nov 27, 2026 (`rubric@4`):* every rule records a checklist row (`checks`), including rules that passed or that the posting never mentions, with the text that triggered it. Rows that need a profile answer link to the profile. Field of study ("CS, CE or a related field") is too fuzzy for a phrase rule, so the model judges it as a `field_of_study` requirement. It counts toward the score like any other requirement and appears in the checklist marked "model", but it never makes a job ineligible; eligibility still never depends on the model. The rules also run live, with no model and no network, on every board and job load (`liveEligibility` in `src/jobs/queries.ts`, about 60 ms for 2,000 jobs), using the listing fields alone when there's no description. So there is no "check all" button: the board always shows current blockers and can hide ineligible jobs.
 
-System prompt, version 1:
+**Step 2 — Fit check, one model call** (`llm-fit.ts`, prompt in `src/llm/prompts/match-fit@2.md`; `@1` is kept for history). The model gets the job title, company and description (truncated at 15,000 characters with a warning) and only the education, experience, projects and skills sections of the profile, as JSON. It never sees contact details, work authorization, EEO answers or writing samples. Use a small model from config (`MATCH_MODEL`) and compare it against a stronger one on the labeled set before settling.
+
+System prompt, version 2 (Nov 27, 2026; adds rule 3 on categories and field of study, asks for profile values instead of JSON in evidence, and lists export control and returning-to-school as hard requirements):
 
 ```text
 You compare one job posting with one candidate profile and return a requirements
@@ -300,7 +317,18 @@ Rules:
 2. kind = "required" if the posting says required, must, minimum or basic
    qualifications, or gives no qualifier. kind = "preferred" for preferred,
    nice to have, bonus or plus.
-3. met:
+3. category:
+   - "field_of_study" when the posting names majors or fields of study
+     ("pursuing a degree in Computer Science, Computer Engineering or a related
+     field"). Make it its own item, separate from the degree level. Judge it
+     against the profile's majors and minors: "yes" if a major is named or is
+     clearly the same field (Software Engineering counts for Computer Science);
+     "partial" if it is plausibly "related" or only a minor matches; "no" if the
+     major is clearly a different field.
+   - "skill" for languages, frameworks and tools; "experience" for work or
+     project experience; "education" for degree level, coursework or GPA;
+     "other" for anything else.
+4. met:
    - "yes" only if the profile explicitly shows it. Close synonyms count
      (JS = JavaScript, Postgres = PostgreSQL); related but different things do
      not (React is not Vue, C is not C++).
@@ -308,14 +336,16 @@ Rules:
      coursework but no project).
    - "no" if the profile is specific enough to show it is missing.
    - "unclear" for soft skills or anything a profile cannot show.
-4. jobQuote: copy the exact words from the posting. profileEvidence: copy the
-   exact words from the profile, or null when met is "no" or "unclear".
-5. Put citizenship, security clearance, sponsorship, graduation-date and
-   location requirements in hardRequirements with an exact quote. Do not decide
-   eligibility.
-6. Never invent experience, skills or numbers. If the posting lists no real
+5. jobQuote: copy the exact words from the posting. profileEvidence: copy the
+   exact words of a profile value ("Computer Science", "SQL"), never JSON field
+   names, quotes or brackets; null when met is "no" or "unclear".
+6. Put citizenship, U.S. person or export-control (ITAR), security clearance,
+   sponsorship, graduation-date, returning-to-school or enrollment, and location
+   requirements in hardRequirements with an exact quote. Do not decide
+   eligibility, and do not also list them in requirements.
+7. Never invent experience, skills or numbers. If the posting lists no real
    qualifications, return an empty requirements list.
-7. summary: one or two plain sentences naming the biggest strength and the
+8. summary: one or two plain sentences naming the biggest strength and the
    biggest gap.
 Return only JSON matching the schema.
 ```
@@ -326,23 +356,27 @@ User message: `<job title="…" company="…">{description}</job>` followed by `
 
 *Changed Nov 1, 2026 (`rubric@2`):* models often cite several profile entries at once ("Python, TypeScript, SQL", "BS in Computer Science", "Software Engineering Intern at Acme"), and the exact-quote rule rejected these, which left scores resting on one or two items. Evidence now also passes when it is a list (split on commas, semicolons, slashes, "and", "&") whose every part appears in the profile as whole words ("SQL" doesn't match inside "PostgreSQL"). Parts joined by "at" or "in" must all come from the same profile entry, so a title from one job can't be paired with another job's company. A part may also be built only from whole field values of one entry, plus that entry's field names and small connectors ("BS Computer Science", "graduation 2028-05", "Operating Systems coursework"). Paraphrases, partial values, wrong values and invented entries still fail. `jobQuote` is unchanged and must still be exact.
 
+*Changed Nov 27, 2026:* some models quote the profile as the JSON they were given (`"majors": ["Computer Science"]`, `"name": "SQL"`); in a live run every such quote failed and the score fell to 0 on 2 of 9 items. Evidence with JSON keys is now unwrapped to `majors: Computer Science` (only quotes, brackets and braces are removed) and checked with the field-name rule above, so wrong or invented values still fail. Prompt v2 also asks for values instead of JSON. Each `hardRequirements` quote must appear in the description too, or it is dropped.
+
 **Step 3 — Score and verdict, in code** (`score.ts`):
 
 - Weights: required items 3, preferred 1. Values: yes 1, partial 0.5, no 0. Unclear items are left out.
 - `score = round(100 × Σ(weight × value) / Σ weight)` over the judged items.
-- Two or more required items marked "no" cap the score at 59.
+- Two or more required items marked "no" cap the score at 59. When the cap actually lowers the score, the result records `cap` and the match panel says "Capped at 59: N required items are missing. It would be X otherwise."
 - Fewer than 3 judged items add the warning "low confidence".
 - The result records `basis` (judged items out of all listed). The match panel shows "Based on X of Y requirements" and the job table shows "X of Y judged", highlighted when fewer than 3, so a score resting on one or two items is visible.
 - The result also records `ignored`: each item the quote check rejected, with what the model claimed, its quotes and why it failed. The match panel lists them in a collapsed "Not counted" section. They never count toward the score and never appear as strengths.
 - Verdict: 80+ strong, 65–79 good, 50–64 stretch, below 50 weak; `ineligible` comes only from step 1. Keep the weights and thresholds in config and tune them on your labels.
 - Strengths = items met "yes" with their evidence; gaps = items met "no" or "partial", required first; the skills checklist = items in the skill category.
-- `hardRequirements` the model found that no step-1 rule handled become warnings ("posting mentions a clearance requirement").
+- `hardRequirements` the model found that no step-1 rule handled become `modelChecks` rows ("Location: Onsite in Torrance, CA. No rule checks this; read it yourself."), never blockers. Before rubric@4 they were warnings.
+- Eligibility warnings are no longer copied into `warnings`; the checklist rows carry them.
 
 **In the app:**
 
 - **Score match** on the job panel and **Score selected** on the board. Score selected first shows the job count and an estimated cost (about 4 characters per token, prices from config) and asks to confirm; then it runs two jobs at a time with a progress bar and cancel.
 - Results are saved to `job_matches` and reused until the profile version or the matcher version changes; then the panel says "profile changed, rescore".
-- The match panel shows the score, verdict, blockers, strengths with evidence, gaps, skills checklist, summary and warnings. The board gets a sortable score column and a minimum-score filter.
+- The match panel shows the eligibility checklist first (live code rules plus the model rows from the last score, failures first, unmentioned rules on one line), then the score, verdict, cap, strengths with evidence, gaps, skills checklist, summary and warnings. The board gets a sortable score column and a minimum-score filter.
+- The board shows "Ineligible" and the blocking rules for any job the live rules block, scored or not (sorted below unscored jobs), and a "Hide ineligible (N)" toggle.
 
 **Demo and evaluation scripts:**
 

@@ -6,7 +6,8 @@ const job = (id: number, score: number | null, overrides: Partial<JobRow> = {}):
   id, company: 'Example Company', title: 'Engineering Intern', locations: ['Chicago'], terms: ['Summer 2027'],
   category: 'Software', degrees: ["Bachelor's"], sponsorship: 'Other', url: 'https://example.test/job',
   atsType: 'greenhouse', datePosted: Date.now() / 1000, active: true, userStatus: 'new', notes: '',
-  isNew: false, hasDescription: true, match: { score, status: 'scored', verdict: 'good', stale: false }, ...overrides,
+  isNew: false, hasDescription: true, match: { score, status: 'scored', verdict: 'good', stale: false },
+  eligibility: { blockers: [], unknown: 0, usedDescription: true }, ...overrides,
 });
 
 describe('job board filters', () => {
@@ -32,5 +33,12 @@ describe('job board filters', () => {
     expect(applyFilters(rows, { ...NO_FILTERS, postedDays: 5 }, undefined).map(j => j.id)).toEqual([1, 2]);
     expect(applyFilters(rows, { ...NO_FILTERS, remote: true }, undefined).map(j => j.id)).toEqual([2]);
     expect(applyFilters(rows, { ...NO_FILTERS, remote: true, location: 'Chicago' }, undefined)).toHaveLength(3);
+  });
+
+  it('hides jobs the eligibility rules block, only when asked', () => {
+    const blocked = { blockers: [{ rule: 'citizenship', detail: 'U.S. citizenship required' }], unknown: 0, usedDescription: false };
+    const rows = [job(1, 80), job(2, null, { match: null, eligibility: blocked })];
+    expect(applyFilters(rows, NO_FILTERS, undefined).map(j => j.id)).toEqual([1, 2]);
+    expect(applyFilters(rows, { ...NO_FILTERS, hideIneligible: true }, undefined).map(j => j.id)).toEqual([1]);
   });
 });

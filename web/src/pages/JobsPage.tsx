@@ -33,8 +33,24 @@ function pullText(p: PullSummary) {
 const distinct = (jobs: JobRow[], pick: (j: JobRow) => string[]) =>
   [...new Set(jobs.flatMap(pick))].filter(Boolean).sort((a, b) => a.localeCompare(b));
 
-function ScoreCell({ m }: { m: JobRow['match'] }) {
-  if (!m || m.status === 'not_scored') return <span className="text-xs text-slate-400">Not scored</span>;
+function ScoreCell({ job }: { job: JobRow }) {
+  const m = job.match;
+  const { blockers, usedDescription } = job.eligibility;
+  if (blockers.length) {
+    const why = blockers.map((b) => b.detail).join('\n');
+    return (
+      <span className="inline-flex flex-col items-start gap-1" title={`${why}\n(Checked by rules against your current profile, no model.)`}>
+        <Badge color="red">Ineligible</Badge>
+        <span className="max-w-[100px] truncate text-[11px] text-red-200">{blockers.map((b) => b.rule.replace('_', ' ')).join(', ')}</span>
+      </span>
+    );
+  }
+  if (!m || m.status === 'not_scored')
+    return (
+      <span className="text-xs text-slate-400" title={usedDescription ? undefined : 'Eligibility checked on listing fields only; fetch the description for the full check.'}>
+        Not scored
+      </span>
+    );
   if (m.status === 'error') return <Badge color="red">error</Badge>;
   const color = m.verdict ? VERDICT_COLOR[m.verdict] : 'gray';
   const b = m.verdict === 'ineligible' ? undefined : m.basis;
@@ -141,7 +157,8 @@ export function JobsPage() {
         cell: (c) => <div className="opportunity-cell"><span className="company-avatar">{c.getValue().slice(0, 2).toUpperCase()}</span><div className="min-w-0"><button className="job-title" onClick={(e) => { e.stopPropagation(); setOpenId(c.row.original.id); }}>{c.row.original.title}</button><div className="company-line"><span className="truncate">{c.getValue()}</span>{c.row.original.isNew && <span className="new-dot">New</span>}</div></div></div>,
       }),
       col.accessor((j) => j.locations.join('; '), { id: 'location', header: 'Location', cell: (c) => <div className="min-w-0"><div className="truncate text-slate-300" title={c.getValue()}>{c.getValue() || 'Not specified'}</div><div className="mt-1 truncate text-xs text-slate-400">{c.row.original.terms.join(', ')}</div></div> }),
-      col.accessor((j) => j.match?.score ?? -1, { id: 'score', header: 'Match score', cell: (c) => <ScoreCell m={c.row.original.match} />, sortDescFirst: true }),
+      // Ineligible jobs sort below unscored ones.
+      col.accessor((j) => (j.eligibility.blockers.length ? -2 : j.match?.score ?? -1), { id: 'score', header: 'Match score', cell: (c) => <ScoreCell job={c.row.original} />, sortDescFirst: true }),
       col.accessor('datePosted', { header: 'Posted', cell: (c) => <span className="text-slate-300 tabular-nums">{shortDate(c.getValue())}</span>, sortDescFirst: true }),
       col.accessor('userStatus', {
         header: 'Status',
@@ -217,6 +234,7 @@ export function JobsPage() {
   if (jobsQ.error) return <div className="p-6"><EmptyState title="Could not load your job board."><p className="mb-4">{(jobsQ.error as Error).message}</p><Button onClick={() => jobsQ.refetch()} loading={jobsQ.isFetching}>Try again</Button></EmptyState></div>;
 
   const counts = { interested: all.filter(j => j.userStatus === 'interested').length, applied: all.filter(j => j.userStatus === 'applied').length, new: all.filter(j => j.isNew).length };
+  const ineligibleCount = all.filter((j) => j.eligibility.blockers.length > 0).length;
   return (
     <div ref={scrollRef} className="jobs-page">
       <div className="page-heading">
@@ -234,7 +252,13 @@ export function JobsPage() {
         <div className="status-tabs" aria-label="Filter by status">
           {([['not_skipped', 'Explore'], ['interested', 'Interested'], ['applied', 'Applied'], ['skipped', 'Skipped'], ['', 'All jobs']] as const).map(([value, label]) => <button key={value} className={cx(filters.status === value && 'active')} aria-pressed={filters.status === value} onClick={() => set('status', value)}>{label}</button>)}
         </div>
-        <span className="results-count" aria-live="polite">{rows.length.toLocaleString()} results</span>
+        <span className="flex items-center gap-4">
+          <label className="flex items-center gap-2 text-xs whitespace-nowrap text-slate-300" title="Rules run in code against your current profile, using the listing and any saved description. No model, no cost.">
+            <input type="checkbox" className="size-4" checked={filters.hideIneligible} onChange={(e) => set('hideIneligible', e.target.checked)} />
+            Hide ineligible ({ineligibleCount.toLocaleString()})
+          </label>
+          <span className="results-count" aria-live="polite">{rows.length.toLocaleString()} results</span>
+        </span>
       </div>
       <JobFilters filters={filters} set={set} options={options} showClosed={showClosed} setShowClosed={(value) => { setShowClosed(value); setSelection({}); }} reset={resetFilters} profileAvailable={!!profileQ.data} />
       {selectedCount > 0 && (

@@ -6,7 +6,7 @@ import { FitChecklist } from '../shared/match';
 import { matchProfileSubset } from '../shared/profile';
 import type { MatchInput } from './types';
 
-export const MATCH_PROMPT_VERSION = 'match-fit@1';
+export const MATCH_PROMPT_VERSION = 'match-fit@2';
 
 const attr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
