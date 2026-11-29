@@ -1,0 +1,17 @@
+{
+  "jobPostingInfo": {
+    "id": "fake-id",
+    "title": "Compiler Software Engineering Intern - Summer 2027",
+    "jobDescription": "<p>Example Corp builds fictional software for fictional customers. This is a test fixture and describes no real job.</p><p><b>Responsibilities</b></p><ul><li>Build and test backend services in Python and Go used by millions of fictional users.</li><li>Review code and join design discussions with your team.</li><li>Improve reliability and observability of production systems.</li></ul><p><b>Basic Qualifications</b></p><ul><li>Currently pursuing a Bachelor's or Master's degree in Computer Science or a related field.</li><li>Experience with at least one programming language such as Python, Go or Java.</li></ul>",
+    "location": "US, WA, Redmond",
+    "timeType": "Full time",
+    "jobReqId": "JR0000001",
+    "canApply": true,
+    "country": {
+      "descriptor": "United States of America"
+    }
+  },
+  "hiringOrganization": {
+    "name": "Example Corp"
+  }
+}

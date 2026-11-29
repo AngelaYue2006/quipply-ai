@@ -1,0 +1,13 @@
+{
+  "items": [
+    {
+      "Id": "210000001",
+      "Title": "Software Engineer Program Intern",
+      "ExternalDescriptionStr": "<p>Example Bank is a fictional firm. This posting is a test fixture and describes no real job.</p><p>Interns join a team for ten weeks and ship real features.</p>",
+      "ExternalResponsibilitiesStr": "<ul><li>Develop and test internal tools in Java and Python.</li><li>Collaborate with engineers and product owners.</li></ul>",
+      "ExternalQualificationsStr": "<ul><li>Currently enrolled in a Bachelor's or Master's program in Computer Science.</li><li>Knowledge of data structures and algorithms.</li></ul>",
+      "ShortDescriptionStr": "Short blurb"
+    }
+  ],
+  "hasMore": false
+}

@@ -118,7 +118,7 @@ Eight tables in one SQLite file. Every table has `id`, `created_at`, `updated_at
 | `resume_imports` | Drafts from resume import | resume\_id, draft (JSON), status (pending / accepted / discarded), llm\_call\_id |
 | `job_pulls` | One row per Pull jobs click | source, started\_at, finished\_at, added, updated, closed, error, etag |
 | `jobs` | One row per posting | source, source\_listing\_id (unique with source), company, company\_url, title, locations\[\], terms\[\], category, degrees\[\], sponsorship, url, ats\_type, date\_posted, date\_updated, active, first\_seen\_pull\_id, last\_seen\_pull\_id, user\_status (new / interested / skipped / applied), notes |
-| `job_descriptions` | Fetched description text | job\_id, text, html (optional), method (greenhouse\_api / lever\_api / ashby\_api / readability), fetched\_at, error |
+| `job_descriptions` | Fetched description text | job\_id, text, html (optional), method (greenhouse\_api / lever\_api / ashby\_api / workday\_api / oracle\_api / json\_ld / readability / manual), fetched\_at, error |
 | `job_matches` | Match results | job\_id, profile\_version, matcher\_version, status (not\_scored / scored / error), result (JSON matching `MatchResult`), computed\_at |
 | `llm_calls` | Audit of every model call | action, model, prompt\_version, input\_tokens, output\_tokens, cost\_usd, duration\_ms, ok, error |
 
@@ -208,9 +208,13 @@ The listings file has no description text, and matching needs it. Descriptions a
 | Greenhouse | Public Job Board API: `boards-api.greenhouse.io/v1/boards/<board>/jobs/<id>` (board and id parsed from the URL) |
 | Lever | Public postings API: `api.lever.co/v0/postings/<company>/<posting id>` |
 | Ashby | Public posting API for the job board (check Ashby's docs for the endpoint) |
-| Everything else, including Workday | Fetch the posting URL, extract the main text with `@mozilla/readability`; if the result is under about 500 characters, mark it `error: needs_browser` |
+| Workday | The page's own JSON feed: `<host>/wday/cxs/<tenant>/<site>/job/<path>` → `jobPostingInfo.jobDescription` (tenant, site and path parsed from the URL; locale prefix and `/apply` dropped) |
+| Oracle Recruiting Cloud (JPMorgan Chase and others on `*.oraclecloud.com/hcmUI/CandidateExperience`) | `<host>/hcmRestApi/resources/latest/recruitingCEJobRequisitionDetails` with `finder=ById;Id="<id>",siteNumber=<site>` → description, responsibilities and qualifications |
+| Everything else | Fetch the page, then try in order: schema.org `JobPosting` JSON-LD; `@mozilla/readability` on the page with navigation and cookie banners removed; the best description-style block. If the result is under about 500 characters or does not read like a posting, report why (see below) |
 
-Store plain text (HTML stripped, whitespace normalized) in `job_descriptions`. Workday and other JavaScript-rendered pages may often need a real browser; those can be handled in V2 once Playwright exists. Show the error state in the UI with an "Open posting" link and a box to paste the description manually.
+A redirect that lands on a recognised platform is re-routed to that platform's fetcher, and if an ATS API is blocked or down the posting page is tried before giving up. Every request has a 20 second timeout so one stalled site cannot hold up the queue. Failures are reported as one of: `not_found`, `expired`, `blocked` (never bypassed), `unsupported`, `network`, `timeout`, `needs_browser`, `no_description`, `http_error`. A failed refresh keeps the earlier text.
+
+Store plain text (HTML stripped, whitespace normalized) in `job_descriptions`. Pages that render their text with JavaScript and have no feed we recognise may still need a real browser; those can be handled once Playwright exists. Show the error state in the UI with an "Open posting" link and a box to paste the description manually.
 
 ## Matching
 
