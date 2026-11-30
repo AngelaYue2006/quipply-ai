@@ -13,6 +13,9 @@ const METHOD_LABEL: Record<string, string> = {
   greenhouse_api: 'Greenhouse API',
   lever_api: 'Lever API',
   ashby_api: 'Ashby API',
+  workday_api: 'Workday',
+  oracle_api: 'the careers site API',
+  json_ld: 'the posting page data',
   readability: 'the posting page',
   manual: 'pasted by you',
 };

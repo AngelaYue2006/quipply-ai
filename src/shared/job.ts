@@ -7,7 +7,7 @@ export type UserStatus = (typeof USER_STATUSES)[number];
 export const ATS_TYPES = ['workday', 'greenhouse', 'lever', 'ashby', 'oracle', 'icims', 'smartrecruiters', 'other'] as const;
 export type AtsType = (typeof ATS_TYPES)[number];
 
-export const DESCRIPTION_METHODS = ['greenhouse_api', 'lever_api', 'ashby_api', 'readability', 'manual'] as const;
+export const DESCRIPTION_METHODS = ['greenhouse_api', 'lever_api', 'ashby_api', 'workday_api', 'oracle_api', 'json_ld', 'readability', 'manual'] as const;
 export type DescriptionMethod = (typeof DESCRIPTION_METHODS)[number];
 
 /** One row of the job table, as sent to the dashboard. */

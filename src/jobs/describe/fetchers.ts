@@ -1,28 +1,32 @@
 import { Readability } from '@mozilla/readability';
 import type { DescriptionMethod } from '../../shared/job';
-import { USER_AGENT } from '../http';
-import { decodeEntities, htmlToText, normalizeText, quietDom } from './html';
+import { USER_AGENT, readJson, readText, request, requestOk } from '../http';
+import { DescribeError, hostOf, statusError } from './errors';
+import {
+  decodeEntities,
+  extractJobPostingJsonLd,
+  htmlToText,
+  looksBlocked,
+  looksClosed,
+  looksLikeJobText,
+  normalizeText,
+  pickDescriptionBlock,
+  quietDom,
+  stripChrome,
+} from './html';
 
 export type Fetched = { text: string; html: string | null; method: DescriptionMethod };
 export type Fetcher = typeof fetch;
-
-export class DescribeError extends Error {
-  constructor(
-    message: string,
-    readonly code: 'needs_browser' | 'not_found' | 'http_error',
-  ) {
-    super(message);
-  }
-}
+export { DescribeError };
 
 /** Below this many characters, a Readability result is probably a JavaScript shell, not the posting. */
 export const MIN_READABLE_CHARS = 500;
+/** Structured (JSON-LD) descriptions are deliberate, so a shorter one is still trustworthy. */
+export const MIN_STRUCTURED_CHARS = 200;
 
 async function getJson(fetchImpl: Fetcher, url: string): Promise<unknown> {
-  const res = await fetchImpl(url, { headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' } });
-  if (res.status === 404) throw new DescribeError('The posting was not found (it may be closed).', 'not_found');
-  if (!res.ok) throw new DescribeError(`HTTP ${res.status} from ${new URL(url).host}`, 'http_error');
-  return res.json();
+  const res = await requestOk(fetchImpl, url, { headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' } });
+  return readJson(res, url);
 }
 
 // ---------- Greenhouse: boards-api.greenhouse.io/v1/boards/<board>/jobs/<id> (verified 2026-11-01) ----------
@@ -120,21 +124,193 @@ export async function fetchAshby(fetchImpl: Fetcher, ref: { board: string; jobId
   return { text, html, method: 'ashby_api' };
 }
 
-// ---------- Anything else: fetch the page and extract the main text with Readability ----------
+// ---------- Workday: <tenant>.wd<N>.myworkdayjobs.com/wday/cxs/<tenant>/<site>/job/<path> ----------
+// The posting page is a JavaScript app, but it loads its content from this public JSON endpoint.
+// Shape per Workday career-site scrapers' docs (jobPostingInfo.jobDescription is HTML); not yet checked live.
 
-export async function fetchReadable(fetchImpl: Fetcher, url: string): Promise<Fetched> {
-  const res = await fetchImpl(url, { headers: { 'User-Agent': USER_AGENT, Accept: 'text/html' }, redirect: 'follow' });
-  if (res.status === 404) throw new DescribeError('The posting page was not found (it may be closed).', 'not_found');
-  if (!res.ok) throw new DescribeError(`HTTP ${res.status} from ${new URL(url).host}`, 'http_error');
-  const page = await res.text();
-  const doc = quietDom(page, res.url || url).window.document;
-  const article = new Readability(doc).parse();
+export type WorkdayRef = { origin: string; tenant: string; site: string; jobPath: string };
+
+const LOCALE = /^[a-z]{2}([-_][A-Za-z]{2,4})?$/;
+
+export function parseWorkdayUrl(raw: string): WorkdayRef | null {
+  let u: URL;
+  try {
+    u = new URL(raw);
+  } catch {
+    return null;
+  }
+  const host = u.hostname.toLowerCase();
+  let parts = u.pathname.split('/').filter(Boolean);
+  if (parts[0] && LOCALE.test(parts[0])) parts = parts.slice(1);
+  // Everything from "apply" on is the application form, not part of the posting path.
+  const applyAt = parts.indexOf('apply');
+  if (applyAt >= 0) parts = parts.slice(0, applyAt);
+
+  let tenant: string;
+  let site: string | undefined;
+  let rest: string[];
+  if (/\.myworkdayjobs\.com$/.test(host)) {
+    tenant = host.split('.')[0]!;
+    [site] = parts;
+    rest = parts.slice(1);
+  } else if (/(^|\.)myworkdaysite\.com$/.test(host)) {
+    // wd5.myworkdaysite.com/recruiting/<tenant>/<site>/job/...
+    if (parts[0] !== 'recruiting' || parts.length < 3) return null;
+    tenant = parts[1]!;
+    site = parts[2]!;
+    rest = parts.slice(3);
+  } else {
+    return null;
+  }
+  if (!site || rest[0] !== 'job' || rest.length < 2) return null;
+  return { origin: u.origin, tenant, site, jobPath: rest.slice(1).join('/') };
+}
+
+type WorkdayDetail = { jobPostingInfo?: { title?: string; jobDescription?: string } };
+
+export async function fetchWorkday(fetchImpl: Fetcher, ref: WorkdayRef): Promise<Fetched> {
+  const url = `${ref.origin}/wday/cxs/${ref.tenant}/${ref.site}/job/${ref.jobPath}`;
+  const data = (await getJson(fetchImpl, url).catch((e) => {
+    // The detail endpoint answers 404 or 422 for a requisition that no longer exists.
+    if (e instanceof DescribeError && e.code === 'http_error' && /HTTP 422/.test(e.message)) {
+      throw new DescribeError('Workday no longer has this posting. It has probably been closed or removed.', 'expired');
+    }
+    throw e;
+  })) as WorkdayDetail;
+  const info = data?.jobPostingInfo;
+  if (!info) throw new DescribeError('Workday no longer has this posting. It has probably been closed or removed.', 'expired');
+  if (!info.jobDescription) throw new DescribeError('Workday returned the posting without a description.', 'no_description');
+  const html = info.jobDescription;
+  const text = htmlToText(html);
+  if (!text) throw new DescribeError('Workday returned the posting without a description.', 'no_description');
+  return { text, html, method: 'workday_api' };
+}
+
+// ---------- Oracle Recruiting Cloud (JPMorgan Chase, Nokia, Molina, ...): <host>/hcmUI/CandidateExperience ----------
+// Public candidate-experience pages call hcmRestApi/.../recruitingCEJobRequisitionDetails. Field names
+// (ExternalDescriptionStr etc.) are from Oracle's REST docs; the finder syntax is not yet checked live.
+
+export type OracleRef = { origin: string; site: string; requisitionId: string };
+
+export function parseOracleUrl(raw: string): OracleRef | null {
+  let u: URL;
+  try {
+    u = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (!/\.oraclecloud\.com$/i.test(u.hostname)) return null;
+  const m = /\/hcmUI\/CandidateExperience\/[^/]+\/sites\/([^/]+)\/(?:job|requisitions\/preview)\/(\d+)/i.exec(u.pathname);
+  if (!m) return null;
+  return { origin: u.origin, site: m[1]!, requisitionId: m[2]! };
+}
+
+type OracleDetail = {
+  items?: {
+    Title?: string;
+    ExternalDescriptionStr?: string | null;
+    ExternalResponsibilitiesStr?: string | null;
+    ExternalQualificationsStr?: string | null;
+    ShortDescriptionStr?: string | null;
+  }[];
+};
+
+export async function fetchOracle(fetchImpl: Fetcher, ref: OracleRef): Promise<Fetched> {
+  const finder = `ById;Id=%22${ref.requisitionId}%22,siteNumber=${encodeURIComponent(ref.site)}`;
+  const url = `${ref.origin}/hcmRestApi/resources/latest/recruitingCEJobRequisitionDetails?expand=all&onlyData=true&finder=${finder}`;
+  const data = (await getJson(fetchImpl, url)) as OracleDetail;
+  const item = data?.items?.[0];
+  if (!item) throw new DescribeError('This posting is no longer on the careers site. It has probably been closed.', 'expired');
+
+  const sections: [string | null, string | null | undefined][] = [
+    [null, item.ExternalDescriptionStr ?? item.ShortDescriptionStr],
+    ['Responsibilities', item.ExternalResponsibilitiesStr],
+    ['Qualifications', item.ExternalQualificationsStr],
+  ];
+  const htmlParts: string[] = [];
+  let seen = '';
+  for (const [heading, body] of sections) {
+    if (!body || !body.trim()) continue;
+    const t = htmlToText(body);
+    // Many tenants repeat the responsibilities and qualifications inside the main description.
+    if (seen && t.length > 40 && seen.includes(t.slice(0, 60))) continue;
+    seen += `\n${t}`;
+    htmlParts.push(heading ? `<h3>${heading}</h3>${body}` : body);
+  }
+  const html = htmlParts.join('\n');
+  const text = htmlToText(html);
+  if (!text) throw new DescribeError('The careers site returned this posting without a description.', 'no_description');
+  return { text, html, method: 'oracle_api' };
+}
+
+// ---------- Anything else: fetch the page, then JSON-LD, Readability and description-block heuristics ----------
+
+export type Page = { html: string; finalUrl: string };
+
+/** GET a posting page, following redirects, and report where it ended up. */
+export async function fetchPage(fetchImpl: Fetcher, url: string): Promise<Page> {
+  const res = await request(fetchImpl, url, {
+    headers: { 'User-Agent': USER_AGENT, Accept: 'text/html,application/xhtml+xml' },
+    redirect: 'follow',
+  });
+  const finalUrl = res.url || url;
+  if (!res.ok) throw statusError(res.status, hostOf(finalUrl));
+  const type = res.headers.get('content-type') ?? '';
+  if (type && !/html|xml|text\/plain/i.test(type)) {
+    throw new DescribeError(`This link opens a ${type.split(';')[0]} file, not a web page, so there is no description to read.`, 'unsupported');
+  }
+  return { html: await readText(res, url), finalUrl };
+}
+
+/** Pull the posting text out of a page: JSON-LD JobPosting first, then Readability, then description blocks. */
+export function extractFromPage(page: Page, requestedUrl: string): Fetched {
+  const host = hostOf(page.finalUrl);
+  const structured = extractJobPostingJsonLd(quietDom(page.html, page.finalUrl).window.document);
+  if (structured && structured.text.length >= MIN_STRUCTURED_CHARS) {
+    return { text: structured.text, html: structured.html, method: 'json_ld' };
+  }
+
+  const readDoc = quietDom(page.html, page.finalUrl).window.document;
+  const blockDoc = quietDom(page.html, page.finalUrl).window.document;
+  stripChrome(readDoc);
+  stripChrome(blockDoc);
+  const article = new Readability(readDoc).parse();
   const text = article?.content ? htmlToText(article.content) : '';
-  if (text.length < MIN_READABLE_CHARS) {
+  if (text.length >= MIN_READABLE_CHARS && looksLikeJobText(text)) {
+    return { text, html: article?.content ?? null, method: 'readability' };
+  }
+  const block = pickDescriptionBlock(blockDoc, 300);
+  if (block) return { text: block.text, html: block.html, method: 'readability' };
+
+  // Nothing usable. Work out why, so the message is specific.
+  const visible = htmlToText(quietDom(page.html, page.finalUrl).window.document.body.innerHTML);
+  if (looksBlocked(visible)) {
+    throw new DescribeError(`${host} showed a bot check instead of the posting. Open it yourself and paste the description.`, 'blocked');
+  }
+  const expiredByDate = structured?.validThrough != null && structured.validThrough < Date.now();
+  if (expiredByDate || looksClosed(visible)) {
+    throw new DescribeError(`${host} says this posting is closed or no longer available.`, 'expired');
+  }
+  let sentHome = false;
+  try {
+    const wanted = new URL(requestedUrl);
+    const landed = new URL(page.finalUrl);
+    sentHome = landed.pathname.replace(/\/+$/, '') === '' && wanted.pathname.replace(/\/+$/, '') !== '';
+  } catch {
+    // unparseable URLs never reach here, but stay safe
+  }
+  if (sentHome) {
+    throw new DescribeError(`${host} redirected this link to its home page, which usually means the posting was closed or removed.`, 'expired');
+  }
+  if (visible.length < 1500) {
     throw new DescribeError(
-      'This page needs a real browser to render its description. Open the posting and paste the description instead.',
+      'This page builds its description with JavaScript and offers no public data feed. Open the posting and paste the description instead.',
       'needs_browser',
     );
   }
-  return { text, html: article?.content ?? null, method: 'readability' };
+  throw new DescribeError(`Loaded the page on ${host}, but could not find a job description in it. Open the posting and paste the description instead.`, 'no_description');
+}
+
+export async function fetchReadable(fetchImpl: Fetcher, url: string): Promise<Fetched> {
+  return extractFromPage(await fetchPage(fetchImpl, url), url);
 }
