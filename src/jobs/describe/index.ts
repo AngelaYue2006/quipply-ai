@@ -2,16 +2,19 @@ import { eq } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import { jobDescriptions, jobs } from '../../db/schema';
 import { politely } from '../http';
+import { BrowserMissingError, type RenderPage } from '../../browser/render';
 import {
   DescribeError,
   extractFromPage,
   fetchAshby,
+  fetchBamboo,
   fetchGreenhouse,
   fetchLever,
   fetchOracle,
   fetchPage,
   fetchWorkday,
   parseAshbyUrl,
+  parseBambooUrl,
   parseGreenhouseUrl,
   parseLeverUrl,
   parseOracleUrl,
@@ -33,18 +36,45 @@ function dedicatedFetcher(url: string, fetchImpl: Fetcher): (() => Promise<Fetch
   if (wd) return () => fetchWorkday(fetchImpl, wd);
   const oracle = parseOracleUrl(url);
   if (oracle) return () => fetchOracle(fetchImpl, oracle);
+  const bamboo = parseBambooUrl(url);
+  if (bamboo) return () => fetchBamboo(fetchImpl, bamboo);
   return null;
+}
+
+/** Page results that a JavaScript-rendered copy of the same page might fix. Blocks and closed postings never retry. */
+const RENDER_RETRY_CODES = new Set(['needs_browser', 'no_description']);
+
+/**
+ * Last automatic step: open the page in a headless browser so its JavaScript can build the posting, then
+ * extract from that. A bot check, closed posting or empty page still fails with its own reason.
+ */
+async function renderAndExtract(render: RenderPage, url: string, pageError: DescribeError): Promise<Fetched> {
+  let rendered;
+  try {
+    rendered = await render(url);
+  } catch (err) {
+    if (err instanceof BrowserMissingError) {
+      throw new DescribeError(
+        `${pageError.message} (The app can read pages like this in a browser, but it isn't installed: run "pnpm exec playwright install chromium".)`,
+        pageError.code,
+      );
+    }
+    throw pageError;
+  }
+  const got = extractFromPage(rendered, url);
+  return { ...got, method: 'browser' };
 }
 
 /** Failures where the posting page itself may still work (an API was blocked, down or empty). */
 const PAGE_FALLBACK_CODES = new Set(['http_error', 'blocked', 'no_description']);
 
 /**
- * Retrieval order: (1) the company's ATS API, (2) JobPosting JSON-LD, (3) generic HTML extraction.
+ * Retrieval order: (1) the company's ATS API, (2) JobPosting JSON-LD, (3) generic HTML extraction,
+ * (4) the same extraction on a browser-rendered copy (only when `render` is given and the plain page had no text).
  * Steps 2 and 3 live in extractFromPage. Anything that still fails is reported with a specific reason
  * so the user can paste the description (the manual last resort).
  */
-export async function retrieveDescription(url: string, fetchImpl: Fetcher): Promise<Fetched> {
+export async function retrieveDescription(url: string, fetchImpl: Fetcher, render: RenderPage | null = null): Promise<Fetched> {
   const dedicated = dedicatedFetcher(url, fetchImpl);
   let firstError: DescribeError | null = null;
   if (dedicated) {
@@ -69,7 +99,12 @@ export async function retrieveDescription(url: string, fetchImpl: Fetcher): Prom
         }
       }
     }
-    return extractFromPage(page, url);
+    try {
+      return extractFromPage(page, url);
+    } catch (err) {
+      if (!render || !(err instanceof DescribeError) || !RENDER_RETRY_CODES.has(err.code)) throw err;
+      return await renderAndExtract(render, page.finalUrl, err);
+    }
   } catch (err) {
     // Report the dedicated API's failure when the page fallback has nothing better to say.
     if (firstError && err instanceof DescribeError && ['needs_browser', 'no_description', 'http_error'].includes(err.code)) throw firstError;
@@ -78,8 +113,8 @@ export async function retrieveDescription(url: string, fetchImpl: Fetcher): Prom
 }
 
 /** One request at a time with a gap between them; each is bounded by a timeout, so none can stall the queue. */
-export async function fetchDescriptionForUrl(url: string, fetchImpl: Fetcher = fetch): Promise<Fetched> {
-  return politely(() => retrieveDescription(url, fetchImpl));
+export async function fetchDescriptionForUrl(url: string, fetchImpl: Fetcher = fetch, render: RenderPage | null = null): Promise<Fetched> {
+  return politely(() => retrieveDescription(url, fetchImpl, render));
 }
 
 function hasText(db: Db, jobId: number): boolean {
@@ -94,11 +129,11 @@ function upsert(db: Db, jobId: number, values: Partial<typeof jobDescriptions.$i
 }
 
 /** Fetch and store one job's description. On failure the error is stored and any earlier text is kept. */
-export async function fetchAndStoreDescription(db: Db, jobId: number, fetchImpl: Fetcher = fetch) {
+export async function fetchAndStoreDescription(db: Db, jobId: number, fetchImpl: Fetcher = fetch, render: RenderPage | null = null) {
   const job = db.select({ url: jobs.url }).from(jobs).where(eq(jobs.id, jobId)).get();
   if (!job) throw new DescribeError('Job not found.', 'not_found');
   try {
-    const got = await fetchDescriptionForUrl(job.url, fetchImpl);
+    const got = await fetchDescriptionForUrl(job.url, fetchImpl, render);
     upsert(db, jobId, { text: got.text, html: got.html, method: got.method, fetchedAt: Date.now(), error: null });
     return { ok: true as const, method: got.method, length: got.text.length };
   } catch (err) {

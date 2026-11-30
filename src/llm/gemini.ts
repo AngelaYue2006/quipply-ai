@@ -1,13 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
-import { z } from 'zod';
-import { LlmError, type LlmClient, type LlmRequest, type LlmResponse } from './client';
-
-/** JSON Schema for Gemini's structured output. Gemini supports a subset; our schemas only use the basics. */
-export function geminiJsonSchema(schema: z.ZodType): Record<string, unknown> {
-  const json = z.toJSONSchema(schema, { io: 'output' }) as Record<string, unknown>;
-  delete json.$schema;
-  return json;
-}
+import { LlmError, jsonSchemaOf, type LlmClient, type LlmRequest, type LlmResponse } from './client';
 
 /**
  * The request body for interactions.create(). Kept separate so tests can check it without a network call.
@@ -29,7 +21,7 @@ export function buildGeminiParams(req: LlmRequest) {
     model: req.model,
     system_instruction: req.system,
     input: steps,
-    response_format: { type: 'text' as const, mime_type: 'application/json', schema: geminiJsonSchema(req.schema) },
+    response_format: { type: 'text' as const, mime_type: 'application/json', schema: jsonSchemaOf(req.schema) },
     generation_config: { max_output_tokens: req.maxTokens },
     // Don't keep the profile, resume or job text on Google's servers after the call.
     store: false,

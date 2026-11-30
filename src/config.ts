@@ -5,19 +5,20 @@ import { z } from 'zod';
 
 loadDotenv({ quiet: true });
 
-export type LlmProvider = 'anthropic' | 'gemini';
+export type LlmProvider = 'anthropic' | 'gemini' | 'tamu';
 
-/** The provider is chosen from the model ID: claude-* goes to Anthropic, gemini-* to Google. */
+/** The provider is chosen from the model ID: claude-* goes to Anthropic, gemini-* to Google, protected.* to TAMU AI Chat. */
 export function providerFor(model: string): LlmProvider | null {
   if (model.startsWith('claude-')) return 'anthropic';
   if (model.startsWith('gemini-')) return 'gemini';
+  if (model.startsWith('protected.')) return 'tamu';
   return null;
 }
 
 const ModelId = z
   .string()
   .min(1)
-  .refine((m) => providerFor(m) !== null, 'Use a model ID that starts with "claude-" or "gemini-".');
+  .refine((m) => providerFor(m) !== null, 'Use a model ID that starts with "claude-", "gemini-" or "protected." (TAMU).');
 
 /** Settings the owner can change on the Settings screen. Saved in <DATA_DIR>/settings.json, overriding .env. */
 export const EditableSettings = z.object({
@@ -25,16 +26,24 @@ export const EditableSettings = z.object({
   importModel: ModelId,
   /** Cleans up the formatting of an imported resume draft; code rejects any change to content. */
   formatModel: ModelId,
+  /** The constrained apply agent: maps form questions the rules don't recognize to answer sources (never values). */
+  applyModel: ModelId,
   listingsUrl: z.url(),
   /** 0 means "all". */
   pullWindowDays: z.number().int().min(0).max(3650),
+  /** Marking a job Interested fetches its description (if missing) and scores it: one model call per job. */
+  autoScoreInterested: z.boolean(),
 });
 export type EditableSettings = z.infer<typeof EditableSettings>;
 
-/** Used when .env and settings.json don't name a model. Gemini wins when GEMINI_API_KEY is set. */
-export const DEFAULT_MODELS: Record<LlmProvider, { match: string; import: string; format: string }> = {
-  gemini: { match: 'gemini-3.5-flash-lite', import: 'gemini-3.8-flash', format: 'gemini-3.5-flash-lite' },
-  anthropic: { match: 'claude-haiku-5-5', import: 'claude-opus-5-5', format: 'claude-haiku-5-5' },
+/** Used when .env and settings.json don't name a model. TAMU wins when TAMU_CHAT_API_KEY is set, then Gemini. */
+export const DEFAULT_MODELS: Record<LlmProvider, { match: string; import: string; format: string; apply: string }> = {
+  gemini: { match: 'gemini-3.5-flash-lite', import: 'gemini-3.8-flash', format: 'gemini-3.5-flash-lite', apply: 'gemini-3.8-flash' },
+  anthropic: { match: 'claude-haiku-5-5', import: 'claude-opus-5-5', format: 'claude-haiku-5-5', apply: 'claude-sonnet-5-5' },
+  // Picked from TAMU's live model list (2026-11-18). The API publishes no prices, so cost is logged as $0.
+  // Formatting uses the same model as matching: it's the one whose JSON-schema output was checked live.
+  // Apply: protected.Claude-Sonnet-5, still in the live list on 2026-11-30.
+  tamu: { match: 'protected.gemini-3.5-flash', import: 'protected.Claude-Sonnet-5', format: 'protected.gemini-3.5-flash', apply: 'protected.Claude-Sonnet-5' },
 };
 
 /**
@@ -76,18 +85,21 @@ export type AppConfig = EditableSettings & {
   token: string;
   anthropicApiKey: string;
   geminiApiKey: string;
+  tamuChatApiKey: string;
 };
 
-function envDefaults(geminiApiKey: string): EditableSettings {
-  const models = DEFAULT_MODELS[geminiApiKey ? 'gemini' : 'anthropic'];
+function envDefaults(keys: { gemini: string; tamu: string }): EditableSettings {
+  const models = DEFAULT_MODELS[keys.tamu ? 'tamu' : keys.gemini ? 'gemini' : 'anthropic'];
   return {
     matchModel: process.env.MATCH_MODEL || models.match,
     importModel: process.env.IMPORT_MODEL || models.import,
     formatModel: process.env.FORMAT_MODEL || models.format,
+    applyModel: process.env.APPLY_MODEL || models.apply,
     listingsUrl:
       process.env.LISTINGS_URL ||
       'https://raw.githubusercontent.com/SimplifyJobs/Summer2027-Internships/dev/.github/scripts/listings.json',
     pullWindowDays: Number(process.env.PULL_WINDOW_DAYS ?? 7),
+    autoScoreInterested: true,
   };
 }
 
@@ -104,8 +116,9 @@ export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     if (parsed.success) saved = parsed.data;
   }
   const geminiApiKey = overrides.geminiApiKey ?? (process.env.GEMINI_API_KEY ?? '').trim();
+  const tamuChatApiKey = overrides.tamuChatApiKey ?? (process.env.TAMU_CHAT_API_KEY ?? '').trim();
   return {
-    ...envDefaults(geminiApiKey),
+    ...envDefaults({ gemini: geminiApiKey, tamu: tamuChatApiKey }),
     ...saved,
     port: Number(process.env.PORT ?? 4317),
     devWebPort: Number(process.env.DEV_WEB_PORT ?? 5173),
@@ -115,11 +128,12 @@ export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     token: process.env.QUIPPLY_TOKEN ?? '',
     anthropicApiKey: process.env.ANTHROPIC_API_KEY ?? '',
     geminiApiKey,
+    tamuChatApiKey,
     ...overrides,
   };
 }
 
-const KEY_NAME: Record<LlmProvider, 'ANTHROPIC_API_KEY' | 'GEMINI_API_KEY'> = { anthropic: 'ANTHROPIC_API_KEY', gemini: 'GEMINI_API_KEY' };
+const KEY_NAME: Record<LlmProvider, string> = { anthropic: 'ANTHROPIC_API_KEY', gemini: 'GEMINI_API_KEY', tamu: 'TAMU_CHAT_API_KEY' };
 
 /** One message per configured model whose provider has no API key in .env. */
 export function missingKeys(cfg: AppConfig): string[] {
@@ -128,10 +142,11 @@ export function missingKeys(cfg: AppConfig): string[] {
     ['Score match', cfg.matchModel],
     ['Resume import', cfg.importModel],
     ['Resume formatting', cfg.formatModel],
+    ['Apply agent', cfg.applyModel],
   ] as const) {
     const provider = providerFor(model);
     if (!provider) continue;
-    const key = provider === 'gemini' ? cfg.geminiApiKey : cfg.anthropicApiKey;
+    const key = { anthropic: cfg.anthropicApiKey, gemini: cfg.geminiApiKey, tamu: cfg.tamuChatApiKey }[provider];
     if (!key) out.push(`${label} uses ${model}, but ${KEY_NAME[provider]} is empty in .env.`);
   }
   return out;

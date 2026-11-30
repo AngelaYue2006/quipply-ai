@@ -6,6 +6,7 @@ import { latestPull, pullJobs } from '../../jobs/pull';
 import { bulkSetStatus, getJobDetail, listJobs, patchJob } from '../../jobs/queries';
 import { fetchAndStoreDescription, saveManualDescription } from '../../jobs/describe';
 import { activeMatcher, scoreJob } from '../../match/service';
+import { autoScore } from '../../match/auto';
 import { UserError } from '../../profile/resumes';
 
 const Id = z.object({ id: z.coerce.number().int().positive() });
@@ -53,7 +54,7 @@ export const jobRoutes =
 
     app.post('/jobs/:id/description/fetch', async (req) => {
       const { id } = Id.parse(req.params);
-      const result = await fetchAndStoreDescription(db, id, ctx.fetchImpl);
+      const result = await fetchAndStoreDescription(db, id, ctx.fetchImpl, ctx.renderPage);
       return { result, job: getJobDetail(db, id) };
     });
 
@@ -70,5 +71,13 @@ export const jobRoutes =
       if (!getJobDetail(db, id)) throw new UserError('Job not found.', 404);
       await scoreJob(db, activeMatcher(db, cfg, ctx.llm()), id);
       return getJobDetail(db, id);
+    });
+
+    // Sent by the dashboard right after you mark a job Interested. Runs queued, one job at a time.
+    app.post('/jobs/:id/auto-score', async (req) => {
+      const { id } = Id.parse(req.params);
+      if (!getJobDetail(db, id)) throw new UserError('Job not found.', 404);
+      const outcome = await autoScore({ db, cfg, llm: ctx.llm, fetchImpl: ctx.fetchImpl, render: ctx.renderPage }, id);
+      return { outcome, job: getJobDetail(db, id) };
     });
   };

@@ -7,7 +7,7 @@ export type UserStatus = (typeof USER_STATUSES)[number];
 export const ATS_TYPES = ['workday', 'greenhouse', 'lever', 'ashby', 'oracle', 'icims', 'smartrecruiters', 'other'] as const;
 export type AtsType = (typeof ATS_TYPES)[number];
 
-export const DESCRIPTION_METHODS = ['greenhouse_api', 'lever_api', 'ashby_api', 'workday_api', 'oracle_api', 'json_ld', 'readability', 'manual'] as const;
+export const DESCRIPTION_METHODS = ['greenhouse_api', 'lever_api', 'ashby_api', 'workday_api', 'oracle_api', 'bamboohr_api', 'json_ld', 'readability', 'browser', 'manual'] as const;
 export type DescriptionMethod = (typeof DESCRIPTION_METHODS)[number];
 
 /** One row of the job table, as sent to the dashboard. */
@@ -42,12 +42,16 @@ export type JobRow = {
   eligibility: { blockers: Blocker[]; unknown: number; usedDescription: boolean };
 };
 
+/** Read from the stored description by code; see src/jobs/details.ts. */
+export type JobDetails = { salary: string | null; requirements: string[] };
+
 export type JobDetail = JobRow & {
   /** Every eligibility rule and how it came out, live. */
   eligibilityChecks: EligibilityCheck[];
   companyUrl: string;
   dateUpdated: number;
   description: { text: string | null; method: string | null; fetchedAt: number | null; error: string | null } | null;
+  details: JobDetails;
   matchResult: (MatchResult & { stale: boolean; computedAt: number; profileVersion: number; matcherVersion: string }) | null;
 };
 

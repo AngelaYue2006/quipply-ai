@@ -1,7 +1,14 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
-import type { z } from 'zod';
+import { z } from 'zod';
 import { providerFor, type LlmProvider } from '../config';
+
+/** Plain JSON Schema for a Zod schema, for providers that take one (Gemini, TAMU). Our schemas use only the basics. */
+export function jsonSchemaOf(schema: z.ZodType): Record<string, unknown> {
+  const json = z.toJSONSchema(schema, { io: 'output' }) as Record<string, unknown>;
+  delete json.$schema;
+  return json;
+}
 
 /** A document attached to the user message (only PDFs in V1). */
 export type LlmDocument = { kind: 'pdf'; base64: string };
@@ -111,7 +118,7 @@ export class AnthropicLlmClient implements LlmClient {
 }
 
 /**
- * Sends each request to the provider its model ID names (claude-* or gemini-*).
+ * Sends each request to the provider its model ID names (claude-*, gemini-* or protected.*).
  * Each real client is created on first use, so a missing key only fails calls that need it.
  */
 export class RoutingLlmClient implements LlmClient {
@@ -121,7 +128,7 @@ export class RoutingLlmClient implements LlmClient {
   complete(req: LlmRequest): Promise<LlmResponse> {
     const provider = providerFor(req.model);
     if (!provider) {
-      return Promise.reject(new LlmError(`Unknown model "${req.model}". Use a claude-… or gemini-… model ID.`, 'api_error'));
+      return Promise.reject(new LlmError(`Unknown model "${req.model}". Use a claude-…, gemini-… or protected.… (TAMU) model ID.`, 'api_error'));
     }
     let client = this.clients.get(provider);
     if (!client) {

@@ -45,7 +45,10 @@ export function statusError(status: number, host: string): DescribeError {
       'not_found',
     );
   }
-  if (status === 401 || status === 403 || status === 429 || status === 999) {
+  if (status === 429) {
+    return new DescribeError(`${host} is limiting how often it can be asked (HTTP 429). Wait a minute, then fetch again.`, 'blocked');
+  }
+  if (status === 401 || status === 403 || status === 999) {
     return new DescribeError(
       `${host} refused the automated request (HTTP ${status}). The site blocks tools like this one, so open the posting yourself and paste the description.`,
       'blocked',

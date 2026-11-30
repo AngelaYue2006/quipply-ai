@@ -1,0 +1,19 @@
+{
+  "meta": {},
+  "result": {
+    "jobOpening": {
+      "jobOpeningShareUrl": "https://example-co.bamboohr.com/careers/48",
+      "jobOpeningName": "Product Co-op",
+      "jobOpeningStatus": "Open",
+      "departmentLabel": "Technology",
+      "employmentStatusLabel": "Co-op",
+      "atsLocation": {
+        "country": "Canada",
+        "countryId": "2",
+        "state": "Ontario",
+        "city": "Toronto"
+      },
+      "description": "<p>Example Co is an award-winning B2B marketing agency specializing in creating impactful digital content, creative, and campaigns that engage IT and business decision-makers.  </p>\n<p>We work with some of the largest enterprise technology companies in the world, including Microsoft, SAP, Lenovo, Intel, AMD, Cisco and more, helping them connect with their target audiences in meaningful ways.  </p>\n<p>As a Certified Great Place to Work, we foster a collaborative and innovative environment where employees excel. With a fully remote workplace, we provide our team the flexibility they need to thrive both at home and at work. </p>\n<p>At Example Co, we’re building the future of work through a hybrid human + AI model. Our team is supported by custom-built AI teammates that act as thinking partners, process accelerators, self-serve assistants etc., freeing our people to focus on high-value creative and strategic work. We don’t replace human talent; we amplify it. </p>\n<p><br></p>\n<p><span style=\"font-weight: bold\"><span><span>AVAILABLE ROLE: </span></span></span><span><span>Product Co-op</span></span><span> </span></p>\n<p><span style=\"font-weight: bold\"><span><span>ROLE TYPE: </span></span></span><span><span>12-month co-op</span></span><span> </span></p>"
+    }
+  }
+}

@@ -124,6 +124,38 @@ export async function fetchAshby(fetchImpl: Fetcher, ref: { board: string; jobId
   return { text, html, method: 'ashby_api' };
 }
 
+// ---------- BambooHR: <company>.bamboohr.com/careers/<id>/detail (verified live 2026-11-29) ----------
+// The careers page builds itself with JavaScript from this public JSON endpoint.
+
+export function parseBambooUrl(raw: string): { origin: string; jobId: string } | null {
+  let u: URL;
+  try {
+    u = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (!/^[a-z0-9-]+\.bamboohr\.com$/i.test(u.hostname)) return null;
+  const careers = /^\/careers\/(\d+)(?:\/|$)/.exec(u.pathname);
+  const legacy = u.pathname === '/jobs/view.php' ? u.searchParams.get('id') : null;
+  const jobId = careers?.[1] ?? (legacy && /^\d+$/.test(legacy) ? legacy : null);
+  return jobId ? { origin: u.origin, jobId } : null;
+}
+
+type BambooDetail = { result?: { jobOpening?: { description?: string; jobOpeningStatus?: string } } };
+
+export async function fetchBamboo(fetchImpl: Fetcher, ref: { origin: string; jobId: string }): Promise<Fetched> {
+  const data = (await getJson(fetchImpl, `${ref.origin}/careers/${ref.jobId}/detail`)) as BambooDetail;
+  const opening = data.result?.jobOpening;
+  if (!opening) throw new DescribeError('BambooHR returned no posting for this link (it may be closed).', 'no_description');
+  if (opening.jobOpeningStatus && opening.jobOpeningStatus !== 'Open') {
+    throw new DescribeError(`BambooHR says this posting is ${opening.jobOpeningStatus.toLowerCase()}.`, 'expired');
+  }
+  const html = opening.description ?? '';
+  const text = htmlToText(html);
+  if (!text) throw new DescribeError('BambooHR returned this posting without a description.', 'no_description');
+  return { text, html, method: 'bamboohr_api' };
+}
+
 // ---------- Workday: <tenant>.wd<N>.myworkdayjobs.com/wday/cxs/<tenant>/<site>/job/<path> ----------
 // The posting page is a JavaScript app, but it loads its content from this public JSON endpoint.
 // Shape per Workday career-site scrapers' docs (jobPostingInfo.jobDescription is HTML); not yet checked live.

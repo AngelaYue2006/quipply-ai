@@ -1,0 +1,1 @@
+ALTER TABLE `apply_runs` ADD `mode` text DEFAULT 'background' NOT NULL;

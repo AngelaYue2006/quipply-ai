@@ -15,6 +15,9 @@ import { registerSecurity } from './security';
 import { profileRoutes } from './routes/profile';
 import { jobRoutes } from './routes/jobs';
 import { settingsRoutes } from './routes/settings';
+import { applyRoutes } from './routes/apply';
+import { sheetRoutes } from './routes/sheets';
+import { renderWithChromium, type RenderPage } from '../browser/render';
 
 export type AppContext = {
   db: Db;
@@ -23,6 +26,8 @@ export type AppContext = {
   llm: () => LlmClient;
   source: () => JobSource;
   fetchImpl: typeof fetch;
+  /** Renders JavaScript-built posting pages for description retrieval; null turns that step off. */
+  renderPage: RenderPage | null;
 };
 
 export type BuildOptions = {
@@ -31,6 +36,7 @@ export type BuildOptions = {
   llm?: LlmClient;
   source?: JobSource;
   fetchImpl?: typeof fetch;
+  renderPage?: RenderPage | null;
   logger?: boolean;
 };
 
@@ -44,6 +50,8 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
     llm: () => (llm ??= createLlmClient(opts.cfg)),
     source: () => opts.source ?? new SimplifyInternshipsSource(opts.cfg.listingsUrl, opts.fetchImpl),
     fetchImpl: opts.fetchImpl ?? fetch,
+    // A faked fetch means a test: never launch a real browser behind it unless the test passes its own renderer.
+    renderPage: opts.renderPage !== undefined ? opts.renderPage : opts.fetchImpl ? null : renderWithChromium,
   };
 
   registerSecurity(app, opts.cfg);
@@ -64,6 +72,8 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   await app.register(profileRoutes(ctx), { prefix: '/api' });
   await app.register(jobRoutes(ctx), { prefix: '/api' });
   await app.register(settingsRoutes(ctx), { prefix: '/api' });
+  await app.register(applyRoutes(ctx), { prefix: '/api' });
+  await app.register(sheetRoutes(ctx), { prefix: '/api' });
 
   // Production: serve the built dashboard, with the token injected into index.html.
   const webDir = path.resolve('dist/web');

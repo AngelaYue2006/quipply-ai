@@ -388,11 +388,17 @@ export function StandardAnswersSection({ p }: { p: Profile }) {
           <SelectField form={f} name="fullTerm" label="Available for the full term" options={TRI} />
           <TextField form={f} name="heardAbout" label="How you heard about us (default)" placeholder="Job board" />
           <TextField form={f} name="gender" label="Gender" list="eeo-gender" />
+          <TextField form={f} name="hispanic" label="Hispanic or Latino?" list="eeo-yes-no" />
           <TextField form={f} name="race" label="Race / ethnicity" list="eeo-decline" />
           <TextField form={f} name="veteran" label="Veteran status" list="eeo-veteran" />
           <TextField form={f} name="disability" label="Disability" list="eeo-disability" />
           <datalist id="eeo-decline">
             <option value={DECLINE} />
+          </datalist>
+          <datalist id="eeo-yes-no">
+            {['Yes', 'No', DECLINE].map((v) => (
+              <option key={v} value={v} />
+            ))}
           </datalist>
           <datalist id="eeo-gender">
             {['Female', 'Male', 'Non-binary', DECLINE].map((v) => (

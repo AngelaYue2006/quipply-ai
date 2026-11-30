@@ -8,6 +8,7 @@ import { checkEligibility, type Eligibility } from '../match/eligibility';
 import { ACTIVE_MATCHER_VERSION } from '../match/matcher';
 import { isStale } from '../match/service';
 import { latestContentPullId } from './pull';
+import { extractDetails } from './details';
 
 type JobSelect = typeof jobs.$inferSelect;
 
@@ -101,6 +102,7 @@ export function getJobDetail(db: Db, id: number): JobDetail | null {
     companyUrl: j.companyUrl,
     dateUpdated: j.dateUpdated,
     description: d ? { text: d.text, method: d.method, fetchedAt: d.fetchedAt, error: d.error } : null,
+    details: extractDetails(d?.text ?? null),
     matchResult: m
       ? {
           ...m.result,

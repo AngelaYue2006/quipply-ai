@@ -121,6 +121,8 @@ export const StandardAnswers = z.object({
   fullTerm: tri(),
   heardAbout: s(),
   gender: s(),
+  /** "Are you Hispanic/Latino?" — Greenhouse asks it before race, and shows race only after "No". */
+  hispanic: s(),
   race: s(),
   veteran: s(),
   disability: s(),

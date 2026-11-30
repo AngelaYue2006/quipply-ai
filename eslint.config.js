@@ -25,4 +25,24 @@ export default tseslint.config(
     files: ['src/llm/**'],
     rules: { 'no-restricted-imports': 'off' },
   },
+  // Auto-apply: nothing in the server code may click, tap, check or press keys on a page except
+  // src/browser/safe-click.ts (field options only) and src/browser/keys.ts (typing without Enter).
+  // The dashboard (web/) is excluded: it's our own UI, not a job site.
+  {
+    files: ['src/**/*.ts', 'scripts/**/*.ts'],
+    ignores: ['src/browser/safe-click.ts', 'src/browser/keys.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "CallExpression[callee.property.name=/^(click|dblclick|tap|check|uncheck|setChecked|press|submit|requestSubmit|dispatchEvent)$/]",
+          message: 'Clicks and key presses on job sites go through safeClick() / typeText() in src/browser/ only.',
+        },
+        {
+          selector: "CallExpression[callee.object.property.name='keyboard']",
+          message: 'Use typeText() in src/browser/keys.ts (it refuses Enter).',
+        },
+      ],
+    },
+  },
 );

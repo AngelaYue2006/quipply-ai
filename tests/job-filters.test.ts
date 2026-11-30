@@ -13,6 +13,13 @@ const job = (id: number, score: number | null, overrides: Partial<JobRow> = {}):
 describe('job board filters', () => {
   const jobs = [job(1, 0), job(2, 72), job(3, 73), job(4, 100), job(5, null), job(6, null, { match: null }), job(7, 99, { userStatus: 'skipped' })];
 
+  it('opens on Greenhouse and Lever only for now, and shows every platform when asked', () => {
+    const mixed = [job(1, 50), job(2, 50, { atsType: 'lever' }), job(3, 50, { atsType: 'workday' }), job(4, 50, { atsType: 'other' })];
+    expect(applyFilters(mixed, NO_FILTERS, undefined).map((j) => j.id)).toEqual([1, 2]);
+    expect(applyFilters(mixed, { ...NO_FILTERS, ats: '' }, undefined).map((j) => j.id)).toEqual([1, 2, 3, 4]);
+    expect(applyFilters(mixed, { ...NO_FILTERS, ats: 'workday' }, undefined).map((j) => j.id)).toEqual([3]);
+  });
+
   it('supports an arbitrary minimum, including the exact boundary', () => {
     expect(applyFilters(jobs, { ...NO_FILTERS, minScore: 73 }, undefined).map(j => j.id)).toEqual([3, 4]);
   });

@@ -1,0 +1,32 @@
+{
+  "_recorded": "2026-11-30 from protected.Claude-Sonnet-5 (TAMU) for fixtures/apply/lever-apply-form.html, prompt apply-map@1, with the fake profile from tests/helpers.ts; 3977 input and 247 output tokens",
+  "response": {
+    "fields": [
+      {
+        "ref": "urls[Twitter]",
+        "source": "needs_you",
+        "profileKey": null,
+        "savedId": null,
+        "option": null,
+        "why": "No Twitter profile field or saved answer available."
+      },
+      {
+        "ref": "urls[Other]",
+        "source": "profile",
+        "profileKey": "portfolio",
+        "savedId": null,
+        "option": null,
+        "why": "Other URL maps to personal website/portfolio link."
+      },
+      {
+        "ref": "field-12",
+        "source": "profile",
+        "profileKey": "location",
+        "savedId": null,
+        "option": null,
+        "why": "Location field matches applicant's current city/state profile key."
+      }
+    ],
+    "page": "done"
+  }
+}

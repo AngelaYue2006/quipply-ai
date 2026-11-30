@@ -1,0 +1,8017 @@
+{
+ "absolute_url": "https://job-boards.greenhouse.io/sharkninjaoperatingllc/jobs/4721682006",
+ "data_compliance": [
+  {
+   "type": "gdpr",
+   "requires_consent": false,
+   "requires_processing_consent": false,
+   "requires_retention_consent": false,
+   "retention_period": null,
+   "demographic_data_consent_applies": true
+  }
+ ],
+ "internal_job_id": 4568110006,
+ "location": {
+  "name": "Needham, MA, United States"
+ },
+ "metadata": [
+  {
+   "id": 4351261006,
+   "name": "Employment Type",
+   "value": "Intern/Co-Op",
+   "value_type": "single_select"
+  },
+  {
+   "id": 4586371006,
+   "name": "Full Time/Part Time",
+   "value": "Full Time",
+   "value_type": "single_select"
+  },
+  {
+   "id": 4413213006,
+   "name": "Type",
+   "value": "Onsite (5 days a week)",
+   "value_type": "single_select"
+  },
+  {
+   "id": 4612175006,
+   "name": "Level",
+   "value": "Intern",
+   "value_type": "single_select"
+  },
+  {
+   "id": 4648630006,
+   "name": "Segment/Sub-Category",
+   "value": "Shared",
+   "value_type": "single_select"
+  },
+  {
+   "id": 8702219006,
+   "name": "ELT",
+   "value": "Ross Richardson",
+   "value_type": "single_select"
+  },
+  {
+   "id": 12873125006,
+   "name": "Additional Posting Locations",
+   "value": [],
+   "value_type": "multi_select"
+  }
+ ],
+ "id": 4721682006,
+ "updated_at": "2026-11-23T19:02:50-05:00",
+ "requisition_id": "6337",
+ "title": "Summer 2027: Firmware Engineering Intern, Advanced Development (May to August)",
+ "company_name": "SharkNinja",
+ "first_published": "2026-11-23T19:02:50-05:00",
+ "language": "en",
+ "application_deadline": null,
+ "content": "<p>(description removed from fixture)</p>",
+ "departments": [
+  {
+   "id": 4023472006,
+   "name": "10400 - Engineering EE",
+   "child_ids": [],
+   "parent_id": 4032430006
+  }
+ ],
+ "offices": [
+  {
+   "id": 4005636006,
+   "name": "MA - Needham",
+   "location": "Needham, MA, United States",
+   "child_ids": [],
+   "parent_id": 4005623006
+  }
+ ],
+ "ai_disclaimer": "<p><em>As part of our recruitment and hiring process, SharkNinja may use AI-powered tools, including tools that transcribe and summarize recordings of interviews, flag potential application fraud, and rank applications against role requirements. A member of our recruiting team always reviews these tools' output before any decision is made about your application - none of them make hiring decisions on their own. To learn more about how these tools work, your rights, and any notices that apply to your location, see our <a href=\"https://www.sharkninja.com/candidate-privacy-notice.html\" target=\"_blank\">Candidate Privacy Notice</a>.</em></p>",
+ "include_ai_disclaimer": true,
+ "ai_opt_out_request_url": "http://app6.greenhouse.io/ai_opt_out_request/job_post/4721682006/ai_opt_out",
+ "compliance": null,
+ "demographic_questions": {
+  "header": "U.S. Standard Demographic Questions",
+  "description": "<p>(removed)</p>",
+  "questions": [
+   {
+    "id": 4006105006,
+    "label": "How would you describe your gender identity? (mark all that apply)",
+    "required": false,
+    "type": "multi_value_multi_select",
+    "answer_options": [
+     {
+      "id": 4036638006,
+      "label": "Man",
+      "free_form": false,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036639006,
+      "label": "Non-binary",
+      "free_form": false,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036640006,
+      "label": "Woman",
+      "free_form": false,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036641006,
+      "label": "I prefer to self-describe",
+      "free_form": true,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036642006,
+      "label": "I don't wish to answer",
+      "free_form": false,
+      "decline_to_answer": false
+     }
+    ]
+   },
+   {
+    "id": 4006106006,
+    "label": "How would you describe your racial/ethnic background? (mark all that apply)",
+    "required": false,
+    "type": "multi_value_multi_select",
+    "answer_options": [
+     {
+      "id": 4036643006,
+      "label": "Black or of African descent",
+      "free_form": false,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036644006,
+      "label": "East Asian",
+      "free_form": false,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036645006,
+      "label": "Hispanic, Latinx or of Spanish Origin",
+      "free_form": false,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036646006,
+      "label": "Indigenous, American Indian or Alaska Native",
+      "free_form": false,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036647006,
+      "label": "Middle Eastern or North African",
+      "free_form": false,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036648006,
+      "label": "Native Hawaiian or Pacific Islander",
+      "free_form": false,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036649006,
+      "label": "South Asian",
+      "free_form": false,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036650006,
+      "label": "Southeast Asian",
+      "free_form": false,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036651006,
+      "label": "White or European",
+      "free_form": false,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036652006,
+      "label": "I prefer to self-describe",
+      "free_form": true,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036653006,
+      "label": "I don't wish to answer",
+      "free_form": false,
+      "decline_to_answer": false
+     }
+    ]
+   },
+   {
+    "id": 4006107006,
+    "label": "How would you describe your sexual orientation? (mark all that apply)",
+    "required": false,
+    "type": "multi_value_multi_select",
+    "answer_options": [
+     {
+      "id": 4036654006,
+      "label": "Asexual",
+      "free_form": false,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036655006,
+      "label": "Bisexual and/or pansexual",
+      "free_form": false,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036656006,
+      "label": "Gay",
+      "free_form": false,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036657006,
+      "label": "Heterosexual",
+      "free_form": false,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036658006,
+      "label": "Lesbian",
+      "free_form": false,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036659006,
+      "label": "Queer",
+      "free_form": false,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036660006,
+      "label": "I prefer to self-describe",
+      "free_form": true,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036661006,
+      "label": "I don't wish to answer",
+      "free_form": false,
+      "decline_to_answer": false
+     }
+    ]
+   },
+   {
+    "id": 4006108006,
+    "label": "Do you identify as transgender?",
+    "required": false,
+    "type": "multi_value_single_select",
+    "answer_options": [
+     {
+      "id": 4036662006,
+      "label": "Yes",
+      "free_form": false,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036663006,
+      "label": "No",
+      "free_form": false,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036664006,
+      "label": "I prefer to self-describe",
+      "free_form": true,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036665006,
+      "label": "I don't wish to answer",
+      "free_form": false,
+      "decline_to_answer": false
+     }
+    ]
+   },
+   {
+    "id": 4006109006,
+    "label": "Do you have a disability or chronic condition (physical, visual, auditory, cognitive, mental, emotional, or other) that substantially limits one or more of your major life activities, including mobility, communication (seeing, hearing, speaking), and learning?",
+    "required": false,
+    "type": "multi_value_single_select",
+    "answer_options": [
+     {
+      "id": 4036666006,
+      "label": "Yes",
+      "free_form": false,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036667006,
+      "label": "No",
+      "free_form": false,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036668006,
+      "label": "I prefer to self-describe",
+      "free_form": true,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036669006,
+      "label": "I don't wish to answer",
+      "free_form": false,
+      "decline_to_answer": false
+     }
+    ]
+   },
+   {
+    "id": 4006110006,
+    "label": "Are you a veteran or active member of the United States Armed Forces?",
+    "required": false,
+    "type": "multi_value_single_select",
+    "answer_options": [
+     {
+      "id": 4036670006,
+      "label": "Yes, I am a veteran or active member",
+      "free_form": false,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036671006,
+      "label": "No, I am not a veteran or active member",
+      "free_form": false,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036672006,
+      "label": "I prefer to self-describe",
+      "free_form": true,
+      "decline_to_answer": false
+     },
+     {
+      "id": 4036673006,
+      "label": "I don't wish to answer",
+      "free_form": false,
+      "decline_to_answer": false
+     }
+    ]
+   }
+  ]
+ },
+ "questions": [
+  {
+   "description": null,
+   "label": "First Name",
+   "required": true,
+   "fields": [
+    {
+     "name": "first_name",
+     "type": "input_text",
+     "values": []
+    }
+   ]
+  },
+  {
+   "description": null,
+   "label": "Last Name",
+   "required": true,
+   "fields": [
+    {
+     "name": "last_name",
+     "type": "input_text",
+     "values": []
+    }
+   ]
+  },
+  {
+   "description": null,
+   "label": "Preferred First Name",
+   "required": false,
+   "fields": [
+    {
+     "name": "preferred_name",
+     "type": "input_text",
+     "values": []
+    }
+   ]
+  },
+  {
+   "description": null,
+   "label": "Email",
+   "required": true,
+   "fields": [
+    {
+     "name": "email",
+     "type": "input_text",
+     "values": []
+    }
+   ]
+  },
+  {
+   "description": null,
+   "label": "Phone",
+   "required": true,
+   "fields": [
+    {
+     "name": "phone",
+     "type": "input_text",
+     "values": []
+    }
+   ]
+  },
+  {
+   "description": null,
+   "label": "Resume/CV",
+   "required": true,
+   "fields": [
+    {
+     "name": "resume",
+     "type": "input_file",
+     "values": []
+    },
+    {
+     "name": "resume_text",
+     "type": "textarea",
+     "values": []
+    }
+   ]
+  },
+  {
+   "description": null,
+   "label": "Cover Letter",
+   "required": false,
+   "fields": [
+    {
+     "name": "cover_letter",
+     "type": "input_file",
+     "values": []
+    },
+    {
+     "name": "cover_letter_text",
+     "type": "textarea",
+     "values": []
+    }
+   ]
+  },
+  {
+   "description": null,
+   "label": "LinkedIn Profile",
+   "required": false,
+   "fields": [
+    {
+     "name": "question_8755492006",
+     "type": "input_text",
+     "values": []
+    }
+   ]
+  },
+  {
+   "description": null,
+   "label": "Website",
+   "required": false,
+   "fields": [
+    {
+     "name": "question_8755493006",
+     "type": "input_text",
+     "values": []
+    }
+   ]
+  },
+  {
+   "description": null,
+   "label": "Are you legally authorized to work in the United States?",
+   "required": true,
+   "fields": [
+    {
+     "name": "question_8755494006",
+     "type": "multi_value_single_select",
+     "values": [
+      {
+       "label": "Yes",
+       "value": 1
+      },
+      {
+       "label": "No",
+       "value": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "description": null,
+   "label": "Will you now or in the future require sponsorship for employment visa status (e.g., H-1B visa status, current F-1 visa)?",
+   "required": true,
+   "fields": [
+    {
+     "name": "question_8755495006",
+     "type": "multi_value_single_select",
+     "values": [
+      {
+       "label": "Yes",
+       "value": 1
+      },
+      {
+       "label": "No",
+       "value": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "description": null,
+   "label": "Will you require CPT (Curricular Practical Training) work authorization under an F-1 visa to work in this role?",
+   "required": true,
+   "fields": [
+    {
+     "name": "question_8755496006",
+     "type": "multi_value_single_select",
+     "values": [
+      {
+       "label": "Yes",
+       "value": 1
+      },
+      {
+       "label": "No",
+       "value": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "description": null,
+   "label": "Which college did you attend?",
+   "required": true,
+   "fields": [
+    {
+     "name": "question_8755497006",
+     "type": "multi_value_single_select",
+     "values": [
+      {
+       "label": "Abilene Christian University (TX)",
+       "value": 19475649006
+      },
+      {
+       "label": "Abraham Baldwin Agricultural College (GA)",
+       "value": 19475650006
+      },
+      {
+       "label": "Academy of Art University (CA)",
+       "value": 19475651006
+      },
+      {
+       "label": "Acadia University (None)",
+       "value": 19475652006
+      },
+      {
+       "label": "Adams State University (CO)",
+       "value": 19475653006
+      },
+      {
+       "label": "Adelphi University (NY)",
+       "value": 19475654006
+      },
+      {
+       "label": "Adrian College (MI)",
+       "value": 19475655006
+      },
+      {
+       "label": "Adventist University of Health Sciences (FL)",
+       "value": 19475656006
+      },
+      {
+       "label": "Agnes Scott College (GA)",
+       "value": 19475657006
+      },
+      {
+       "label": "AIB College of Business (IA)",
+       "value": 19475658006
+      },
+      {
+       "label": "Alabama Agricultural and Mechanical University (AL)",
+       "value": 19475659006
+      },
+      {
+       "label": "Alabama State University (AL)",
+       "value": 19475660006
+      },
+      {
+       "label": "Alaska Pacific University (AK)",
+       "value": 19475661006
+      },
+      {
+       "label": "Albany College of Pharmacy and Health Sciences (NY)",
+       "value": 19475662006
+      },
+      {
+       "label": "Albany State University (GA)",
+       "value": 19475663006
+      },
+      {
+       "label": "Albertus Magnus College (CT)",
+       "value": 19475664006
+      },
+      {
+       "label": "Albion College (MI)",
+       "value": 19475665006
+      },
+      {
+       "label": "Albright College (PA)",
+       "value": 19475666006
+      },
+      {
+       "label": "Alcorn State University (MS)",
+       "value": 19475667006
+      },
+      {
+       "label": "Alderson Broaddus University (WV)",
+       "value": 19475668006
+      },
+      {
+       "label": "Alfred University (NY)",
+       "value": 19475669006
+      },
+      {
+       "label": "Alice Lloyd College (KY)",
+       "value": 19475670006
+      },
+      {
+       "label": "Allegheny College (PA)",
+       "value": 19475671006
+      },
+      {
+       "label": "Allen College (IA)",
+       "value": 19475672006
+      },
+      {
+       "label": "Allen University (SC)",
+       "value": 19475673006
+      },
+      {
+       "label": "Alliant International University (CA)",
+       "value": 19475674006
+      },
+      {
+       "label": "Alma College (MI)",
+       "value": 19475675006
+      },
+      {
+       "label": "Alvernia University (PA)",
+       "value": 19475676006
+      },
+      {
+       "label": "Alverno College (WI)",
+       "value": 19475677006
+      },
+      {
+       "label": "Amberton University (TX)",
+       "value": 19475678006
+      },
+      {
+       "label": "American Academy of Art (IL)",
+       "value": 19475679006
+      },
+      {
+       "label": "American Indian College of the Assemblies of God (AZ)",
+       "value": 19475680006
+      },
+      {
+       "label": "American InterContinental University (IL)",
+       "value": 19475681006
+      },
+      {
+       "label": "American International College (MA)",
+       "value": 19475682006
+      },
+      {
+       "label": "American Jewish University (CA)",
+       "value": 19475683006
+      },
+      {
+       "label": "American Public University System (WV)",
+       "value": 19475684006
+      },
+      {
+       "label": "American University (DC)",
+       "value": 19475685006
+      },
+      {
+       "label": "American University in Bulgaria (None)",
+       "value": 19475686006
+      },
+      {
+       "label": "American University in Cairo (None)",
+       "value": 19475687006
+      },
+      {
+       "label": "American University of Beirut (None)",
+       "value": 19475688006
+      },
+      {
+       "label": "American University of Paris (None)",
+       "value": 19475689006
+      },
+      {
+       "label": "American University of Puerto Rico (PR)",
+       "value": 19475690006
+      },
+      {
+       "label": "Amherst College (MA)",
+       "value": 19475691006
+      },
+      {
+       "label": "Amridge University (AL)",
+       "value": 19475692006
+      },
+      {
+       "label": "Anderson University (IN)",
+       "value": 19475693006
+      },
+      {
+       "label": "Anderson University (SC)",
+       "value": 19475694006
+      },
+      {
+       "label": "Andrews University (MI)",
+       "value": 19475695006
+      },
+      {
+       "label": "Angelo State University (TX)",
+       "value": 19475696006
+      },
+      {
+       "label": "Anna Maria College (MA)",
+       "value": 19475697006
+      },
+      {
+       "label": "Antioch University (OH)",
+       "value": 19475698006
+      },
+      {
+       "label": "Appalachian Bible College (WV)",
+       "value": 19475699006
+      },
+      {
+       "label": "Appalachian State University (NC)",
+       "value": 19475700006
+      },
+      {
+       "label": "Aquinas College (MI)",
+       "value": 19475701006
+      },
+      {
+       "label": "Aquinas College (TN)",
+       "value": 19475702006
+      },
+      {
+       "label": "Arcadia University (PA)",
+       "value": 19475703006
+      },
+      {
+       "label": "Argosy University (CA)",
+       "value": 19475704006
+      },
+      {
+       "label": "Arizona Christian University (AZ)",
+       "value": 19475705006
+      },
+      {
+       "label": "Arizona State University (AZ)",
+       "value": 19475706006
+      },
+      {
+       "label": "Arizona State University--West (AZ)",
+       "value": 19475707006
+      },
+      {
+       "label": "Arkansas Baptist College (AR)",
+       "value": 19475708006
+      },
+      {
+       "label": "Arkansas State University (AR)",
+       "value": 19475709006
+      },
+      {
+       "label": "Arkansas Tech University (AR)",
+       "value": 19475710006
+      },
+      {
+       "label": "Armstrong Atlantic State University (GA)",
+       "value": 19475711006
+      },
+      {
+       "label": "Art Academy of Cincinnati (OH)",
+       "value": 19475712006
+      },
+      {
+       "label": "Art Center College of Design (CA)",
+       "value": 19475713006
+      },
+      {
+       "label": "Art Institute of Atlanta (GA)",
+       "value": 19475714006
+      },
+      {
+       "label": "Art Institute of Colorado (CO)",
+       "value": 19475715006
+      },
+      {
+       "label": "Art Institute of Houston (TX)",
+       "value": 19475716006
+      },
+      {
+       "label": "Art Institute of Pittsburgh (PA)",
+       "value": 19475717006
+      },
+      {
+       "label": "Art Institute of Portland (OR)",
+       "value": 19475718006
+      },
+      {
+       "label": "Art Institute of Seattle (WA)",
+       "value": 19475719006
+      },
+      {
+       "label": "Asbury University (KY)",
+       "value": 19475720006
+      },
+      {
+       "label": "Ashford University (IA)",
+       "value": 19475721006
+      },
+      {
+       "label": "Ashland University (OH)",
+       "value": 19475722006
+      },
+      {
+       "label": "Assumption College (MA)",
+       "value": 19475723006
+      },
+      {
+       "label": "Athens State University (AL)",
+       "value": 19475724006
+      },
+      {
+       "label": "Auburn University (AL)",
+       "value": 19475725006
+      },
+      {
+       "label": "Auburn University--Montgomery (AL)",
+       "value": 19475726006
+      },
+      {
+       "label": "Augsburg College (MN)",
+       "value": 19475727006
+      },
+      {
+       "label": "Augustana College (IL)",
+       "value": 19475728006
+      },
+      {
+       "label": "Augustana College (SD)",
+       "value": 19475729006
+      },
+      {
+       "label": "Aurora University (IL)",
+       "value": 19475730006
+      },
+      {
+       "label": "Austin College (TX)",
+       "value": 19475731006
+      },
+      {
+       "label": "Austin Peay State University (TN)",
+       "value": 19475732006
+      },
+      {
+       "label": "Ave Maria University (FL)",
+       "value": 19475733006
+      },
+      {
+       "label": "Averett University (VA)",
+       "value": 19475734006
+      },
+      {
+       "label": "Avila University (MO)",
+       "value": 19475735006
+      },
+      {
+       "label": "Azusa Pacific University (CA)",
+       "value": 19475736006
+      },
+      {
+       "label": "Babson College (MA)",
+       "value": 19475737006
+      },
+      {
+       "label": "Bacone College (OK)",
+       "value": 19475738006
+      },
+      {
+       "label": "Baker College of Flint (MI)",
+       "value": 19475739006
+      },
+      {
+       "label": "Baker University (KS)",
+       "value": 19475740006
+      },
+      {
+       "label": "Baldwin Wallace University (OH)",
+       "value": 19475741006
+      },
+      {
+       "label": "Ball State University (IN)",
+       "value": 19475742006
+      },
+      {
+       "label": "Baptist Bible College (MO)",
+       "value": 19475743006
+      },
+      {
+       "label": "Baptist Bible College and Seminary (PA)",
+       "value": 19475744006
+      },
+      {
+       "label": "Baptist College of Florida (FL)",
+       "value": 19475745006
+      },
+      {
+       "label": "Baptist Memorial College of Health Sciences (TN)",
+       "value": 19475746006
+      },
+      {
+       "label": "Baptist Missionary Association Theological Seminary (TX)",
+       "value": 19475747006
+      },
+      {
+       "label": "Bard College (NY)",
+       "value": 19475748006
+      },
+      {
+       "label": "Bard College at Simon's Rock (MA)",
+       "value": 19475749006
+      },
+      {
+       "label": "Barnard College (NY)",
+       "value": 19475750006
+      },
+      {
+       "label": "Barry University (FL)",
+       "value": 19475751006
+      },
+      {
+       "label": "Barton College (NC)",
+       "value": 19475752006
+      },
+      {
+       "label": "Bastyr University (WA)",
+       "value": 19475753006
+      },
+      {
+       "label": "Bates College (ME)",
+       "value": 19475754006
+      },
+      {
+       "label": "Bauder College (GA)",
+       "value": 19475755006
+      },
+      {
+       "label": "Bay Path College (MA)",
+       "value": 19475756006
+      },
+      {
+       "label": "Bay State College (MA)",
+       "value": 19475757006
+      },
+      {
+       "label": "Bayamon Central University (PR)",
+       "value": 19475758006
+      },
+      {
+       "label": "Baylor University (TX)",
+       "value": 19475759006
+      },
+      {
+       "label": "Beacon College (FL)",
+       "value": 19475760006
+      },
+      {
+       "label": "Becker College (MA)",
+       "value": 19475761006
+      },
+      {
+       "label": "Belhaven University (MS)",
+       "value": 19475762006
+      },
+      {
+       "label": "Bellarmine University (KY)",
+       "value": 19475763006
+      },
+      {
+       "label": "Bellevue College (WA)",
+       "value": 19475764006
+      },
+      {
+       "label": "Bellevue University (NE)",
+       "value": 19475765006
+      },
+      {
+       "label": "Bellin College (WI)",
+       "value": 19475766006
+      },
+      {
+       "label": "Belmont Abbey College (NC)",
+       "value": 19475767006
+      },
+      {
+       "label": "Belmont University (TN)",
+       "value": 19475768006
+      },
+      {
+       "label": "Beloit College (WI)",
+       "value": 19475769006
+      },
+      {
+       "label": "Bemidji State University (MN)",
+       "value": 19475770006
+      },
+      {
+       "label": "Benedict College (SC)",
+       "value": 19475771006
+      },
+      {
+       "label": "Benedictine College (KS)",
+       "value": 19475772006
+      },
+      {
+       "label": "Benedictine University (IL)",
+       "value": 19475773006
+      },
+      {
+       "label": "Benjamin Franklin Institute of Technology (MA)",
+       "value": 19475774006
+      },
+      {
+       "label": "Bennett College (NC)",
+       "value": 19475775006
+      },
+      {
+       "label": "Bennington College (VT)",
+       "value": 19475776006
+      },
+      {
+       "label": "Bentley University (MA)",
+       "value": 19475777006
+      },
+      {
+       "label": "Berea College (KY)",
+       "value": 19475778006
+      },
+      {
+       "label": "Berkeley College (NJ)",
+       "value": 19475779006
+      },
+      {
+       "label": "Berkeley College (NY)",
+       "value": 19475780006
+      },
+      {
+       "label": "Berklee College of Music (MA)",
+       "value": 19475781006
+      },
+      {
+       "label": "Berry College (GA)",
+       "value": 19475782006
+      },
+      {
+       "label": "Bethany College (KS)",
+       "value": 19475783006
+      },
+      {
+       "label": "Bethany College (WV)",
+       "value": 19475784006
+      },
+      {
+       "label": "Bethany Lutheran College (MN)",
+       "value": 19475785006
+      },
+      {
+       "label": "Bethel College (IN)",
+       "value": 19475786006
+      },
+      {
+       "label": "Bethel College (KS)",
+       "value": 19475787006
+      },
+      {
+       "label": "Bethel University (TN)",
+       "value": 19475788006
+      },
+      {
+       "label": "Bethel University (MN)",
+       "value": 19475789006
+      },
+      {
+       "label": "Bethune-Cookman University (FL)",
+       "value": 19475790006
+      },
+      {
+       "label": "BI Norwegian Business School (None)",
+       "value": 19475791006
+      },
+      {
+       "label": "Binghamton University--SUNY (NY)",
+       "value": 19475792006
+      },
+      {
+       "label": "Biola University (CA)",
+       "value": 19475793006
+      },
+      {
+       "label": "Birmingham-Southern College (AL)",
+       "value": 19475794006
+      },
+      {
+       "label": "Bismarck State College (ND)",
+       "value": 19475795006
+      },
+      {
+       "label": "Black Hills State University (SD)",
+       "value": 19475796006
+      },
+      {
+       "label": "Blackburn College (IL)",
+       "value": 19475797006
+      },
+      {
+       "label": "Blessing-Rieman College of Nursing (IL)",
+       "value": 19475798006
+      },
+      {
+       "label": "Bloomfield College (NJ)",
+       "value": 19475799006
+      },
+      {
+       "label": "Bloomsburg University of Pennsylvania (PA)",
+       "value": 19475800006
+      },
+      {
+       "label": "Blue Mountain College (MS)",
+       "value": 19475801006
+      },
+      {
+       "label": "Bluefield College (VA)",
+       "value": 19475802006
+      },
+      {
+       "label": "Bluefield State College (WV)",
+       "value": 19475803006
+      },
+      {
+       "label": "Bluffton University (OH)",
+       "value": 19475804006
+      },
+      {
+       "label": "Boise State University (ID)",
+       "value": 19475805006
+      },
+      {
+       "label": "Boricua College (NY)",
+       "value": 19475806006
+      },
+      {
+       "label": "Boston Architectural College (MA)",
+       "value": 19475807006
+      },
+      {
+       "label": "Boston College (MA)",
+       "value": 19475808006
+      },
+      {
+       "label": "Boston Conservatory (MA)",
+       "value": 19475809006
+      },
+      {
+       "label": "Boston University (MA)",
+       "value": 19475810006
+      },
+      {
+       "label": "Bowdoin College (ME)",
+       "value": 19475811006
+      },
+      {
+       "label": "Bowie State University (MD)",
+       "value": 19475812006
+      },
+      {
+       "label": "Bowling Green State University (OH)",
+       "value": 19475813006
+      },
+      {
+       "label": "Bradley University (IL)",
+       "value": 19475814006
+      },
+      {
+       "label": "Brandeis University (MA)",
+       "value": 19475815006
+      },
+      {
+       "label": "Brandman University (CA)",
+       "value": 19475816006
+      },
+      {
+       "label": "Brazosport College (TX)",
+       "value": 19475817006
+      },
+      {
+       "label": "Brenau University (GA)",
+       "value": 19475818006
+      },
+      {
+       "label": "Brescia University (KY)",
+       "value": 19475819006
+      },
+      {
+       "label": "Brevard College (NC)",
+       "value": 19475820006
+      },
+      {
+       "label": "Brewton-Parker College (GA)",
+       "value": 19475821006
+      },
+      {
+       "label": "Briar Cliff University (IA)",
+       "value": 19475822006
+      },
+      {
+       "label": "Briarcliffe College (NY)",
+       "value": 19475823006
+      },
+      {
+       "label": "Bridgewater College (VA)",
+       "value": 19475824006
+      },
+      {
+       "label": "Bridgewater State University (MA)",
+       "value": 19475825006
+      },
+      {
+       "label": "Brigham Young University--Hawaii (HI)",
+       "value": 19475826006
+      },
+      {
+       "label": "Brigham Young University--Idaho (ID)",
+       "value": 19475827006
+      },
+      {
+       "label": "Brigham Young University--Provo (UT)",
+       "value": 19475828006
+      },
+      {
+       "label": "Brock University (None)",
+       "value": 19475829006
+      },
+      {
+       "label": "Brown University (RI)",
+       "value": 19475830006
+      },
+      {
+       "label": "Bryan College (TN)",
+       "value": 19475831006
+      },
+      {
+       "label": "Bryant University (RI)",
+       "value": 19475832006
+      },
+      {
+       "label": "Bryn Athyn College of the New Church (PA)",
+       "value": 19475833006
+      },
+      {
+       "label": "Bryn Mawr College (PA)",
+       "value": 19475834006
+      },
+      {
+       "label": "Bucknell University (PA)",
+       "value": 19475835006
+      },
+      {
+       "label": "Buena Vista University (IA)",
+       "value": 19475836006
+      },
+      {
+       "label": "Burlington College (VT)",
+       "value": 19475837006
+      },
+      {
+       "label": "Butler University (IN)",
+       "value": 19475838006
+      },
+      {
+       "label": "Cabarrus College of Health Sciences (NC)",
+       "value": 19475839006
+      },
+      {
+       "label": "Cabrini College (PA)",
+       "value": 19475840006
+      },
+      {
+       "label": "Cairn University (PA)",
+       "value": 19475841006
+      },
+      {
+       "label": "Caldwell College (NJ)",
+       "value": 19475842006
+      },
+      {
+       "label": "California Baptist University (CA)",
+       "value": 19475843006
+      },
+      {
+       "label": "California College of the Arts (CA)",
+       "value": 19475844006
+      },
+      {
+       "label": "California Institute of Integral Studies (CA)",
+       "value": 19475845006
+      },
+      {
+       "label": "California Institute of Technology (CA)",
+       "value": 19475846006
+      },
+      {
+       "label": "California Institute of the Arts (CA)",
+       "value": 19475847006
+      },
+      {
+       "label": "California Lutheran University (CA)",
+       "value": 19475848006
+      },
+      {
+       "label": "California Maritime Academy (CA)",
+       "value": 19475849006
+      },
+      {
+       "label": "California Polytechnic State University--San Luis Obispo (CA)",
+       "value": 19475850006
+      },
+      {
+       "label": "California State Polytechnic University--Pomona (CA)",
+       "value": 19475851006
+      },
+      {
+       "label": "California State University--Bakersfield (CA)",
+       "value": 19475852006
+      },
+      {
+       "label": "California State University--Channel Islands (CA)",
+       "value": 19475853006
+      },
+      {
+       "label": "California State University--Chico (CA)",
+       "value": 19475854006
+      },
+      {
+       "label": "California State University--Dominguez Hills (CA)",
+       "value": 19475855006
+      },
+      {
+       "label": "California State University--East Bay (CA)",
+       "value": 19475856006
+      },
+      {
+       "label": "California State University--Fresno (CA)",
+       "value": 19475857006
+      },
+      {
+       "label": "California State University--Fullerton (CA)",
+       "value": 19475858006
+      },
+      {
+       "label": "California State University--Long Beach (CA)",
+       "value": 19475859006
+      },
+      {
+       "label": "California State University--Los Angeles (CA)",
+       "value": 19475860006
+      },
+      {
+       "label": "California State University--Monterey Bay (CA)",
+       "value": 19475861006
+      },
+      {
+       "label": "California State University--Northridge (CA)",
+       "value": 19475862006
+      },
+      {
+       "label": "California State University--Sacramento (CA)",
+       "value": 19475863006
+      },
+      {
+       "label": "California State University--San Bernardino (CA)",
+       "value": 19475864006
+      },
+      {
+       "label": "California State University--San Marcos (CA)",
+       "value": 19475865006
+      },
+      {
+       "label": "California State University--Stanislaus (CA)",
+       "value": 19475866006
+      },
+      {
+       "label": "California University of Pennsylvania (PA)",
+       "value": 19475867006
+      },
+      {
+       "label": "Calumet College of St. Joseph (IN)",
+       "value": 19475868006
+      },
+      {
+       "label": "Calvary Bible College and Theological Seminary (MO)",
+       "value": 19475869006
+      },
+      {
+       "label": "Calvin College (MI)",
+       "value": 19475870006
+      },
+      {
+       "label": "Cambridge College (MA)",
+       "value": 19475871006
+      },
+      {
+       "label": "Cameron University (OK)",
+       "value": 19475872006
+      },
+      {
+       "label": "Campbell University (NC)",
+       "value": 19475873006
+      },
+      {
+       "label": "Campbellsville University (KY)",
+       "value": 19475874006
+      },
+      {
+       "label": "Canisius College (NY)",
+       "value": 19475875006
+      },
+      {
+       "label": "Capella University (MN)",
+       "value": 19475876006
+      },
+      {
+       "label": "Capital University (OH)",
+       "value": 19475877006
+      },
+      {
+       "label": "Capitol College (MD)",
+       "value": 19475878006
+      },
+      {
+       "label": "Cardinal Stritch University (WI)",
+       "value": 19475879006
+      },
+      {
+       "label": "Caribbean University (PR)",
+       "value": 19475880006
+      },
+      {
+       "label": "Carleton College (MN)",
+       "value": 19475881006
+      },
+      {
+       "label": "Carleton University (None)",
+       "value": 19475882006
+      },
+      {
+       "label": "Carlos Albizu University (PR)",
+       "value": 19475883006
+      },
+      {
+       "label": "Carlow University (PA)",
+       "value": 19475884006
+      },
+      {
+       "label": "Carnegie Mellon University (PA)",
+       "value": 19475885006
+      },
+      {
+       "label": "Carroll College (MT)",
+       "value": 19475886006
+      },
+      {
+       "label": "Carroll University (WI)",
+       "value": 19475887006
+      },
+      {
+       "label": "Carson-Newman University (TN)",
+       "value": 19475888006
+      },
+      {
+       "label": "Carthage College (WI)",
+       "value": 19475889006
+      },
+      {
+       "label": "Case Western Reserve University (OH)",
+       "value": 19475890006
+      },
+      {
+       "label": "Castleton State College (VT)",
+       "value": 19475891006
+      },
+      {
+       "label": "Catawba College (NC)",
+       "value": 19475892006
+      },
+      {
+       "label": "Cazenovia College (NY)",
+       "value": 19475893006
+      },
+      {
+       "label": "Cedar Crest College (PA)",
+       "value": 19475894006
+      },
+      {
+       "label": "Cedarville University (OH)",
+       "value": 19475895006
+      },
+      {
+       "label": "Centenary College (NJ)",
+       "value": 19475896006
+      },
+      {
+       "label": "Centenary College of Louisiana (LA)",
+       "value": 19475897006
+      },
+      {
+       "label": "Central Baptist College (AR)",
+       "value": 19475898006
+      },
+      {
+       "label": "Central Bible College (MO)",
+       "value": 19475899006
+      },
+      {
+       "label": "Central Christian College (KS)",
+       "value": 19475900006
+      },
+      {
+       "label": "Central College (IA)",
+       "value": 19475901006
+      },
+      {
+       "label": "Central Connecticut State University (CT)",
+       "value": 19475902006
+      },
+      {
+       "label": "Central Methodist University (MO)",
+       "value": 19475903006
+      },
+      {
+       "label": "Central Michigan University (MI)",
+       "value": 19475904006
+      },
+      {
+       "label": "Central Penn College (PA)",
+       "value": 19475905006
+      },
+      {
+       "label": "Central State University (OH)",
+       "value": 19475906006
+      },
+      {
+       "label": "Central Washington University (WA)",
+       "value": 19475907006
+      },
+      {
+       "label": "Centre College (KY)",
+       "value": 19475908006
+      },
+      {
+       "label": "Chadron State College (NE)",
+       "value": 19475909006
+      },
+      {
+       "label": "Chamberlain College of Nursing (IL)",
+       "value": 19475910006
+      },
+      {
+       "label": "Chaminade University of Honolulu (HI)",
+       "value": 19475911006
+      },
+      {
+       "label": "Champlain College (VT)",
+       "value": 19475912006
+      },
+      {
+       "label": "Chancellor University (OH)",
+       "value": 19475913006
+      },
+      {
+       "label": "Chapman University (CA)",
+       "value": 19475914006
+      },
+      {
+       "label": "Charles R. Drew University of Medicine and Science (CA)",
+       "value": 19475915006
+      },
+      {
+       "label": "Charleston Southern University (SC)",
+       "value": 19475916006
+      },
+      {
+       "label": "Charter Oak State College (CT)",
+       "value": 19475917006
+      },
+      {
+       "label": "Chatham University (PA)",
+       "value": 19475918006
+      },
+      {
+       "label": "Chestnut Hill College (PA)",
+       "value": 19475919006
+      },
+      {
+       "label": "Cheyney University of Pennsylvania (PA)",
+       "value": 19475920006
+      },
+      {
+       "label": "Chicago State University (IL)",
+       "value": 19475921006
+      },
+      {
+       "label": "Chipola College (FL)",
+       "value": 19475922006
+      },
+      {
+       "label": "Chowan University (NC)",
+       "value": 19475923006
+      },
+      {
+       "label": "Christendom College (VA)",
+       "value": 19475924006
+      },
+      {
+       "label": "Christian Brothers University (TN)",
+       "value": 19475925006
+      },
+      {
+       "label": "Christopher Newport University (VA)",
+       "value": 19475926006
+      },
+      {
+       "label": "Cincinnati Christian University (OH)",
+       "value": 19475927006
+      },
+      {
+       "label": "Cincinnati College of Mortuary Science (OH)",
+       "value": 19475928006
+      },
+      {
+       "label": "City University of Seattle (WA)",
+       "value": 19475929006
+      },
+      {
+       "label": "Claflin University (SC)",
+       "value": 19475930006
+      },
+      {
+       "label": "Claremont McKenna College (CA)",
+       "value": 19475931006
+      },
+      {
+       "label": "Clarion University of Pennsylvania (PA)",
+       "value": 19475932006
+      },
+      {
+       "label": "Clark Atlanta University (GA)",
+       "value": 19475933006
+      },
+      {
+       "label": "Clark University (MA)",
+       "value": 19475934006
+      },
+      {
+       "label": "Clarke University (IA)",
+       "value": 19475935006
+      },
+      {
+       "label": "Clarkson College (NE)",
+       "value": 19475936006
+      },
+      {
+       "label": "Clarkson University (NY)",
+       "value": 19475937006
+      },
+      {
+       "label": "Clayton State University (GA)",
+       "value": 19475938006
+      },
+      {
+       "label": "Clear Creek Baptist Bible College (KY)",
+       "value": 19475939006
+      },
+      {
+       "label": "Clearwater Christian College (FL)",
+       "value": 19475940006
+      },
+      {
+       "label": "Cleary University (MI)",
+       "value": 19475941006
+      },
+      {
+       "label": "Clemson University (SC)",
+       "value": 19475942006
+      },
+      {
+       "label": "Cleveland Chiropractic College (MO)",
+       "value": 19475943006
+      },
+      {
+       "label": "Cleveland Institute of Art (OH)",
+       "value": 19475944006
+      },
+      {
+       "label": "Cleveland Institute of Music (OH)",
+       "value": 19475945006
+      },
+      {
+       "label": "Cleveland State University (OH)",
+       "value": 19475946006
+      },
+      {
+       "label": "Coastal Carolina University (SC)",
+       "value": 19475947006
+      },
+      {
+       "label": "Coe College (IA)",
+       "value": 19475948006
+      },
+      {
+       "label": "Cogswell Polytechnical College (CA)",
+       "value": 19475949006
+      },
+      {
+       "label": "Coker College (SC)",
+       "value": 19475950006
+      },
+      {
+       "label": "Colby College (ME)",
+       "value": 19475951006
+      },
+      {
+       "label": "Colby-Sawyer College (NH)",
+       "value": 19475952006
+      },
+      {
+       "label": "Colgate University (NY)",
+       "value": 19475953006
+      },
+      {
+       "label": "College at Brockport--SUNY (NY)",
+       "value": 19475954006
+      },
+      {
+       "label": "College for Creative Studies (MI)",
+       "value": 19475955006
+      },
+      {
+       "label": "College of Charleston (SC)",
+       "value": 19475956006
+      },
+      {
+       "label": "College of Idaho (ID)",
+       "value": 19475957006
+      },
+      {
+       "label": "College of Mount St. Joseph (OH)",
+       "value": 19475958006
+      },
+      {
+       "label": "College of Mount St. Vincent (NY)",
+       "value": 19475959006
+      },
+      {
+       "label": "College of New Jersey (NJ)",
+       "value": 19475960006
+      },
+      {
+       "label": "College of New Rochelle (NY)",
+       "value": 19475961006
+      },
+      {
+       "label": "College of Our Lady of the Elms (MA)",
+       "value": 19475962006
+      },
+      {
+       "label": "College of Saints John Fisher & Thomas More (TX)",
+       "value": 19475963006
+      },
+      {
+       "label": "College of Southern Nevada (NV)",
+       "value": 19475964006
+      },
+      {
+       "label": "College of St. Benedict (MN)",
+       "value": 19475965006
+      },
+      {
+       "label": "College of St. Elizabeth (NJ)",
+       "value": 19475966006
+      },
+      {
+       "label": "College of St. Joseph (VT)",
+       "value": 19475967006
+      },
+      {
+       "label": "College of St. Mary (NE)",
+       "value": 19475968006
+      },
+      {
+       "label": "College of St. Rose (NY)",
+       "value": 19475969006
+      },
+      {
+       "label": "College of St. Scholastica (MN)",
+       "value": 19475970006
+      },
+      {
+       "label": "College of the Atlantic (ME)",
+       "value": 19475971006
+      },
+      {
+       "label": "College of the Holy Cross (MA)",
+       "value": 19475972006
+      },
+      {
+       "label": "College of the Ozarks (MO)",
+       "value": 19475973006
+      },
+      {
+       "label": "College of William and Mary (VA)",
+       "value": 19475974006
+      },
+      {
+       "label": "College of Wooster (OH)",
+       "value": 19475975006
+      },
+      {
+       "label": "Colorado Christian University (CO)",
+       "value": 19475976006
+      },
+      {
+       "label": "Colorado College (CO)",
+       "value": 19475977006
+      },
+      {
+       "label": "Colorado Mesa University (CO)",
+       "value": 19475978006
+      },
+      {
+       "label": "Colorado School of Mines (CO)",
+       "value": 19475979006
+      },
+      {
+       "label": "Colorado State University (CO)",
+       "value": 19475980006
+      },
+      {
+       "label": "Colorado State University--Pueblo (CO)",
+       "value": 19475981006
+      },
+      {
+       "label": "Colorado Technical University (CO)",
+       "value": 19475982006
+      },
+      {
+       "label": "Columbia College (MO)",
+       "value": 19475983006
+      },
+      {
+       "label": "Columbia College (SC)",
+       "value": 19475984006
+      },
+      {
+       "label": "Columbia College Chicago (IL)",
+       "value": 19475985006
+      },
+      {
+       "label": "Columbia College of Nursing (WI)",
+       "value": 19475986006
+      },
+      {
+       "label": "Columbia International University (SC)",
+       "value": 19475987006
+      },
+      {
+       "label": "Columbia University (NY)",
+       "value": 19475988006
+      },
+      {
+       "label": "Columbus College of Art and Design (OH)",
+       "value": 19475989006
+      },
+      {
+       "label": "Columbus State University (GA)",
+       "value": 19475990006
+      },
+      {
+       "label": "Conception Seminary College (MO)",
+       "value": 19475991006
+      },
+      {
+       "label": "Concord University (WV)",
+       "value": 19475992006
+      },
+      {
+       "label": "Concordia College (AL)",
+       "value": 19475993006
+      },
+      {
+       "label": "Concordia College (NY)",
+       "value": 19475994006
+      },
+      {
+       "label": "Concordia College--Moorhead (MN)",
+       "value": 19475995006
+      },
+      {
+       "label": "Concordia University (MI)",
+       "value": 19475996006
+      },
+      {
+       "label": "Concordia University (NE)",
+       "value": 19475997006
+      },
+      {
+       "label": "Concordia University (CA)",
+       "value": 19475998006
+      },
+      {
+       "label": "Concordia University (OR)",
+       "value": 19475999006
+      },
+      {
+       "label": "Concordia University (None)",
+       "value": 19476000006
+      },
+      {
+       "label": "Concordia University Chicago (IL)",
+       "value": 19476001006
+      },
+      {
+       "label": "Concordia University Texas (TX)",
+       "value": 19476002006
+      },
+      {
+       "label": "Concordia University Wisconsin (WI)",
+       "value": 19476003006
+      },
+      {
+       "label": "Concordia University--St. Paul (MN)",
+       "value": 19476004006
+      },
+      {
+       "label": "Connecticut College (CT)",
+       "value": 19476005006
+      },
+      {
+       "label": "Converse College (SC)",
+       "value": 19476006006
+      },
+      {
+       "label": "Cooper Union (NY)",
+       "value": 19476007006
+      },
+      {
+       "label": "Coppin State University (MD)",
+       "value": 19476008006
+      },
+      {
+       "label": "Corban University (OR)",
+       "value": 19476009006
+      },
+      {
+       "label": "Corcoran College of Art and Design (DC)",
+       "value": 19476010006
+      },
+      {
+       "label": "Cornell College (IA)",
+       "value": 19476011006
+      },
+      {
+       "label": "Cornell University (NY)",
+       "value": 19476012006
+      },
+      {
+       "label": "Cornerstone University (MI)",
+       "value": 19476013006
+      },
+      {
+       "label": "Cornish College of the Arts (WA)",
+       "value": 19476014006
+      },
+      {
+       "label": "Covenant College (GA)",
+       "value": 19476015006
+      },
+      {
+       "label": "Cox College (MO)",
+       "value": 19476016006
+      },
+      {
+       "label": "Creighton University (NE)",
+       "value": 19476017006
+      },
+      {
+       "label": "Criswell College (TX)",
+       "value": 19476018006
+      },
+      {
+       "label": "Crown College (MN)",
+       "value": 19476019006
+      },
+      {
+       "label": "Culinary Institute of America (NY)",
+       "value": 19476020006
+      },
+      {
+       "label": "Culver-Stockton College (MO)",
+       "value": 19476021006
+      },
+      {
+       "label": "Cumberland University (TN)",
+       "value": 19476022006
+      },
+      {
+       "label": "CUNY--Baruch College (NY)",
+       "value": 19476023006
+      },
+      {
+       "label": "CUNY--Brooklyn College (NY)",
+       "value": 19476024006
+      },
+      {
+       "label": "CUNY--City College (NY)",
+       "value": 19476025006
+      },
+      {
+       "label": "CUNY--College of Staten Island (NY)",
+       "value": 19476026006
+      },
+      {
+       "label": "CUNY--Hunter College (NY)",
+       "value": 19476027006
+      },
+      {
+       "label": "CUNY--John Jay College of Criminal Justice (NY)",
+       "value": 19476028006
+      },
+      {
+       "label": "CUNY--Lehman College (NY)",
+       "value": 19476029006
+      },
+      {
+       "label": "CUNY--Medgar Evers College (NY)",
+       "value": 19476030006
+      },
+      {
+       "label": "CUNY--New York City College of Technology (NY)",
+       "value": 19476031006
+      },
+      {
+       "label": "CUNY--Queens College (NY)",
+       "value": 19476032006
+      },
+      {
+       "label": "CUNY--York College (NY)",
+       "value": 19476033006
+      },
+      {
+       "label": "Curry College (MA)",
+       "value": 19476034006
+      },
+      {
+       "label": "Curtis Institute of Music (PA)",
+       "value": 19476035006
+      },
+      {
+       "label": "D'Youville College (NY)",
+       "value": 19476036006
+      },
+      {
+       "label": "Daemen College (NY)",
+       "value": 19476037006
+      },
+      {
+       "label": "Dakota State University (SD)",
+       "value": 19476038006
+      },
+      {
+       "label": "Dakota Wesleyan University (SD)",
+       "value": 19476039006
+      },
+      {
+       "label": "Dalhousie University (None)",
+       "value": 19476040006
+      },
+      {
+       "label": "Dallas Baptist University (TX)",
+       "value": 19476041006
+      },
+      {
+       "label": "Dallas Christian College (TX)",
+       "value": 19476042006
+      },
+      {
+       "label": "Dalton State College (GA)",
+       "value": 19476043006
+      },
+      {
+       "label": "Daniel Webster College (NH)",
+       "value": 19476044006
+      },
+      {
+       "label": "Dartmouth College (NH)",
+       "value": 19476045006
+      },
+      {
+       "label": "Davenport University (MI)",
+       "value": 19476046006
+      },
+      {
+       "label": "Davidson College (NC)",
+       "value": 19476047006
+      },
+      {
+       "label": "Davis and Elkins College (WV)",
+       "value": 19476048006
+      },
+      {
+       "label": "Davis College (NY)",
+       "value": 19476049006
+      },
+      {
+       "label": "Daytona State College (FL)",
+       "value": 19476050006
+      },
+      {
+       "label": "Dean College (MA)",
+       "value": 19476051006
+      },
+      {
+       "label": "Defiance College (OH)",
+       "value": 19476052006
+      },
+      {
+       "label": "Delaware State University (DE)",
+       "value": 19476053006
+      },
+      {
+       "label": "Delaware Valley College (PA)",
+       "value": 19476054006
+      },
+      {
+       "label": "Delta State University (MS)",
+       "value": 19476055006
+      },
+      {
+       "label": "Denison University (OH)",
+       "value": 19476056006
+      },
+      {
+       "label": "DePaul University (IL)",
+       "value": 19476057006
+      },
+      {
+       "label": "DePauw University (IN)",
+       "value": 19476058006
+      },
+      {
+       "label": "DEREE--The American College of Greece (None)",
+       "value": 19476059006
+      },
+      {
+       "label": "DeSales University (PA)",
+       "value": 19476060006
+      },
+      {
+       "label": "DeVry University (IL)",
+       "value": 19476061006
+      },
+      {
+       "label": "Dickinson College (PA)",
+       "value": 19476062006
+      },
+      {
+       "label": "Dickinson State University (ND)",
+       "value": 19476063006
+      },
+      {
+       "label": "Dillard University (LA)",
+       "value": 19476064006
+      },
+      {
+       "label": "Divine Word College (IA)",
+       "value": 19476065006
+      },
+      {
+       "label": "Dixie State College of Utah (UT)",
+       "value": 19476066006
+      },
+      {
+       "label": "Doane College (NE)",
+       "value": 19476067006
+      },
+      {
+       "label": "Dominican College (NY)",
+       "value": 19476068006
+      },
+      {
+       "label": "Dominican University (IL)",
+       "value": 19476069006
+      },
+      {
+       "label": "Dominican University of California (CA)",
+       "value": 19476070006
+      },
+      {
+       "label": "Donnelly College (KS)",
+       "value": 19476071006
+      },
+      {
+       "label": "Dordt College (IA)",
+       "value": 19476072006
+      },
+      {
+       "label": "Dowling College (NY)",
+       "value": 19476073006
+      },
+      {
+       "label": "Drake University (IA)",
+       "value": 19476074006
+      },
+      {
+       "label": "Drew University (NJ)",
+       "value": 19476075006
+      },
+      {
+       "label": "Drexel University (PA)",
+       "value": 19476076006
+      },
+      {
+       "label": "Drury University (MO)",
+       "value": 19476077006
+      },
+      {
+       "label": "Duke University (NC)",
+       "value": 19476078006
+      },
+      {
+       "label": "Dunwoody College of Technology (MN)",
+       "value": 19476079006
+      },
+      {
+       "label": "Duquesne University (PA)",
+       "value": 19476080006
+      },
+      {
+       "label": "Earlham College (IN)",
+       "value": 19476081006
+      },
+      {
+       "label": "East Carolina University (NC)",
+       "value": 19476082006
+      },
+      {
+       "label": "East Central University (OK)",
+       "value": 19476083006
+      },
+      {
+       "label": "East Stroudsburg University of Pennsylvania (PA)",
+       "value": 19476084006
+      },
+      {
+       "label": "East Tennessee State University (TN)",
+       "value": 19476085006
+      },
+      {
+       "label": "East Texas Baptist University (TX)",
+       "value": 19476086006
+      },
+      {
+       "label": "East-West University (IL)",
+       "value": 19476087006
+      },
+      {
+       "label": "Eastern Connecticut State University (CT)",
+       "value": 19476088006
+      },
+      {
+       "label": "Eastern Illinois University (IL)",
+       "value": 19476089006
+      },
+      {
+       "label": "Eastern Kentucky University (KY)",
+       "value": 19476090006
+      },
+      {
+       "label": "Eastern Mennonite University (VA)",
+       "value": 19476091006
+      },
+      {
+       "label": "Eastern Michigan University (MI)",
+       "value": 19476092006
+      },
+      {
+       "label": "Eastern Nazarene College (MA)",
+       "value": 19476093006
+      },
+      {
+       "label": "Eastern New Mexico University (NM)",
+       "value": 19476094006
+      },
+      {
+       "label": "Eastern Oregon University (OR)",
+       "value": 19476095006
+      },
+      {
+       "label": "Eastern University (PA)",
+       "value": 19476096006
+      },
+      {
+       "label": "Eastern Washington University (WA)",
+       "value": 19476097006
+      },
+      {
+       "label": "Eckerd College (FL)",
+       "value": 19476098006
+      },
+      {
+       "label": "ECPI University (VA)",
+       "value": 19476099006
+      },
+      {
+       "label": "Edgewood College (WI)",
+       "value": 19476100006
+      },
+      {
+       "label": "Edinboro University of Pennsylvania (PA)",
+       "value": 19476101006
+      },
+      {
+       "label": "Edison State College (FL)",
+       "value": 19476102006
+      },
+      {
+       "label": "Edward Waters College (FL)",
+       "value": 19476103006
+      },
+      {
+       "label": "Elizabeth City State University (NC)",
+       "value": 19476104006
+      },
+      {
+       "label": "Elizabethtown College (PA)",
+       "value": 19476105006
+      },
+      {
+       "label": "Elmhurst College (IL)",
+       "value": 19476106006
+      },
+      {
+       "label": "Elmira College (NY)",
+       "value": 19476107006
+      },
+      {
+       "label": "Elon University (NC)",
+       "value": 19476108006
+      },
+      {
+       "label": "Embry-Riddle Aeronautical University (FL)",
+       "value": 19476109006
+      },
+      {
+       "label": "Embry-Riddle Aeronautical University--Prescott (AZ)",
+       "value": 19476110006
+      },
+      {
+       "label": "Emerson College (MA)",
+       "value": 19476111006
+      },
+      {
+       "label": "Emmanuel College (GA)",
+       "value": 19476112006
+      },
+      {
+       "label": "Emmanuel College (MA)",
+       "value": 19476113006
+      },
+      {
+       "label": "Emmaus Bible College (IA)",
+       "value": 19476114006
+      },
+      {
+       "label": "Emory and Henry College (VA)",
+       "value": 19476115006
+      },
+      {
+       "label": "Emory University (GA)",
+       "value": 19476116006
+      },
+      {
+       "label": "Emporia State University (KS)",
+       "value": 19476117006
+      },
+      {
+       "label": "Endicott College (MA)",
+       "value": 19476118006
+      },
+      {
+       "label": "Erskine College (SC)",
+       "value": 19476119006
+      },
+      {
+       "label": "Escuela de Artes Plasticas de Puerto Rico (PR)",
+       "value": 19476120006
+      },
+      {
+       "label": "Eureka College (IL)",
+       "value": 19476121006
+      },
+      {
+       "label": "Evangel University (MO)",
+       "value": 19476122006
+      },
+      {
+       "label": "Everest College--Phoenix (AZ)",
+       "value": 19476123006
+      },
+      {
+       "label": "Everglades University (FL)",
+       "value": 19476124006
+      },
+      {
+       "label": "Evergreen State College (WA)",
+       "value": 19476125006
+      },
+      {
+       "label": "Excelsior College (NY)",
+       "value": 19476126006
+      },
+      {
+       "label": "Fairfield University (CT)",
+       "value": 19476127006
+      },
+      {
+       "label": "Fairleigh Dickinson University (NJ)",
+       "value": 19476128006
+      },
+      {
+       "label": "Fairmont State University (WV)",
+       "value": 19476129006
+      },
+      {
+       "label": "Faith Baptist Bible College and Theological Seminary (IA)",
+       "value": 19476130006
+      },
+      {
+       "label": "Farmingdale State College--SUNY (NY)",
+       "value": 19476131006
+      },
+      {
+       "label": "Fashion Institute of Technology (NY)",
+       "value": 19476132006
+      },
+      {
+       "label": "Faulkner University (AL)",
+       "value": 19476133006
+      },
+      {
+       "label": "Fayetteville State University (NC)",
+       "value": 19476134006
+      },
+      {
+       "label": "Felician College (NJ)",
+       "value": 19476135006
+      },
+      {
+       "label": "Ferris State University (MI)",
+       "value": 19476136006
+      },
+      {
+       "label": "Ferrum College (VA)",
+       "value": 19476137006
+      },
+      {
+       "label": "Finlandia University (MI)",
+       "value": 19476138006
+      },
+      {
+       "label": "Fisher College (MA)",
+       "value": 19476139006
+      },
+      {
+       "label": "Fisk University (TN)",
+       "value": 19476140006
+      },
+      {
+       "label": "Fitchburg State University (MA)",
+       "value": 19476141006
+      },
+      {
+       "label": "Five Towns College (NY)",
+       "value": 19476142006
+      },
+      {
+       "label": "Flagler College (FL)",
+       "value": 19476143006
+      },
+      {
+       "label": "Florida A&M University (FL)",
+       "value": 19476144006
+      },
+      {
+       "label": "Florida Atlantic University (FL)",
+       "value": 19476145006
+      },
+      {
+       "label": "Florida Christian College (FL)",
+       "value": 19476146006
+      },
+      {
+       "label": "Florida College (FL)",
+       "value": 19476147006
+      },
+      {
+       "label": "Florida Gulf Coast University (FL)",
+       "value": 19476148006
+      },
+      {
+       "label": "Florida Institute of Technology (FL)",
+       "value": 19476149006
+      },
+      {
+       "label": "Florida International University (FL)",
+       "value": 19476150006
+      },
+      {
+       "label": "Florida Memorial University (FL)",
+       "value": 19476151006
+      },
+      {
+       "label": "Florida Southern College (FL)",
+       "value": 19476152006
+      },
+      {
+       "label": "Florida State College--Jacksonville (FL)",
+       "value": 19476153006
+      },
+      {
+       "label": "Florida State University (FL)",
+       "value": 19476154006
+      },
+      {
+       "label": "Fontbonne University (MO)",
+       "value": 19476155006
+      },
+      {
+       "label": "Fordham University (NY)",
+       "value": 19476156006
+      },
+      {
+       "label": "Fort Hays State University (KS)",
+       "value": 19476157006
+      },
+      {
+       "label": "Fort Lewis College (CO)",
+       "value": 19476158006
+      },
+      {
+       "label": "Fort Valley State University (GA)",
+       "value": 19476159006
+      },
+      {
+       "label": "Framingham State University (MA)",
+       "value": 19476160006
+      },
+      {
+       "label": "Francis Marion University (SC)",
+       "value": 19476161006
+      },
+      {
+       "label": "Franciscan University of Steubenville (OH)",
+       "value": 19476162006
+      },
+      {
+       "label": "Frank Lloyd Wright School of Architecture (AZ)",
+       "value": 19476163006
+      },
+      {
+       "label": "Franklin and Marshall College (PA)",
+       "value": 19476164006
+      },
+      {
+       "label": "Franklin College (IN)",
+       "value": 19476165006
+      },
+      {
+       "label": "Franklin College Switzerland (None)",
+       "value": 19476166006
+      },
+      {
+       "label": "Franklin Pierce University (NH)",
+       "value": 19476167006
+      },
+      {
+       "label": "Franklin University (OH)",
+       "value": 19476168006
+      },
+      {
+       "label": "Franklin W. Olin College of Engineering (MA)",
+       "value": 19476169006
+      },
+      {
+       "label": "Freed-Hardeman University (TN)",
+       "value": 19476170006
+      },
+      {
+       "label": "Fresno Pacific University (CA)",
+       "value": 19476171006
+      },
+      {
+       "label": "Friends University (KS)",
+       "value": 19476172006
+      },
+      {
+       "label": "Frostburg State University (MD)",
+       "value": 19476173006
+      },
+      {
+       "label": "Furman University (SC)",
+       "value": 19476174006
+      },
+      {
+       "label": "Gallaudet University (DC)",
+       "value": 19476175006
+      },
+      {
+       "label": "Gannon University (PA)",
+       "value": 19476176006
+      },
+      {
+       "label": "Gardner-Webb University (NC)",
+       "value": 19476177006
+      },
+      {
+       "label": "Geneva College (PA)",
+       "value": 19476178006
+      },
+      {
+       "label": "George Fox University (OR)",
+       "value": 19476179006
+      },
+      {
+       "label": "George Mason University (VA)",
+       "value": 19476180006
+      },
+      {
+       "label": "George Washington University (DC)",
+       "value": 19476181006
+      },
+      {
+       "label": "Georgetown College (KY)",
+       "value": 19476182006
+      },
+      {
+       "label": "Georgetown University (DC)",
+       "value": 19476183006
+      },
+      {
+       "label": "Georgia College & State University (GA)",
+       "value": 19476184006
+      },
+      {
+       "label": "Georgia Gwinnett College (GA)",
+       "value": 19476185006
+      },
+      {
+       "label": "Georgia Institute of Technology (GA)",
+       "value": 19476186006
+      },
+      {
+       "label": "Georgia Regents University (GA)",
+       "value": 19476187006
+      },
+      {
+       "label": "Georgia Southern University (GA)",
+       "value": 19476188006
+      },
+      {
+       "label": "Georgia Southwestern State University (GA)",
+       "value": 19476189006
+      },
+      {
+       "label": "Georgia State University (GA)",
+       "value": 19476190006
+      },
+      {
+       "label": "Georgian Court University (NJ)",
+       "value": 19476191006
+      },
+      {
+       "label": "Gettysburg College (PA)",
+       "value": 19476192006
+      },
+      {
+       "label": "Glenville State College (WV)",
+       "value": 19476193006
+      },
+      {
+       "label": "God's Bible School and College (OH)",
+       "value": 19476194006
+      },
+      {
+       "label": "Goddard College (VT)",
+       "value": 19476195006
+      },
+      {
+       "label": "Golden Gate University (CA)",
+       "value": 19476196006
+      },
+      {
+       "label": "Goldey-Beacom College (DE)",
+       "value": 19476197006
+      },
+      {
+       "label": "Goldfarb School of Nursing at Barnes-Jewish College (MO)",
+       "value": 19476198006
+      },
+      {
+       "label": "Gonzaga University (WA)",
+       "value": 19476199006
+      },
+      {
+       "label": "Gordon College (MA)",
+       "value": 19476200006
+      },
+      {
+       "label": "Gordon State College (GA)",
+       "value": 19476201006
+      },
+      {
+       "label": "Goshen College (IN)",
+       "value": 19476202006
+      },
+      {
+       "label": "Goucher College (MD)",
+       "value": 19476203006
+      },
+      {
+       "label": "Governors State University (IL)",
+       "value": 19476204006
+      },
+      {
+       "label": "Grace Bible College (MI)",
+       "value": 19476205006
+      },
+      {
+       "label": "Grace College and Seminary (IN)",
+       "value": 19476206006
+      },
+      {
+       "label": "Grace University (NE)",
+       "value": 19476207006
+      },
+      {
+       "label": "Graceland University (IA)",
+       "value": 19476208006
+      },
+      {
+       "label": "Grambling State University (LA)",
+       "value": 19476209006
+      },
+      {
+       "label": "Grand Canyon University (AZ)",
+       "value": 19476210006
+      },
+      {
+       "label": "Grand Valley State University (MI)",
+       "value": 19476211006
+      },
+      {
+       "label": "Grand View University (IA)",
+       "value": 19476212006
+      },
+      {
+       "label": "Granite State College (NH)",
+       "value": 19476213006
+      },
+      {
+       "label": "Gratz College (PA)",
+       "value": 19476214006
+      },
+      {
+       "label": "Great Basin College (NV)",
+       "value": 19476215006
+      },
+      {
+       "label": "Great Lakes Christian College (MI)",
+       "value": 19476216006
+      },
+      {
+       "label": "Green Mountain College (VT)",
+       "value": 19476217006
+      },
+      {
+       "label": "Greensboro College (NC)",
+       "value": 19476218006
+      },
+      {
+       "label": "Greenville College (IL)",
+       "value": 19476219006
+      },
+      {
+       "label": "Grinnell College (IA)",
+       "value": 19476220006
+      },
+      {
+       "label": "Grove City College (PA)",
+       "value": 19476221006
+      },
+      {
+       "label": "Guilford College (NC)",
+       "value": 19476222006
+      },
+      {
+       "label": "Gustavus Adolphus College (MN)",
+       "value": 19476223006
+      },
+      {
+       "label": "Gwynedd-Mercy College (PA)",
+       "value": 19476224006
+      },
+      {
+       "label": "Hamilton College (NY)",
+       "value": 19476225006
+      },
+      {
+       "label": "Hamline University (MN)",
+       "value": 19476226006
+      },
+      {
+       "label": "Hampden-Sydney College (VA)",
+       "value": 19476227006
+      },
+      {
+       "label": "Hampshire College (MA)",
+       "value": 19476228006
+      },
+      {
+       "label": "Hampton University (VA)",
+       "value": 19476229006
+      },
+      {
+       "label": "Hannibal-LaGrange University (MO)",
+       "value": 19476230006
+      },
+      {
+       "label": "Hanover College (IN)",
+       "value": 19476231006
+      },
+      {
+       "label": "Hardin-Simmons University (TX)",
+       "value": 19476232006
+      },
+      {
+       "label": "Harding University (AR)",
+       "value": 19476233006
+      },
+      {
+       "label": "Harrington College of Design (IL)",
+       "value": 19476234006
+      },
+      {
+       "label": "Harris-Stowe State University (MO)",
+       "value": 19476235006
+      },
+      {
+       "label": "Harrisburg University of Science and Technology (PA)",
+       "value": 19476236006
+      },
+      {
+       "label": "Hartwick College (NY)",
+       "value": 19476237006
+      },
+      {
+       "label": "Harvard University (MA)",
+       "value": 19476238006
+      },
+      {
+       "label": "Harvey Mudd College (CA)",
+       "value": 19476239006
+      },
+      {
+       "label": "Haskell Indian Nations University (KS)",
+       "value": 19476240006
+      },
+      {
+       "label": "Hastings College (NE)",
+       "value": 19476241006
+      },
+      {
+       "label": "Haverford College (PA)",
+       "value": 19476242006
+      },
+      {
+       "label": "Hawaii Pacific University (HI)",
+       "value": 19476243006
+      },
+      {
+       "label": "Hebrew Theological College (IL)",
+       "value": 19476244006
+      },
+      {
+       "label": "Heidelberg University (OH)",
+       "value": 19476245006
+      },
+      {
+       "label": "Hellenic College (MA)",
+       "value": 19476246006
+      },
+      {
+       "label": "Henderson State University (AR)",
+       "value": 19476247006
+      },
+      {
+       "label": "Hendrix College (AR)",
+       "value": 19476248006
+      },
+      {
+       "label": "Heritage University (WA)",
+       "value": 19476249006
+      },
+      {
+       "label": "Herzing University (WI)",
+       "value": 19476250006
+      },
+      {
+       "label": "High Point University (NC)",
+       "value": 19476251006
+      },
+      {
+       "label": "Hilbert College (NY)",
+       "value": 19476252006
+      },
+      {
+       "label": "Hillsdale College (MI)",
+       "value": 19476253006
+      },
+      {
+       "label": "Hiram College (OH)",
+       "value": 19476254006
+      },
+      {
+       "label": "Hobart and William Smith Colleges (NY)",
+       "value": 19476255006
+      },
+      {
+       "label": "Hodges University (FL)",
+       "value": 19476256006
+      },
+      {
+       "label": "Hofstra University (NY)",
+       "value": 19476257006
+      },
+      {
+       "label": "Hollins University (VA)",
+       "value": 19476258006
+      },
+      {
+       "label": "Holy Apostles College and Seminary (CT)",
+       "value": 19476259006
+      },
+      {
+       "label": "Holy Cross College (IN)",
+       "value": 19476260006
+      },
+      {
+       "label": "Holy Family University (PA)",
+       "value": 19476261006
+      },
+      {
+       "label": "Holy Names University (CA)",
+       "value": 19476262006
+      },
+      {
+       "label": "Hood College (MD)",
+       "value": 19476263006
+      },
+      {
+       "label": "Hope College (MI)",
+       "value": 19476264006
+      },
+      {
+       "label": "Hope International University (CA)",
+       "value": 19476265006
+      },
+      {
+       "label": "Houghton College (NY)",
+       "value": 19476266006
+      },
+      {
+       "label": "Houston Baptist University (TX)",
+       "value": 19476267006
+      },
+      {
+       "label": "Howard Payne University (TX)",
+       "value": 19476268006
+      },
+      {
+       "label": "Howard University (DC)",
+       "value": 19476269006
+      },
+      {
+       "label": "Hult International Business School (None)",
+       "value": 19476270006
+      },
+      {
+       "label": "Humboldt State University (CA)",
+       "value": 19476271006
+      },
+      {
+       "label": "Humphreys College (CA)",
+       "value": 19476272006
+      },
+      {
+       "label": "Huntingdon College (AL)",
+       "value": 19476273006
+      },
+      {
+       "label": "Huntington University (IN)",
+       "value": 19476274006
+      },
+      {
+       "label": "Husson University (ME)",
+       "value": 19476275006
+      },
+      {
+       "label": "Huston-Tillotson University (TX)",
+       "value": 19476276006
+      },
+      {
+       "label": "Idaho State University (ID)",
+       "value": 19476277006
+      },
+      {
+       "label": "Illinois College (IL)",
+       "value": 19476278006
+      },
+      {
+       "label": "Illinois Institute of Art at Chicago (IL)",
+       "value": 19476279006
+      },
+      {
+       "label": "Illinois Institute of Technology (IL)",
+       "value": 19476280006
+      },
+      {
+       "label": "Illinois State University (IL)",
+       "value": 19476281006
+      },
+      {
+       "label": "Illinois Wesleyan University (IL)",
+       "value": 19476282006
+      },
+      {
+       "label": "Immaculata University (PA)",
+       "value": 19476283006
+      },
+      {
+       "label": "Indian River State College (FL)",
+       "value": 19476284006
+      },
+      {
+       "label": "Indiana Institute of Technology (IN)",
+       "value": 19476285006
+      },
+      {
+       "label": "Indiana State University (IN)",
+       "value": 19476286006
+      },
+      {
+       "label": "Indiana University East (IN)",
+       "value": 19476287006
+      },
+      {
+       "label": "Indiana University Northwest (IN)",
+       "value": 19476288006
+      },
+      {
+       "label": "Indiana University of Pennsylvania (PA)",
+       "value": 19476289006
+      },
+      {
+       "label": "Indiana University Southeast (IN)",
+       "value": 19476290006
+      },
+      {
+       "label": "Indiana University--Bloomington (IN)",
+       "value": 19476291006
+      },
+      {
+       "label": "Indiana University--Kokomo (IN)",
+       "value": 19476292006
+      },
+      {
+       "label": "Indiana University--South Bend (IN)",
+       "value": 19476293006
+      },
+      {
+       "label": "Indiana University-Purdue University--Fort Wayne (IN)",
+       "value": 19476294006
+      },
+      {
+       "label": "Indiana University-Purdue University--Indianapolis (IN)",
+       "value": 19476295006
+      },
+      {
+       "label": "Indiana Wesleyan University (IN)",
+       "value": 19476296006
+      },
+      {
+       "label": "Institute of American Indian and Alaska Native Culture and Arts Development (NM)",
+       "value": 19476297006
+      },
+      {
+       "label": "Inter American University of Puerto Rico--Aguadilla (PR)",
+       "value": 19476298006
+      },
+      {
+       "label": "Inter American University of Puerto Rico--Arecibo (PR)",
+       "value": 19476299006
+      },
+      {
+       "label": "Inter American University of Puerto Rico--Barranquitas (PR)",
+       "value": 19476300006
+      },
+      {
+       "label": "Inter American University of Puerto Rico--Bayamon (PR)",
+       "value": 19476301006
+      },
+      {
+       "label": "Inter American University of Puerto Rico--Fajardo (PR)",
+       "value": 19476302006
+      },
+      {
+       "label": "Inter American University of Puerto Rico--Guayama (PR)",
+       "value": 19476303006
+      },
+      {
+       "label": "Inter American University of Puerto Rico--Metropolitan Campus (PR)",
+       "value": 19476304006
+      },
+      {
+       "label": "Inter American University of Puerto Rico--Ponce (PR)",
+       "value": 19476305006
+      },
+      {
+       "label": "Inter American University of Puerto Rico--San German (PR)",
+       "value": 19476306006
+      },
+      {
+       "label": "International College of the Cayman Islands (None)",
+       "value": 19476307006
+      },
+      {
+       "label": "Iona College (NY)",
+       "value": 19476308006
+      },
+      {
+       "label": "Iowa State University (IA)",
+       "value": 19476309006
+      },
+      {
+       "label": "Iowa Wesleyan College (IA)",
+       "value": 19476310006
+      },
+      {
+       "label": "Ithaca College (NY)",
+       "value": 19476311006
+      },
+      {
+       "label": "Jackson State University (MS)",
+       "value": 19476312006
+      },
+      {
+       "label": "Jacksonville State University (AL)",
+       "value": 19476313006
+      },
+      {
+       "label": "Jacksonville University (FL)",
+       "value": 19476314006
+      },
+      {
+       "label": "James Madison University (VA)",
+       "value": 19476315006
+      },
+      {
+       "label": "Jarvis Christian College (TX)",
+       "value": 19476316006
+      },
+      {
+       "label": "Jewish Theological Seminary of America (NY)",
+       "value": 19476317006
+      },
+      {
+       "label": "John Brown University (AR)",
+       "value": 19476318006
+      },
+      {
+       "label": "John Carroll University (OH)",
+       "value": 19476319006
+      },
+      {
+       "label": "John F. Kennedy University (CA)",
+       "value": 19476320006
+      },
+      {
+       "label": "Johns Hopkins University (MD)",
+       "value": 19476321006
+      },
+      {
+       "label": "Johnson & Wales University (RI)",
+       "value": 19476322006
+      },
+      {
+       "label": "Johnson C. Smith University (NC)",
+       "value": 19476323006
+      },
+      {
+       "label": "Johnson State College (VT)",
+       "value": 19476324006
+      },
+      {
+       "label": "Johnson University (TN)",
+       "value": 19476325006
+      },
+      {
+       "label": "Jones International University (CO)",
+       "value": 19476326006
+      },
+      {
+       "label": "Judson College (AL)",
+       "value": 19476327006
+      },
+      {
+       "label": "Judson University (IL)",
+       "value": 19476328006
+      },
+      {
+       "label": "Juilliard School (NY)",
+       "value": 19476329006
+      },
+      {
+       "label": "Juniata College (PA)",
+       "value": 19476330006
+      },
+      {
+       "label": "Kalamazoo College (MI)",
+       "value": 19476331006
+      },
+      {
+       "label": "Kansas City Art Institute (MO)",
+       "value": 19476332006
+      },
+      {
+       "label": "Kansas State University (KS)",
+       "value": 19476333006
+      },
+      {
+       "label": "Kansas Wesleyan University (KS)",
+       "value": 19476334006
+      },
+      {
+       "label": "Kaplan University (IA)",
+       "value": 19476335006
+      },
+      {
+       "label": "Kean University (NJ)",
+       "value": 19476336006
+      },
+      {
+       "label": "Keene State College (NH)",
+       "value": 19476337006
+      },
+      {
+       "label": "Keiser University (FL)",
+       "value": 19476338006
+      },
+      {
+       "label": "Kendall College (IL)",
+       "value": 19476339006
+      },
+      {
+       "label": "Kennesaw State University (GA)",
+       "value": 19476340006
+      },
+      {
+       "label": "Kent State University (OH)",
+       "value": 19476341006
+      },
+      {
+       "label": "Kentucky Christian University (KY)",
+       "value": 19476342006
+      },
+      {
+       "label": "Kentucky State University (KY)",
+       "value": 19476343006
+      },
+      {
+       "label": "Kentucky Wesleyan College (KY)",
+       "value": 19476344006
+      },
+      {
+       "label": "Kenyon College (OH)",
+       "value": 19476345006
+      },
+      {
+       "label": "Kettering College (OH)",
+       "value": 19476346006
+      },
+      {
+       "label": "Kettering University (MI)",
+       "value": 19476347006
+      },
+      {
+       "label": "Keuka College (NY)",
+       "value": 19476348006
+      },
+      {
+       "label": "Keystone College (PA)",
+       "value": 19476349006
+      },
+      {
+       "label": "King University (TN)",
+       "value": 19476350006
+      },
+      {
+       "label": "King's College (PA)",
+       "value": 19476351006
+      },
+      {
+       "label": "King's College (NY)",
+       "value": 19476352006
+      },
+      {
+       "label": "Knox College (IL)",
+       "value": 19476353006
+      },
+      {
+       "label": "Kutztown University of Pennsylvania (PA)",
+       "value": 19476354006
+      },
+      {
+       "label": "Kuyper College (MI)",
+       "value": 19476355006
+      },
+      {
+       "label": "La Roche College (PA)",
+       "value": 19476356006
+      },
+      {
+       "label": "La Salle University (PA)",
+       "value": 19476357006
+      },
+      {
+       "label": "La Sierra University (CA)",
+       "value": 19476358006
+      },
+      {
+       "label": "Lafayette College (PA)",
+       "value": 19476359006
+      },
+      {
+       "label": "LaGrange College (GA)",
+       "value": 19476360006
+      },
+      {
+       "label": "Laguna College of Art and Design (CA)",
+       "value": 19476361006
+      },
+      {
+       "label": "Lake Erie College (OH)",
+       "value": 19476362006
+      },
+      {
+       "label": "Lake Forest College (IL)",
+       "value": 19476363006
+      },
+      {
+       "label": "Lake Superior State University (MI)",
+       "value": 19476364006
+      },
+      {
+       "label": "Lakeland College (WI)",
+       "value": 19476365006
+      },
+      {
+       "label": "Lakeview College of Nursing (IL)",
+       "value": 19476366006
+      },
+      {
+       "label": "Lamar University (TX)",
+       "value": 19476367006
+      },
+      {
+       "label": "Lancaster Bible College (PA)",
+       "value": 19476368006
+      },
+      {
+       "label": "Lander University (SC)",
+       "value": 19476369006
+      },
+      {
+       "label": "Lane College (TN)",
+       "value": 19476370006
+      },
+      {
+       "label": "Langston University (OK)",
+       "value": 19476371006
+      },
+      {
+       "label": "Lasell College (MA)",
+       "value": 19476372006
+      },
+      {
+       "label": "Lawrence Technological University (MI)",
+       "value": 19476373006
+      },
+      {
+       "label": "Lawrence University (WI)",
+       "value": 19476374006
+      },
+      {
+       "label": "Le Moyne College (NY)",
+       "value": 19476375006
+      },
+      {
+       "label": "Lebanon Valley College (PA)",
+       "value": 19476376006
+      },
+      {
+       "label": "Lee University (TN)",
+       "value": 19476377006
+      },
+      {
+       "label": "Lees-McRae College (NC)",
+       "value": 19476378006
+      },
+      {
+       "label": "Lehigh University (PA)",
+       "value": 19476379006
+      },
+      {
+       "label": "LeMoyne-Owen College (TN)",
+       "value": 19476380006
+      },
+      {
+       "label": "Lenoir-Rhyne University (NC)",
+       "value": 19476381006
+      },
+      {
+       "label": "Lesley University (MA)",
+       "value": 19476382006
+      },
+      {
+       "label": "LeTourneau University (TX)",
+       "value": 19476383006
+      },
+      {
+       "label": "Lewis & Clark College (OR)",
+       "value": 19476384006
+      },
+      {
+       "label": "Lewis University (IL)",
+       "value": 19476385006
+      },
+      {
+       "label": "Lewis-Clark State College (ID)",
+       "value": 19476386006
+      },
+      {
+       "label": "Lexington College (IL)",
+       "value": 19476387006
+      },
+      {
+       "label": "Liberty University (VA)",
+       "value": 19476388006
+      },
+      {
+       "label": "Life Pacific College (CA)",
+       "value": 19476389006
+      },
+      {
+       "label": "Life University (GA)",
+       "value": 19476390006
+      },
+      {
+       "label": "LIM College (NY)",
+       "value": 19476391006
+      },
+      {
+       "label": "Limestone College (SC)",
+       "value": 19476392006
+      },
+      {
+       "label": "Lincoln Christian University (IL)",
+       "value": 19476393006
+      },
+      {
+       "label": "Lincoln College (IL)",
+       "value": 19476394006
+      },
+      {
+       "label": "Lincoln Memorial University (TN)",
+       "value": 19476395006
+      },
+      {
+       "label": "Lincoln University (MO)",
+       "value": 19476396006
+      },
+      {
+       "label": "Lincoln University (PA)",
+       "value": 19476397006
+      },
+      {
+       "label": "Lindenwood University (MO)",
+       "value": 19476398006
+      },
+      {
+       "label": "Lindsey Wilson College (KY)",
+       "value": 19476399006
+      },
+      {
+       "label": "Linfield College (OR)",
+       "value": 19476400006
+      },
+      {
+       "label": "Lipscomb University (TN)",
+       "value": 19476401006
+      },
+      {
+       "label": "LIU Post (NY)",
+       "value": 19476402006
+      },
+      {
+       "label": "Livingstone College (NC)",
+       "value": 19476403006
+      },
+      {
+       "label": "Lock Haven University of Pennsylvania (PA)",
+       "value": 19476404006
+      },
+      {
+       "label": "Loma Linda University (CA)",
+       "value": 19476405006
+      },
+      {
+       "label": "Longwood University (VA)",
+       "value": 19476406006
+      },
+      {
+       "label": "Loras College (IA)",
+       "value": 19476407006
+      },
+      {
+       "label": "Louisiana College (LA)",
+       "value": 19476408006
+      },
+      {
+       "label": "Louisiana State University Health Sciences Center (LA)",
+       "value": 19476409006
+      },
+      {
+       "label": "Louisiana State University--Alexandria (LA)",
+       "value": 19476410006
+      },
+      {
+       "label": "Louisiana State University--Baton Rouge (LA)",
+       "value": 19476411006
+      },
+      {
+       "label": "Louisiana State University--Shreveport (LA)",
+       "value": 19476412006
+      },
+      {
+       "label": "Louisiana Tech University (LA)",
+       "value": 19476413006
+      },
+      {
+       "label": "Lourdes University (OH)",
+       "value": 19476414006
+      },
+      {
+       "label": "Loyola Marymount University (CA)",
+       "value": 19476415006
+      },
+      {
+       "label": "Loyola University Chicago (IL)",
+       "value": 19476416006
+      },
+      {
+       "label": "Loyola University Maryland (MD)",
+       "value": 19476417006
+      },
+      {
+       "label": "Loyola University New Orleans (LA)",
+       "value": 19476418006
+      },
+      {
+       "label": "Lubbock Christian University (TX)",
+       "value": 19476419006
+      },
+      {
+       "label": "Luther College (IA)",
+       "value": 19476420006
+      },
+      {
+       "label": "Lycoming College (PA)",
+       "value": 19476421006
+      },
+      {
+       "label": "Lyme Academy College of Fine Arts (CT)",
+       "value": 19476422006
+      },
+      {
+       "label": "Lynchburg College (VA)",
+       "value": 19476423006
+      },
+      {
+       "label": "Lyndon State College (VT)",
+       "value": 19476424006
+      },
+      {
+       "label": "Lynn University (FL)",
+       "value": 19476425006
+      },
+      {
+       "label": "Lyon College (AR)",
+       "value": 19476426006
+      },
+      {
+       "label": "Macalester College (MN)",
+       "value": 19476427006
+      },
+      {
+       "label": "MacMurray College (IL)",
+       "value": 19476428006
+      },
+      {
+       "label": "Madonna University (MI)",
+       "value": 19476429006
+      },
+      {
+       "label": "Maharishi University of Management (IA)",
+       "value": 19476430006
+      },
+      {
+       "label": "Maine College of Art (ME)",
+       "value": 19476431006
+      },
+      {
+       "label": "Maine Maritime Academy (ME)",
+       "value": 19476432006
+      },
+      {
+       "label": "Malone University (OH)",
+       "value": 19476433006
+      },
+      {
+       "label": "Manchester University (IN)",
+       "value": 19476434006
+      },
+      {
+       "label": "Manhattan Christian College (KS)",
+       "value": 19476435006
+      },
+      {
+       "label": "Manhattan College (NY)",
+       "value": 19476436006
+      },
+      {
+       "label": "Manhattan School of Music (NY)",
+       "value": 19476437006
+      },
+      {
+       "label": "Manhattanville College (NY)",
+       "value": 19476438006
+      },
+      {
+       "label": "Mansfield University of Pennsylvania (PA)",
+       "value": 19476439006
+      },
+      {
+       "label": "Maranatha Baptist Bible College (WI)",
+       "value": 19476440006
+      },
+      {
+       "label": "Marian University (IN)",
+       "value": 19476441006
+      },
+      {
+       "label": "Marian University (WI)",
+       "value": 19476442006
+      },
+      {
+       "label": "Marietta College (OH)",
+       "value": 19476443006
+      },
+      {
+       "label": "Marist College (NY)",
+       "value": 19476444006
+      },
+      {
+       "label": "Marlboro College (VT)",
+       "value": 19476445006
+      },
+      {
+       "label": "Marquette University (WI)",
+       "value": 19476446006
+      },
+      {
+       "label": "Mars Hill University (NC)",
+       "value": 19476447006
+      },
+      {
+       "label": "Marshall University (WV)",
+       "value": 19476448006
+      },
+      {
+       "label": "Martin Luther College (MN)",
+       "value": 19476449006
+      },
+      {
+       "label": "Martin Methodist College (TN)",
+       "value": 19476450006
+      },
+      {
+       "label": "Martin University (IN)",
+       "value": 19476451006
+      },
+      {
+       "label": "Mary Baldwin College (VA)",
+       "value": 19476452006
+      },
+      {
+       "label": "Marygrove College (MI)",
+       "value": 19476453006
+      },
+      {
+       "label": "Maryland Institute College of Art (MD)",
+       "value": 19476454006
+      },
+      {
+       "label": "Marylhurst University (OR)",
+       "value": 19476455006
+      },
+      {
+       "label": "Marymount Manhattan College (NY)",
+       "value": 19476456006
+      },
+      {
+       "label": "Marymount University (VA)",
+       "value": 19476457006
+      },
+      {
+       "label": "Maryville College (TN)",
+       "value": 19476458006
+      },
+      {
+       "label": "Maryville University of St. Louis (MO)",
+       "value": 19476459006
+      },
+      {
+       "label": "Marywood University (PA)",
+       "value": 19476460006
+      },
+      {
+       "label": "Massachusetts College of Art and Design (MA)",
+       "value": 19476461006
+      },
+      {
+       "label": "Massachusetts College of Liberal Arts (MA)",
+       "value": 19476462006
+      },
+      {
+       "label": "Massachusetts College of Pharmacy and Health Sciences (MA)",
+       "value": 19476463006
+      },
+      {
+       "label": "Massachusetts Institute of Technology (MA)",
+       "value": 19476464006
+      },
+      {
+       "label": "Massachusetts Maritime Academy (MA)",
+       "value": 19476465006
+      },
+      {
+       "label": "Master's College and Seminary (CA)",
+       "value": 19476466006
+      },
+      {
+       "label": "Mayville State University (ND)",
+       "value": 19476467006
+      },
+      {
+       "label": "McDaniel College (MD)",
+       "value": 19476468006
+      },
+      {
+       "label": "McGill University (None)",
+       "value": 19476469006
+      },
+      {
+       "label": "McKendree University (IL)",
+       "value": 19476470006
+      },
+      {
+       "label": "McMurry University (TX)",
+       "value": 19476471006
+      },
+      {
+       "label": "McNeese State University (LA)",
+       "value": 19476472006
+      },
+      {
+       "label": "McPherson College (KS)",
+       "value": 19476473006
+      },
+      {
+       "label": "Medaille College (NY)",
+       "value": 19476474006
+      },
+      {
+       "label": "Medical University of South Carolina (SC)",
+       "value": 19476475006
+      },
+      {
+       "label": "Memorial University of Newfoundland (None)",
+       "value": 19476476006
+      },
+      {
+       "label": "Memphis College of Art (TN)",
+       "value": 19476477006
+      },
+      {
+       "label": "Menlo College (CA)",
+       "value": 19476478006
+      },
+      {
+       "label": "Mercer University (GA)",
+       "value": 19476479006
+      },
+      {
+       "label": "Mercy College (NY)",
+       "value": 19476480006
+      },
+      {
+       "label": "Mercy College of Health Sciences (IA)",
+       "value": 19476481006
+      },
+      {
+       "label": "Mercy College of Ohio (OH)",
+       "value": 19476482006
+      },
+      {
+       "label": "Mercyhurst University (PA)",
+       "value": 19476483006
+      },
+      {
+       "label": "Meredith College (NC)",
+       "value": 19476484006
+      },
+      {
+       "label": "Merrimack College (MA)",
+       "value": 19476485006
+      },
+      {
+       "label": "Messiah College (PA)",
+       "value": 19476486006
+      },
+      {
+       "label": "Methodist University (NC)",
+       "value": 19476487006
+      },
+      {
+       "label": "Metropolitan College of New York (NY)",
+       "value": 19476488006
+      },
+      {
+       "label": "Metropolitan State University (MN)",
+       "value": 19476489006
+      },
+      {
+       "label": "Metropolitan State University of Denver (CO)",
+       "value": 19476490006
+      },
+      {
+       "label": "Miami Dade College (FL)",
+       "value": 19476491006
+      },
+      {
+       "label": "Miami International University of Art & Design (FL)",
+       "value": 19476492006
+      },
+      {
+       "label": "Miami University--Oxford (OH)",
+       "value": 19476493006
+      },
+      {
+       "label": "Michigan State University (MI)",
+       "value": 19476494006
+      },
+      {
+       "label": "Michigan Technological University (MI)",
+       "value": 19476495006
+      },
+      {
+       "label": "Mid-America Christian University (OK)",
+       "value": 19476496006
+      },
+      {
+       "label": "Mid-Atlantic Christian University (NC)",
+       "value": 19476497006
+      },
+      {
+       "label": "Mid-Continent University (KY)",
+       "value": 19476498006
+      },
+      {
+       "label": "MidAmerica Nazarene University (KS)",
+       "value": 19476499006
+      },
+      {
+       "label": "Middle Georgia State College (GA)",
+       "value": 19476500006
+      },
+      {
+       "label": "Middle Tennessee State University (TN)",
+       "value": 19476501006
+      },
+      {
+       "label": "Middlebury College (VT)",
+       "value": 19476502006
+      },
+      {
+       "label": "Midland College (TX)",
+       "value": 19476503006
+      },
+      {
+       "label": "Midland University (NE)",
+       "value": 19476504006
+      },
+      {
+       "label": "Midstate College (IL)",
+       "value": 19476505006
+      },
+      {
+       "label": "Midway College (KY)",
+       "value": 19476506006
+      },
+      {
+       "label": "Midwestern State University (TX)",
+       "value": 19476507006
+      },
+      {
+       "label": "Miles College (AL)",
+       "value": 19476508006
+      },
+      {
+       "label": "Millersville University of Pennsylvania (PA)",
+       "value": 19476509006
+      },
+      {
+       "label": "Milligan College (TN)",
+       "value": 19476510006
+      },
+      {
+       "label": "Millikin University (IL)",
+       "value": 19476511006
+      },
+      {
+       "label": "Mills College (CA)",
+       "value": 19476512006
+      },
+      {
+       "label": "Millsaps College (MS)",
+       "value": 19476513006
+      },
+      {
+       "label": "Milwaukee Institute of Art and Design (WI)",
+       "value": 19476514006
+      },
+      {
+       "label": "Milwaukee School of Engineering (WI)",
+       "value": 19476515006
+      },
+      {
+       "label": "Minneapolis College of Art and Design (MN)",
+       "value": 19476516006
+      },
+      {
+       "label": "Minnesota State University--Mankato (MN)",
+       "value": 19476517006
+      },
+      {
+       "label": "Minnesota State University--Moorhead (MN)",
+       "value": 19476518006
+      },
+      {
+       "label": "Minot State University (ND)",
+       "value": 19476519006
+      },
+      {
+       "label": "Misericordia University (PA)",
+       "value": 19476520006
+      },
+      {
+       "label": "Mississippi College (MS)",
+       "value": 19476521006
+      },
+      {
+       "label": "Mississippi State University (MS)",
+       "value": 19476522006
+      },
+      {
+       "label": "Mississippi University for Women (MS)",
+       "value": 19476523006
+      },
+      {
+       "label": "Mississippi Valley State University (MS)",
+       "value": 19476524006
+      },
+      {
+       "label": "Missouri Baptist University (MO)",
+       "value": 19476525006
+      },
+      {
+       "label": "Missouri Southern State University (MO)",
+       "value": 19476526006
+      },
+      {
+       "label": "Missouri State University (MO)",
+       "value": 19476527006
+      },
+      {
+       "label": "Missouri University of Science & Technology (MO)",
+       "value": 19476528006
+      },
+      {
+       "label": "Missouri Valley College (MO)",
+       "value": 19476529006
+      },
+      {
+       "label": "Missouri Western State University (MO)",
+       "value": 19476530006
+      },
+      {
+       "label": "Mitchell College (CT)",
+       "value": 19476531006
+      },
+      {
+       "label": "Molloy College (NY)",
+       "value": 19476532006
+      },
+      {
+       "label": "Monmouth College (IL)",
+       "value": 19476533006
+      },
+      {
+       "label": "Monmouth University (NJ)",
+       "value": 19476534006
+      },
+      {
+       "label": "Monroe College (NY)",
+       "value": 19476535006
+      },
+      {
+       "label": "Montana State University (MT)",
+       "value": 19476536006
+      },
+      {
+       "label": "Montana State University--Billings (MT)",
+       "value": 19476537006
+      },
+      {
+       "label": "Montana State University--Northern (MT)",
+       "value": 19476538006
+      },
+      {
+       "label": "Montana Tech of the University of Montana (MT)",
+       "value": 19476539006
+      },
+      {
+       "label": "Montclair State University (NJ)",
+       "value": 19476540006
+      },
+      {
+       "label": "Monterrey Institute of Technology and Higher Education--Monterrey (None)",
+       "value": 19476541006
+      },
+      {
+       "label": "Montreat College (NC)",
+       "value": 19476542006
+      },
+      {
+       "label": "Montserrat College of Art (MA)",
+       "value": 19476543006
+      },
+      {
+       "label": "Moody Bible Institute (IL)",
+       "value": 19476544006
+      },
+      {
+       "label": "Moore College of Art & Design (PA)",
+       "value": 19476545006
+      },
+      {
+       "label": "Moravian College (PA)",
+       "value": 19476546006
+      },
+      {
+       "label": "Morehead State University (KY)",
+       "value": 19476547006
+      },
+      {
+       "label": "Morehouse College (GA)",
+       "value": 19476548006
+      },
+      {
+       "label": "Morgan State University (MD)",
+       "value": 19476549006
+      },
+      {
+       "label": "Morningside College (IA)",
+       "value": 19476550006
+      },
+      {
+       "label": "Morris College (SC)",
+       "value": 19476551006
+      },
+      {
+       "label": "Morrisville State College (NY)",
+       "value": 19476552006
+      },
+      {
+       "label": "Mount Aloysius College (PA)",
+       "value": 19476553006
+      },
+      {
+       "label": "Mount Angel Seminary (OR)",
+       "value": 19476554006
+      },
+      {
+       "label": "Mount Carmel College of Nursing (OH)",
+       "value": 19476555006
+      },
+      {
+       "label": "Mount Holyoke College (MA)",
+       "value": 19476556006
+      },
+      {
+       "label": "Mount Ida College (MA)",
+       "value": 19476557006
+      },
+      {
+       "label": "Mount Marty College (SD)",
+       "value": 19476558006
+      },
+      {
+       "label": "Mount Mary University (WI)",
+       "value": 19476559006
+      },
+      {
+       "label": "Mount Mercy University (IA)",
+       "value": 19476560006
+      },
+      {
+       "label": "Mount Olive College (NC)",
+       "value": 19476561006
+      },
+      {
+       "label": "Mount St. Mary College (NY)",
+       "value": 19476562006
+      },
+      {
+       "label": "Mount St. Mary's College (CA)",
+       "value": 19476563006
+      },
+      {
+       "label": "Mount St. Mary's University (MD)",
+       "value": 19476564006
+      },
+      {
+       "label": "Mount Vernon Nazarene University (OH)",
+       "value": 19476565006
+      },
+      {
+       "label": "Mount Washington College (NH)",
+       "value": 19476566006
+      },
+      {
+       "label": "Muhlenberg College (PA)",
+       "value": 19476567006
+      },
+      {
+       "label": "Multnomah University (OR)",
+       "value": 19476568006
+      },
+      {
+       "label": "Murray State University (KY)",
+       "value": 19476569006
+      },
+      {
+       "label": "Muskingum University (OH)",
+       "value": 19476570006
+      },
+      {
+       "label": "Naropa University (CO)",
+       "value": 19476571006
+      },
+      {
+       "label": "National American University (SD)",
+       "value": 19476572006
+      },
+      {
+       "label": "National Graduate School of Quality Management (MA)",
+       "value": 19476573006
+      },
+      {
+       "label": "National Hispanic University (CA)",
+       "value": 19476574006
+      },
+      {
+       "label": "National Labor College (MD)",
+       "value": 19476575006
+      },
+      {
+       "label": "National University (CA)",
+       "value": 19476576006
+      },
+      {
+       "label": "National-Louis University (IL)",
+       "value": 19476577006
+      },
+      {
+       "label": "Nazarene Bible College (CO)",
+       "value": 19476578006
+      },
+      {
+       "label": "Nazareth College (NY)",
+       "value": 19476579006
+      },
+      {
+       "label": "Nebraska Methodist College (NE)",
+       "value": 19476580006
+      },
+      {
+       "label": "Nebraska Wesleyan University (NE)",
+       "value": 19476581006
+      },
+      {
+       "label": "Neumann University (PA)",
+       "value": 19476582006
+      },
+      {
+       "label": "Nevada State College (NV)",
+       "value": 19476583006
+      },
+      {
+       "label": "New College of Florida (FL)",
+       "value": 19476584006
+      },
+      {
+       "label": "New England College (NH)",
+       "value": 19476585006
+      },
+      {
+       "label": "New England Conservatory of Music (MA)",
+       "value": 19476586006
+      },
+      {
+       "label": "New England Institute of Art (MA)",
+       "value": 19476587006
+      },
+      {
+       "label": "New England Institute of Technology (RI)",
+       "value": 19476588006
+      },
+      {
+       "label": "New Jersey City University (NJ)",
+       "value": 19476589006
+      },
+      {
+       "label": "New Jersey Institute of Technology (NJ)",
+       "value": 19476590006
+      },
+      {
+       "label": "New Mexico Highlands University (NM)",
+       "value": 19476591006
+      },
+      {
+       "label": "New Mexico Institute of Mining and Technology (NM)",
+       "value": 19476592006
+      },
+      {
+       "label": "New Mexico State University (NM)",
+       "value": 19476593006
+      },
+      {
+       "label": "New Orleans Baptist Theological Seminary (LA)",
+       "value": 19476594006
+      },
+      {
+       "label": "New School (NY)",
+       "value": 19476595006
+      },
+      {
+       "label": "New York Institute of Technology (NY)",
+       "value": 19476596006
+      },
+      {
+       "label": "New York University (NY)",
+       "value": 19476597006
+      },
+      {
+       "label": "Newberry College (SC)",
+       "value": 19476598006
+      },
+      {
+       "label": "Newbury College (MA)",
+       "value": 19476599006
+      },
+      {
+       "label": "Newman University (KS)",
+       "value": 19476600006
+      },
+      {
+       "label": "Niagara University (NY)",
+       "value": 19476601006
+      },
+      {
+       "label": "Nicholls State University (LA)",
+       "value": 19476602006
+      },
+      {
+       "label": "Nichols College (MA)",
+       "value": 19476603006
+      },
+      {
+       "label": "Norfolk State University (VA)",
+       "value": 19476604006
+      },
+      {
+       "label": "North Carolina A&T State University (NC)",
+       "value": 19476605006
+      },
+      {
+       "label": "North Carolina Central University (NC)",
+       "value": 19476606006
+      },
+      {
+       "label": "North Carolina State University--Raleigh (NC)",
+       "value": 19476607006
+      },
+      {
+       "label": "North Carolina Wesleyan College (NC)",
+       "value": 19476608006
+      },
+      {
+       "label": "North Central College (IL)",
+       "value": 19476609006
+      },
+      {
+       "label": "North Central University (MN)",
+       "value": 19476610006
+      },
+      {
+       "label": "North Dakota State University (ND)",
+       "value": 19476611006
+      },
+      {
+       "label": "North Greenville University (SC)",
+       "value": 19476612006
+      },
+      {
+       "label": "North Park University (IL)",
+       "value": 19476613006
+      },
+      {
+       "label": "Northcentral University (AZ)",
+       "value": 19476614006
+      },
+      {
+       "label": "Northeastern Illinois University (IL)",
+       "value": 19476615006
+      },
+      {
+       "label": "Northeastern State University (OK)",
+       "value": 19476616006
+      },
+      {
+       "label": "Northeastern University (MA)",
+       "value": 19476617006
+      },
+      {
+       "label": "Northern Arizona University (AZ)",
+       "value": 19476618006
+      },
+      {
+       "label": "Northern Illinois University (IL)",
+       "value": 19476619006
+      },
+      {
+       "label": "Northern Kentucky University (KY)",
+       "value": 19476620006
+      },
+      {
+       "label": "Northern Michigan University (MI)",
+       "value": 19476621006
+      },
+      {
+       "label": "Northern New Mexico College (NM)",
+       "value": 19476622006
+      },
+      {
+       "label": "Northern State University (SD)",
+       "value": 19476623006
+      },
+      {
+       "label": "Northland College (WI)",
+       "value": 19476624006
+      },
+      {
+       "label": "Northwest Christian University (OR)",
+       "value": 19476625006
+      },
+      {
+       "label": "Northwest Florida State College (FL)",
+       "value": 19476626006
+      },
+      {
+       "label": "Northwest Missouri State University (MO)",
+       "value": 19476627006
+      },
+      {
+       "label": "Northwest Nazarene University (ID)",
+       "value": 19476628006
+      },
+      {
+       "label": "Northwest University (WA)",
+       "value": 19476629006
+      },
+      {
+       "label": "Northwestern College (IA)",
+       "value": 19476630006
+      },
+      {
+       "label": "Northwestern Health Sciences University (MN)",
+       "value": 19476631006
+      },
+      {
+       "label": "Northwestern Oklahoma State University (OK)",
+       "value": 19476632006
+      },
+      {
+       "label": "Northwestern State University of Louisiana (LA)",
+       "value": 19476633006
+      },
+      {
+       "label": "Northwestern University (IL)",
+       "value": 19476634006
+      },
+      {
+       "label": "Northwood University (MI)",
+       "value": 19476635006
+      },
+      {
+       "label": "Norwich University (VT)",
+       "value": 19476636006
+      },
+      {
+       "label": "Notre Dame College of Ohio (OH)",
+       "value": 19476637006
+      },
+      {
+       "label": "Notre Dame de Namur University (CA)",
+       "value": 19476638006
+      },
+      {
+       "label": "Notre Dame of Maryland University (MD)",
+       "value": 19476639006
+      },
+      {
+       "label": "Nova Scotia College of Art and Design (None)",
+       "value": 19476640006
+      },
+      {
+       "label": "Nova Southeastern University (FL)",
+       "value": 19476641006
+      },
+      {
+       "label": "Nyack College (NY)",
+       "value": 19476642006
+      },
+      {
+       "label": "Oakland City University (IN)",
+       "value": 19476643006
+      },
+      {
+       "label": "Oakland University (MI)",
+       "value": 19476644006
+      },
+      {
+       "label": "Oakwood University (AL)",
+       "value": 19476645006
+      },
+      {
+       "label": "Oberlin College (OH)",
+       "value": 19476646006
+      },
+      {
+       "label": "Occidental College (CA)",
+       "value": 19476647006
+      },
+      {
+       "label": "Oglala Lakota College (SD)",
+       "value": 19476648006
+      },
+      {
+       "label": "Oglethorpe University (GA)",
+       "value": 19476649006
+      },
+      {
+       "label": "Ohio Christian University (OH)",
+       "value": 19476650006
+      },
+      {
+       "label": "Ohio Dominican University (OH)",
+       "value": 19476651006
+      },
+      {
+       "label": "Ohio Northern University (OH)",
+       "value": 19476652006
+      },
+      {
+       "label": "Ohio State University--Columbus (OH)",
+       "value": 19476653006
+      },
+      {
+       "label": "Ohio University (OH)",
+       "value": 19476654006
+      },
+      {
+       "label": "Ohio Valley University (WV)",
+       "value": 19476655006
+      },
+      {
+       "label": "Ohio Wesleyan University (OH)",
+       "value": 19476656006
+      },
+      {
+       "label": "Oklahoma Baptist University (OK)",
+       "value": 19476657006
+      },
+      {
+       "label": "Oklahoma Christian University (OK)",
+       "value": 19476658006
+      },
+      {
+       "label": "Oklahoma City University (OK)",
+       "value": 19476659006
+      },
+      {
+       "label": "Oklahoma Panhandle State University (OK)",
+       "value": 19476660006
+      },
+      {
+       "label": "Oklahoma State University (OK)",
+       "value": 19476661006
+      },
+      {
+       "label": "Oklahoma State University Institute of Technology--Okmulgee (OK)",
+       "value": 19476662006
+      },
+      {
+       "label": "Oklahoma State University--Oklahoma City (OK)",
+       "value": 19476663006
+      },
+      {
+       "label": "Oklahoma Wesleyan University (OK)",
+       "value": 19476664006
+      },
+      {
+       "label": "Old Dominion University (VA)",
+       "value": 19476665006
+      },
+      {
+       "label": "Olivet College (MI)",
+       "value": 19476666006
+      },
+      {
+       "label": "Olivet Nazarene University (IL)",
+       "value": 19476667006
+      },
+      {
+       "label": "Olympic College (WA)",
+       "value": 19476668006
+      },
+      {
+       "label": "Oral Roberts University (OK)",
+       "value": 19476669006
+      },
+      {
+       "label": "Oregon College of Art and Craft (OR)",
+       "value": 19476670006
+      },
+      {
+       "label": "Oregon Health and Science University (OR)",
+       "value": 19476671006
+      },
+      {
+       "label": "Oregon Institute of Technology (OR)",
+       "value": 19476672006
+      },
+      {
+       "label": "Oregon State University (OR)",
+       "value": 19476673006
+      },
+      {
+       "label": "Otis College of Art and Design (CA)",
+       "value": 19476674006
+      },
+      {
+       "label": "Ottawa University (KS)",
+       "value": 19476675006
+      },
+      {
+       "label": "Otterbein University (OH)",
+       "value": 19476676006
+      },
+      {
+       "label": "Ouachita Baptist University (AR)",
+       "value": 19476677006
+      },
+      {
+       "label": "Our Lady of Holy Cross College (LA)",
+       "value": 19476678006
+      },
+      {
+       "label": "Our Lady of the Lake College (LA)",
+       "value": 19476679006
+      },
+      {
+       "label": "Our Lady of the Lake University (TX)",
+       "value": 19476680006
+      },
+      {
+       "label": "Pace University (NY)",
+       "value": 19476681006
+      },
+      {
+       "label": "Pacific Lutheran University (WA)",
+       "value": 19476682006
+      },
+      {
+       "label": "Pacific Northwest College of Art (OR)",
+       "value": 19476683006
+      },
+      {
+       "label": "Pacific Oaks College (CA)",
+       "value": 19476684006
+      },
+      {
+       "label": "Pacific Union College (CA)",
+       "value": 19476685006
+      },
+      {
+       "label": "Pacific University (OR)",
+       "value": 19476686006
+      },
+      {
+       "label": "Paine College (GA)",
+       "value": 19476687006
+      },
+      {
+       "label": "Palm Beach Atlantic University (FL)",
+       "value": 19476688006
+      },
+      {
+       "label": "Palmer College of Chiropractic (IA)",
+       "value": 19476689006
+      },
+      {
+       "label": "Park University (MO)",
+       "value": 19476690006
+      },
+      {
+       "label": "Parker University (TX)",
+       "value": 19476691006
+      },
+      {
+       "label": "Patten University (CA)",
+       "value": 19476692006
+      },
+      {
+       "label": "Paul Smith's College (NY)",
+       "value": 19476693006
+      },
+      {
+       "label": "Peirce College (PA)",
+       "value": 19476694006
+      },
+      {
+       "label": "Peninsula College (WA)",
+       "value": 19476695006
+      },
+      {
+       "label": "Pennsylvania College of Art and Design (PA)",
+       "value": 19476696006
+      },
+      {
+       "label": "Pennsylvania College of Technology (PA)",
+       "value": 19476697006
+      },
+      {
+       "label": "Pennsylvania State University--Erie, The Behrend College (PA)",
+       "value": 19476698006
+      },
+      {
+       "label": "Pennsylvania State University--Harrisburg (PA)",
+       "value": 19476699006
+      },
+      {
+       "label": "Pennsylvania State University--University Park (PA)",
+       "value": 19476700006
+      },
+      {
+       "label": "Pepperdine University (CA)",
+       "value": 19476701006
+      },
+      {
+       "label": "Peru State College (NE)",
+       "value": 19476702006
+      },
+      {
+       "label": "Pfeiffer University (NC)",
+       "value": 19476703006
+      },
+      {
+       "label": "Philadelphia University (PA)",
+       "value": 19476704006
+      },
+      {
+       "label": "Philander Smith College (AR)",
+       "value": 19476705006
+      },
+      {
+       "label": "Piedmont College (GA)",
+       "value": 19476706006
+      },
+      {
+       "label": "Pine Manor College (MA)",
+       "value": 19476707006
+      },
+      {
+       "label": "Pittsburg State University (KS)",
+       "value": 19476708006
+      },
+      {
+       "label": "Pitzer College (CA)",
+       "value": 19476709006
+      },
+      {
+       "label": "Plaza College (NY)",
+       "value": 19476710006
+      },
+      {
+       "label": "Plymouth State University (NH)",
+       "value": 19476711006
+      },
+      {
+       "label": "Point Loma Nazarene University (CA)",
+       "value": 19476712006
+      },
+      {
+       "label": "Point Park University (PA)",
+       "value": 19476713006
+      },
+      {
+       "label": "Point University (GA)",
+       "value": 19476714006
+      },
+      {
+       "label": "Polytechnic Institute of New York University (NY)",
+       "value": 19476715006
+      },
+      {
+       "label": "Pomona College (CA)",
+       "value": 19476716006
+      },
+      {
+       "label": "Pontifical Catholic University of Puerto Rico (PR)",
+       "value": 19476717006
+      },
+      {
+       "label": "Pontifical College Josephinum (OH)",
+       "value": 19476718006
+      },
+      {
+       "label": "Portland State University (OR)",
+       "value": 19476719006
+      },
+      {
+       "label": "Post University (CT)",
+       "value": 19476720006
+      },
+      {
+       "label": "Potomac College (DC)",
+       "value": 19476721006
+      },
+      {
+       "label": "Prairie View A&M University (TX)",
+       "value": 19476722006
+      },
+      {
+       "label": "Pratt Institute (NY)",
+       "value": 19476723006
+      },
+      {
+       "label": "Presbyterian College (SC)",
+       "value": 19476724006
+      },
+      {
+       "label": "Prescott College (AZ)",
+       "value": 19476725006
+      },
+      {
+       "label": "Presentation College (SD)",
+       "value": 19476726006
+      },
+      {
+       "label": "Princeton University (NJ)",
+       "value": 19476727006
+      },
+      {
+       "label": "Principia College (IL)",
+       "value": 19476728006
+      },
+      {
+       "label": "Providence College (RI)",
+       "value": 19476729006
+      },
+      {
+       "label": "Puerto Rico Conservatory of Music (PR)",
+       "value": 19476730006
+      },
+      {
+       "label": "Purchase College--SUNY (NY)",
+       "value": 19476731006
+      },
+      {
+       "label": "Purdue University--Calumet (IN)",
+       "value": 19476732006
+      },
+      {
+       "label": "Purdue University--North Central (IN)",
+       "value": 19476733006
+      },
+      {
+       "label": "Purdue University--West Lafayette (IN)",
+       "value": 19476734006
+      },
+      {
+       "label": "Queens University of Charlotte (NC)",
+       "value": 19476735006
+      },
+      {
+       "label": "Quincy University (IL)",
+       "value": 19476736006
+      },
+      {
+       "label": "Quinnipiac University (CT)",
+       "value": 19476737006
+      },
+      {
+       "label": "Radford University (VA)",
+       "value": 19476738006
+      },
+      {
+       "label": "Ramapo College of New Jersey (NJ)",
+       "value": 19476739006
+      },
+      {
+       "label": "Randolph College (VA)",
+       "value": 19476740006
+      },
+      {
+       "label": "Randolph-Macon College (VA)",
+       "value": 19476741006
+      },
+      {
+       "label": "Ranken Technical College (MO)",
+       "value": 19476742006
+      },
+      {
+       "label": "Reed College (OR)",
+       "value": 19476743006
+      },
+      {
+       "label": "Regent University (VA)",
+       "value": 19476744006
+      },
+      {
+       "label": "Regent's American College London (None)",
+       "value": 19476745006
+      },
+      {
+       "label": "Regis College (MA)",
+       "value": 19476746006
+      },
+      {
+       "label": "Regis University (CO)",
+       "value": 19476747006
+      },
+      {
+       "label": "Reinhardt University (GA)",
+       "value": 19476748006
+      },
+      {
+       "label": "Rensselaer Polytechnic Institute (NY)",
+       "value": 19476749006
+      },
+      {
+       "label": "Research College of Nursing (MO)",
+       "value": 19476750006
+      },
+      {
+       "label": "Resurrection University (IL)",
+       "value": 19476751006
+      },
+      {
+       "label": "Rhode Island College (RI)",
+       "value": 19476752006
+      },
+      {
+       "label": "Rhode Island School of Design (RI)",
+       "value": 19476753006
+      },
+      {
+       "label": "Rhodes College (TN)",
+       "value": 19476754006
+      },
+      {
+       "label": "Rice University (TX)",
+       "value": 19476755006
+      },
+      {
+       "label": "Richard Stockton College of New Jersey (NJ)",
+       "value": 19476756006
+      },
+      {
+       "label": "Richmond--The American International University in London (None)",
+       "value": 19476757006
+      },
+      {
+       "label": "Rider University (NJ)",
+       "value": 19476758006
+      },
+      {
+       "label": "Ringling College of Art and Design (FL)",
+       "value": 19476759006
+      },
+      {
+       "label": "Ripon College (WI)",
+       "value": 19476760006
+      },
+      {
+       "label": "Rivier University (NH)",
+       "value": 19476761006
+      },
+      {
+       "label": "Roanoke College (VA)",
+       "value": 19476762006
+      },
+      {
+       "label": "Robert B. Miller College (MI)",
+       "value": 19476763006
+      },
+      {
+       "label": "Robert Morris University (IL)",
+       "value": 19476764006
+      },
+      {
+       "label": "Robert Morris University (PA)",
+       "value": 19476765006
+      },
+      {
+       "label": "Roberts Wesleyan College (NY)",
+       "value": 19476766006
+      },
+      {
+       "label": "Rochester College (MI)",
+       "value": 19476767006
+      },
+      {
+       "label": "Rochester Institute of Technology (NY)",
+       "value": 19476768006
+      },
+      {
+       "label": "Rockford University (IL)",
+       "value": 19476769006
+      },
+      {
+       "label": "Rockhurst University (MO)",
+       "value": 19476770006
+      },
+      {
+       "label": "Rocky Mountain College (MT)",
+       "value": 19476771006
+      },
+      {
+       "label": "Rocky Mountain College of Art and Design (CO)",
+       "value": 19476772006
+      },
+      {
+       "label": "Roger Williams University (RI)",
+       "value": 19476773006
+      },
+      {
+       "label": "Rogers State University (OK)",
+       "value": 19476774006
+      },
+      {
+       "label": "Rollins College (FL)",
+       "value": 19476775006
+      },
+      {
+       "label": "Roosevelt University (IL)",
+       "value": 19476776006
+      },
+      {
+       "label": "Rosalind Franklin University of Medicine and Science (IL)",
+       "value": 19476777006
+      },
+      {
+       "label": "Rose-Hulman Institute of Technology (IN)",
+       "value": 19476778006
+      },
+      {
+       "label": "Rosemont College (PA)",
+       "value": 19476779006
+      },
+      {
+       "label": "Rowan University (NJ)",
+       "value": 19476780006
+      },
+      {
+       "label": "Rush University (IL)",
+       "value": 19476781006
+      },
+      {
+       "label": "Rust College (MS)",
+       "value": 19476782006
+      },
+      {
+       "label": "Rutgers, the State University of New Jersey--Camden (NJ)",
+       "value": 19476783006
+      },
+      {
+       "label": "Rutgers, the State University of New Jersey--New Brunswick (NJ)",
+       "value": 19476784006
+      },
+      {
+       "label": "Rutgers, the State University of New Jersey--Newark (NJ)",
+       "value": 19476785006
+      },
+      {
+       "label": "Ryerson University (None)",
+       "value": 19476786006
+      },
+      {
+       "label": "Sacred Heart Major Seminary (MI)",
+       "value": 19476787006
+      },
+      {
+       "label": "Sacred Heart University (CT)",
+       "value": 19476788006
+      },
+      {
+       "label": "Saginaw Valley State University (MI)",
+       "value": 19476789006
+      },
+      {
+       "label": "Salem College (NC)",
+       "value": 19476790006
+      },
+      {
+       "label": "Salem International University (WV)",
+       "value": 19476791006
+      },
+      {
+       "label": "Salem State University (MA)",
+       "value": 19476792006
+      },
+      {
+       "label": "Salisbury University (MD)",
+       "value": 19476793006
+      },
+      {
+       "label": "Salish Kootenai College (MT)",
+       "value": 19476794006
+      },
+      {
+       "label": "Salve Regina University (RI)",
+       "value": 19476795006
+      },
+      {
+       "label": "Sam Houston State University (TX)",
+       "value": 19476796006
+      },
+      {
+       "label": "Samford University (AL)",
+       "value": 19476797006
+      },
+      {
+       "label": "Samuel Merritt University (CA)",
+       "value": 19476798006
+      },
+      {
+       "label": "San Diego Christian College (CA)",
+       "value": 19476799006
+      },
+      {
+       "label": "San Diego State University (CA)",
+       "value": 19476800006
+      },
+      {
+       "label": "San Francisco Art Institute (CA)",
+       "value": 19476801006
+      },
+      {
+       "label": "San Francisco Conservatory of Music (CA)",
+       "value": 19476802006
+      },
+      {
+       "label": "San Francisco State University (CA)",
+       "value": 19476803006
+      },
+      {
+       "label": "San Jose State University (CA)",
+       "value": 19476804006
+      },
+      {
+       "label": "Sanford College of Nursing (ND)",
+       "value": 19476805006
+      },
+      {
+       "label": "Santa Clara University (CA)",
+       "value": 19476806006
+      },
+      {
+       "label": "Santa Fe University of Art and Design (NM)",
+       "value": 19476807006
+      },
+      {
+       "label": "Sarah Lawrence College (NY)",
+       "value": 19476808006
+      },
+      {
+       "label": "Savannah College of Art and Design (GA)",
+       "value": 19476809006
+      },
+      {
+       "label": "Savannah State University (GA)",
+       "value": 19476810006
+      },
+      {
+       "label": "School of the Art Institute of Chicago (IL)",
+       "value": 19476811006
+      },
+      {
+       "label": "School of Visual Arts (NY)",
+       "value": 19476812006
+      },
+      {
+       "label": "Schreiner University (TX)",
+       "value": 19476813006
+      },
+      {
+       "label": "Scripps College (CA)",
+       "value": 19476814006
+      },
+      {
+       "label": "Seattle Pacific University (WA)",
+       "value": 19476815006
+      },
+      {
+       "label": "Seattle University (WA)",
+       "value": 19476816006
+      },
+      {
+       "label": "Seton Hall University (NJ)",
+       "value": 19476817006
+      },
+      {
+       "label": "Seton Hill University (PA)",
+       "value": 19476818006
+      },
+      {
+       "label": "Sewanee--University of the South (TN)",
+       "value": 19476819006
+      },
+      {
+       "label": "Shaw University (NC)",
+       "value": 19476820006
+      },
+      {
+       "label": "Shawnee State University (OH)",
+       "value": 19476821006
+      },
+      {
+       "label": "Shenandoah University (VA)",
+       "value": 19476822006
+      },
+      {
+       "label": "Shepherd University (WV)",
+       "value": 19476823006
+      },
+      {
+       "label": "Shimer College (IL)",
+       "value": 19476824006
+      },
+      {
+       "label": "Shippensburg University of Pennsylvania (PA)",
+       "value": 19476825006
+      },
+      {
+       "label": "Shorter University (GA)",
+       "value": 19476826006
+      },
+      {
+       "label": "Siena College (NY)",
+       "value": 19476827006
+      },
+      {
+       "label": "Siena Heights University (MI)",
+       "value": 19476828006
+      },
+      {
+       "label": "Sierra Nevada College (NV)",
+       "value": 19476829006
+      },
+      {
+       "label": "Silver Lake College (WI)",
+       "value": 19476830006
+      },
+      {
+       "label": "Simmons College (MA)",
+       "value": 19476831006
+      },
+      {
+       "label": "Simon Fraser University (None)",
+       "value": 19476832006
+      },
+      {
+       "label": "Simpson College (IA)",
+       "value": 19476833006
+      },
+      {
+       "label": "Simpson University (CA)",
+       "value": 19476834006
+      },
+      {
+       "label": "Sinte Gleska University (SD)",
+       "value": 19476835006
+      },
+      {
+       "label": "Sitting Bull College (ND)",
+       "value": 19476836006
+      },
+      {
+       "label": "Skidmore College (NY)",
+       "value": 19476837006
+      },
+      {
+       "label": "Slippery Rock University of Pennsylvania (PA)",
+       "value": 19476838006
+      },
+      {
+       "label": "Smith College (MA)",
+       "value": 19476839006
+      },
+      {
+       "label": "Sojourner-Douglass College (MD)",
+       "value": 19476840006
+      },
+      {
+       "label": "Soka University of America (CA)",
+       "value": 19476841006
+      },
+      {
+       "label": "Sonoma State University (CA)",
+       "value": 19476842006
+      },
+      {
+       "label": "South Carolina State University (SC)",
+       "value": 19476843006
+      },
+      {
+       "label": "South College (TN)",
+       "value": 19476844006
+      },
+      {
+       "label": "South Dakota School of Mines and Technology (SD)",
+       "value": 19476845006
+      },
+      {
+       "label": "South Dakota State University (SD)",
+       "value": 19476846006
+      },
+      {
+       "label": "South Seattle Community College (WA)",
+       "value": 19476847006
+      },
+      {
+       "label": "South Texas College (TX)",
+       "value": 19476848006
+      },
+      {
+       "label": "South University (GA)",
+       "value": 19476849006
+      },
+      {
+       "label": "Southeast Missouri State University (MO)",
+       "value": 19476850006
+      },
+      {
+       "label": "Southeastern Louisiana University (LA)",
+       "value": 19476851006
+      },
+      {
+       "label": "Southeastern Oklahoma State University (OK)",
+       "value": 19476852006
+      },
+      {
+       "label": "Southeastern University (FL)",
+       "value": 19476853006
+      },
+      {
+       "label": "Southern Adventist University (TN)",
+       "value": 19476854006
+      },
+      {
+       "label": "Southern Arkansas University (AR)",
+       "value": 19476855006
+      },
+      {
+       "label": "Southern Baptist Theological Seminary (KY)",
+       "value": 19476856006
+      },
+      {
+       "label": "Southern California Institute of Architecture (CA)",
+       "value": 19476857006
+      },
+      {
+       "label": "Southern Connecticut State University (CT)",
+       "value": 19476858006
+      },
+      {
+       "label": "Southern Illinois University--Carbondale (IL)",
+       "value": 19476859006
+      },
+      {
+       "label": "Southern Illinois University--Edwardsville (IL)",
+       "value": 19476860006
+      },
+      {
+       "label": "Southern Methodist University (TX)",
+       "value": 19476861006
+      },
+      {
+       "label": "Southern Nazarene University (OK)",
+       "value": 19476862006
+      },
+      {
+       "label": "Southern New Hampshire University (NH)",
+       "value": 19476863006
+      },
+      {
+       "label": "Southern Oregon University (OR)",
+       "value": 19476864006
+      },
+      {
+       "label": "Southern Polytechnic State University (GA)",
+       "value": 19476865006
+      },
+      {
+       "label": "Southern University and A&M College (LA)",
+       "value": 19476866006
+      },
+      {
+       "label": "Southern University--New Orleans (LA)",
+       "value": 19476867006
+      },
+      {
+       "label": "Southern Utah University (UT)",
+       "value": 19476868006
+      },
+      {
+       "label": "Southern Vermont College (VT)",
+       "value": 19476869006
+      },
+      {
+       "label": "Southern Wesleyan University (SC)",
+       "value": 19476870006
+      },
+      {
+       "label": "Southwest Baptist University (MO)",
+       "value": 19476871006
+      },
+      {
+       "label": "Southwest Minnesota State University (MN)",
+       "value": 19476872006
+      },
+      {
+       "label": "Southwest University of Visual Arts (AZ)",
+       "value": 19476873006
+      },
+      {
+       "label": "Southwestern Adventist University (TX)",
+       "value": 19476874006
+      },
+      {
+       "label": "Southwestern Assemblies of God University (TX)",
+       "value": 19476875006
+      },
+      {
+       "label": "Southwestern Christian College (TX)",
+       "value": 19476876006
+      },
+      {
+       "label": "Southwestern Christian University (OK)",
+       "value": 19476877006
+      },
+      {
+       "label": "Southwestern College (KS)",
+       "value": 19476878006
+      },
+      {
+       "label": "Southwestern Oklahoma State University (OK)",
+       "value": 19476879006
+      },
+      {
+       "label": "Southwestern University (TX)",
+       "value": 19476880006
+      },
+      {
+       "label": "Spalding University (KY)",
+       "value": 19476881006
+      },
+      {
+       "label": "Spelman College (GA)",
+       "value": 19476882006
+      },
+      {
+       "label": "Spring Arbor University (MI)",
+       "value": 19476883006
+      },
+      {
+       "label": "Spring Hill College (AL)",
+       "value": 19476884006
+      },
+      {
+       "label": "Springfield College (MA)",
+       "value": 19476885006
+      },
+      {
+       "label": "St. Ambrose University (IA)",
+       "value": 19476886006
+      },
+      {
+       "label": "St. Anselm College (NH)",
+       "value": 19476887006
+      },
+      {
+       "label": "St. Anthony College of Nursing (IL)",
+       "value": 19476888006
+      },
+      {
+       "label": "St. Augustine College (IL)",
+       "value": 19476889006
+      },
+      {
+       "label": "St. Augustine's University (NC)",
+       "value": 19476890006
+      },
+      {
+       "label": "St. Bonaventure University (NY)",
+       "value": 19476891006
+      },
+      {
+       "label": "St. Catharine College (KY)",
+       "value": 19476892006
+      },
+      {
+       "label": "St. Catherine University (MN)",
+       "value": 19476893006
+      },
+      {
+       "label": "St. Charles Borromeo Seminary (PA)",
+       "value": 19476894006
+      },
+      {
+       "label": "St. Cloud State University (MN)",
+       "value": 19476895006
+      },
+      {
+       "label": "St. Edward's University (TX)",
+       "value": 19476896006
+      },
+      {
+       "label": "St. Francis College (NY)",
+       "value": 19476897006
+      },
+      {
+       "label": "St. Francis Medical Center College of Nursing (IL)",
+       "value": 19476898006
+      },
+      {
+       "label": "St. Francis University (PA)",
+       "value": 19476899006
+      },
+      {
+       "label": "St. Gregory's University (OK)",
+       "value": 19476900006
+      },
+      {
+       "label": "St. John Fisher College (NY)",
+       "value": 19476901006
+      },
+      {
+       "label": "St. John Vianney College Seminary (FL)",
+       "value": 19476902006
+      },
+      {
+       "label": "St. John's College (MD)",
+       "value": 19476903006
+      },
+      {
+       "label": "St. John's College (NM)",
+       "value": 19476904006
+      },
+      {
+       "label": "St. John's College (IL)",
+       "value": 19476905006
+      },
+      {
+       "label": "St. John's University (MN)",
+       "value": 19476906006
+      },
+      {
+       "label": "St. John's University (NY)",
+       "value": 19476907006
+      },
+      {
+       "label": "St. Joseph Seminary College (LA)",
+       "value": 19476908006
+      },
+      {
+       "label": "St. Joseph's College (IN)",
+       "value": 19476909006
+      },
+      {
+       "label": "St. Joseph's College (ME)",
+       "value": 19476910006
+      },
+      {
+       "label": "St. Joseph's College New York (NY)",
+       "value": 19476911006
+      },
+      {
+       "label": "St. Joseph's University (PA)",
+       "value": 19476912006
+      },
+      {
+       "label": "St. Lawrence University (NY)",
+       "value": 19476913006
+      },
+      {
+       "label": "St. Leo University (FL)",
+       "value": 19476914006
+      },
+      {
+       "label": "St. Louis College of Pharmacy (MO)",
+       "value": 19476915006
+      },
+      {
+       "label": "St. Louis University (MO)",
+       "value": 19476916006
+      },
+      {
+       "label": "St. Luke's College of Health Sciences (MO)",
+       "value": 19476917006
+      },
+      {
+       "label": "St. Martin's University (WA)",
+       "value": 19476918006
+      },
+      {
+       "label": "St. Mary's College (IN)",
+       "value": 19476919006
+      },
+      {
+       "label": "St. Mary's College of California (CA)",
+       "value": 19476920006
+      },
+      {
+       "label": "St. Mary's College of Maryland (MD)",
+       "value": 19476921006
+      },
+      {
+       "label": "St. Mary's Seminary and University (MD)",
+       "value": 19476922006
+      },
+      {
+       "label": "St. Mary's University of Minnesota (MN)",
+       "value": 19476923006
+      },
+      {
+       "label": "St. Mary's University of San Antonio (TX)",
+       "value": 19476924006
+      },
+      {
+       "label": "St. Mary-of-the-Woods College (IN)",
+       "value": 19476925006
+      },
+      {
+       "label": "St. Michael's College (VT)",
+       "value": 19476926006
+      },
+      {
+       "label": "St. Norbert College (WI)",
+       "value": 19476927006
+      },
+      {
+       "label": "St. Olaf College (MN)",
+       "value": 19476928006
+      },
+      {
+       "label": "St. Paul's College (VA)",
+       "value": 19476929006
+      },
+      {
+       "label": "St. Peter's University (NJ)",
+       "value": 19476930006
+      },
+      {
+       "label": "St. Petersburg College (FL)",
+       "value": 19476931006
+      },
+      {
+       "label": "St. Thomas Aquinas College (NY)",
+       "value": 19476932006
+      },
+      {
+       "label": "St. Thomas University (FL)",
+       "value": 19476933006
+      },
+      {
+       "label": "St. Vincent College (PA)",
+       "value": 19476934006
+      },
+      {
+       "label": "St. Xavier University (IL)",
+       "value": 19476935006
+      },
+      {
+       "label": "Stanford University (CA)",
+       "value": 19476936006
+      },
+      {
+       "label": "Stephen F. Austin State University (TX)",
+       "value": 19476937006
+      },
+      {
+       "label": "Stephens College (MO)",
+       "value": 19476938006
+      },
+      {
+       "label": "Sterling College (KS)",
+       "value": 19476939006
+      },
+      {
+       "label": "Sterling College (VT)",
+       "value": 19476940006
+      },
+      {
+       "label": "Stetson University (FL)",
+       "value": 19476941006
+      },
+      {
+       "label": "Stevens Institute of Technology (NJ)",
+       "value": 19476942006
+      },
+      {
+       "label": "Stevenson University (MD)",
+       "value": 19476943006
+      },
+      {
+       "label": "Stillman College (AL)",
+       "value": 19476944006
+      },
+      {
+       "label": "Stonehill College (MA)",
+       "value": 19476945006
+      },
+      {
+       "label": "Stony Brook University--SUNY (NY)",
+       "value": 19476946006
+      },
+      {
+       "label": "Strayer University (DC)",
+       "value": 19476947006
+      },
+      {
+       "label": "Suffolk University (MA)",
+       "value": 19476948006
+      },
+      {
+       "label": "Sul Ross State University (TX)",
+       "value": 19476949006
+      },
+      {
+       "label": "Sullivan University (KY)",
+       "value": 19476950006
+      },
+      {
+       "label": "SUNY Buffalo State (NY)",
+       "value": 19476951006
+      },
+      {
+       "label": "SUNY College of Agriculture and Technology--Cobleskill (NY)",
+       "value": 19476952006
+      },
+      {
+       "label": "SUNY College of Environmental Science and Forestry (NY)",
+       "value": 19476953006
+      },
+      {
+       "label": "SUNY College of Technology--Alfred (NY)",
+       "value": 19476954006
+      },
+      {
+       "label": "SUNY College of Technology--Canton (NY)",
+       "value": 19476955006
+      },
+      {
+       "label": "SUNY College of Technology--Delhi (NY)",
+       "value": 19476956006
+      },
+      {
+       "label": "SUNY College--Cortland (NY)",
+       "value": 19476957006
+      },
+      {
+       "label": "SUNY College--Old Westbury (NY)",
+       "value": 19476958006
+      },
+      {
+       "label": "SUNY College--Oneonta (NY)",
+       "value": 19476959006
+      },
+      {
+       "label": "SUNY College--Potsdam (NY)",
+       "value": 19476960006
+      },
+      {
+       "label": "SUNY Downstate Medical Center (NY)",
+       "value": 19476961006
+      },
+      {
+       "label": "SUNY Empire State College (NY)",
+       "value": 19476962006
+      },
+      {
+       "label": "SUNY Institute of Technology--Utica/Rome (NY)",
+       "value": 19476963006
+      },
+      {
+       "label": "SUNY Maritime College (NY)",
+       "value": 19476964006
+      },
+      {
+       "label": "SUNY Upstate Medical University (NY)",
+       "value": 19476965006
+      },
+      {
+       "label": "SUNY--Fredonia (NY)",
+       "value": 19476966006
+      },
+      {
+       "label": "SUNY--Geneseo (NY)",
+       "value": 19476967006
+      },
+      {
+       "label": "SUNY--New Paltz (NY)",
+       "value": 19476968006
+      },
+      {
+       "label": "SUNY--Oswego (NY)",
+       "value": 19476969006
+      },
+      {
+       "label": "SUNY--Plattsburgh (NY)",
+       "value": 19476970006
+      },
+      {
+       "label": "Susquehanna University (PA)",
+       "value": 19476971006
+      },
+      {
+       "label": "Swarthmore College (PA)",
+       "value": 19476972006
+      },
+      {
+       "label": "Sweet Briar College (VA)",
+       "value": 19476973006
+      },
+      {
+       "label": "Syracuse University (NY)",
+       "value": 19476974006
+      },
+      {
+       "label": "Tabor College (KS)",
+       "value": 19476975006
+      },
+      {
+       "label": "Talladega College (AL)",
+       "value": 19476976006
+      },
+      {
+       "label": "Tarleton State University (TX)",
+       "value": 19476977006
+      },
+      {
+       "label": "Taylor University (IN)",
+       "value": 19476978006
+      },
+      {
+       "label": "Temple University (PA)",
+       "value": 19476979006
+      },
+      {
+       "label": "Tennessee State University (TN)",
+       "value": 19476980006
+      },
+      {
+       "label": "Tennessee Technological University (TN)",
+       "value": 19476981006
+      },
+      {
+       "label": "Tennessee Wesleyan College (TN)",
+       "value": 19476982006
+      },
+      {
+       "label": "Texas A&M International University (TX)",
+       "value": 19476983006
+      },
+      {
+       "label": "Texas A&M University--College Station (TX)",
+       "value": 19476984006
+      },
+      {
+       "label": "Texas A&M University--Commerce (TX)",
+       "value": 19476985006
+      },
+      {
+       "label": "Texas A&M University--Corpus Christi (TX)",
+       "value": 19476986006
+      },
+      {
+       "label": "Texas A&M University--Galveston (TX)",
+       "value": 19476987006
+      },
+      {
+       "label": "Texas A&M University--Kingsville (TX)",
+       "value": 19476988006
+      },
+      {
+       "label": "Texas A&M University--Texarkana (TX)",
+       "value": 19476989006
+      },
+      {
+       "label": "Texas Christian University (TX)",
+       "value": 19476990006
+      },
+      {
+       "label": "Texas College (TX)",
+       "value": 19476991006
+      },
+      {
+       "label": "Texas Lutheran University (TX)",
+       "value": 19476992006
+      },
+      {
+       "label": "Texas Southern University (TX)",
+       "value": 19476993006
+      },
+      {
+       "label": "Texas State University (TX)",
+       "value": 19476994006
+      },
+      {
+       "label": "Texas Tech University (TX)",
+       "value": 19476995006
+      },
+      {
+       "label": "Texas Tech University Health Sciences Center (TX)",
+       "value": 19476996006
+      },
+      {
+       "label": "Texas Wesleyan University (TX)",
+       "value": 19476997006
+      },
+      {
+       "label": "Texas Woman's University (TX)",
+       "value": 19476998006
+      },
+      {
+       "label": "The Catholic University of America (DC)",
+       "value": 19476999006
+      },
+      {
+       "label": "The Citadel (SC)",
+       "value": 19477000006
+      },
+      {
+       "label": "The Sage Colleges (NY)",
+       "value": 19477001006
+      },
+      {
+       "label": "Thiel College (PA)",
+       "value": 19477002006
+      },
+      {
+       "label": "Thomas Aquinas College (CA)",
+       "value": 19477003006
+      },
+      {
+       "label": "Thomas College (ME)",
+       "value": 19477004006
+      },
+      {
+       "label": "Thomas Edison State College (NJ)",
+       "value": 19477005006
+      },
+      {
+       "label": "Thomas Jefferson University (PA)",
+       "value": 19477006006
+      },
+      {
+       "label": "Thomas More College (KY)",
+       "value": 19477007006
+      },
+      {
+       "label": "Thomas More College of Liberal Arts (NH)",
+       "value": 19477008006
+      },
+      {
+       "label": "Thomas University (GA)",
+       "value": 19477009006
+      },
+      {
+       "label": "Tiffin University (OH)",
+       "value": 19477010006
+      },
+      {
+       "label": "Tilburg University (None)",
+       "value": 19477011006
+      },
+      {
+       "label": "Toccoa Falls College (GA)",
+       "value": 19477012006
+      },
+      {
+       "label": "Tougaloo College (MS)",
+       "value": 19477013006
+      },
+      {
+       "label": "Touro College (NY)",
+       "value": 19477014006
+      },
+      {
+       "label": "Towson University (MD)",
+       "value": 19477015006
+      },
+      {
+       "label": "Transylvania University (KY)",
+       "value": 19477016006
+      },
+      {
+       "label": "Trent University (None)",
+       "value": 19477017006
+      },
+      {
+       "label": "Trevecca Nazarene University (TN)",
+       "value": 19477018006
+      },
+      {
+       "label": "Trident University International (CA)",
+       "value": 19477019006
+      },
+      {
+       "label": "Trine University (IN)",
+       "value": 19477020006
+      },
+      {
+       "label": "Trinity Christian College (IL)",
+       "value": 19477021006
+      },
+      {
+       "label": "Trinity College (CT)",
+       "value": 19477022006
+      },
+      {
+       "label": "Trinity College of Nursing & Health Sciences (IL)",
+       "value": 19477023006
+      },
+      {
+       "label": "Trinity International University (IL)",
+       "value": 19477024006
+      },
+      {
+       "label": "Trinity Lutheran College (WA)",
+       "value": 19477025006
+      },
+      {
+       "label": "Trinity University (DC)",
+       "value": 19477026006
+      },
+      {
+       "label": "Trinity University (TX)",
+       "value": 19477027006
+      },
+      {
+       "label": "Trinity Western University (None)",
+       "value": 19477028006
+      },
+      {
+       "label": "Troy University (AL)",
+       "value": 19477029006
+      },
+      {
+       "label": "Truett McConnell College (GA)",
+       "value": 19477030006
+      },
+      {
+       "label": "Truman State University (MO)",
+       "value": 19477031006
+      },
+      {
+       "label": "Tufts University (MA)",
+       "value": 19477032006
+      },
+      {
+       "label": "Tulane University (LA)",
+       "value": 19477033006
+      },
+      {
+       "label": "Tusculum College (TN)",
+       "value": 19477034006
+      },
+      {
+       "label": "Tuskegee University (AL)",
+       "value": 19477035006
+      },
+      {
+       "label": "Union College (KY)",
+       "value": 19477036006
+      },
+      {
+       "label": "Union College (NE)",
+       "value": 19477037006
+      },
+      {
+       "label": "Union College (NY)",
+       "value": 19477038006
+      },
+      {
+       "label": "Union Institute and University (OH)",
+       "value": 19477039006
+      },
+      {
+       "label": "Union University (TN)",
+       "value": 19477040006
+      },
+      {
+       "label": "United States Air Force Academy (CO)",
+       "value": 19477041006
+      },
+      {
+       "label": "United States Coast Guard Academy (CT)",
+       "value": 19477042006
+      },
+      {
+       "label": "United States International University--Kenya (None)",
+       "value": 19477043006
+      },
+      {
+       "label": "United States Merchant Marine Academy (NY)",
+       "value": 19477044006
+      },
+      {
+       "label": "United States Military Academy (NY)",
+       "value": 19477045006
+      },
+      {
+       "label": "United States Naval Academy (MD)",
+       "value": 19477046006
+      },
+      {
+       "label": "United States Sports Academy (AL)",
+       "value": 19477047006
+      },
+      {
+       "label": "Unity College (ME)",
+       "value": 19477048006
+      },
+      {
+       "label": "Universidad Adventista de las Antillas (PR)",
+       "value": 19477049006
+      },
+      {
+       "label": "Universidad del Este (PR)",
+       "value": 19477050006
+      },
+      {
+       "label": "Universidad del Turabo (PR)",
+       "value": 19477051006
+      },
+      {
+       "label": "Universidad Metropolitana (PR)",
+       "value": 19477052006
+      },
+      {
+       "label": "Universidad Politecnica De Puerto Rico (PR)",
+       "value": 19477053006
+      },
+      {
+       "label": "University at Albany--SUNY (NY)",
+       "value": 19477054006
+      },
+      {
+       "label": "University at Buffalo--SUNY (NY)",
+       "value": 19477055006
+      },
+      {
+       "label": "University of Advancing Technology (AZ)",
+       "value": 19477056006
+      },
+      {
+       "label": "University of Akron (OH)",
+       "value": 19477057006
+      },
+      {
+       "label": "University of Alabama (AL)",
+       "value": 19477058006
+      },
+      {
+       "label": "University of Alabama--Birmingham (AL)",
+       "value": 19477059006
+      },
+      {
+       "label": "University of Alabama--Huntsville (AL)",
+       "value": 19477060006
+      },
+      {
+       "label": "University of Alaska--Anchorage (AK)",
+       "value": 19477061006
+      },
+      {
+       "label": "University of Alaska--Fairbanks (AK)",
+       "value": 19477062006
+      },
+      {
+       "label": "University of Alaska--Southeast (AK)",
+       "value": 19477063006
+      },
+      {
+       "label": "University of Alberta (None)",
+       "value": 19477064006
+      },
+      {
+       "label": "University of Arizona (AZ)",
+       "value": 19477065006
+      },
+      {
+       "label": "University of Arkansas (AR)",
+       "value": 19477066006
+      },
+      {
+       "label": "University of Arkansas for Medical Sciences (AR)",
+       "value": 19477067006
+      },
+      {
+       "label": "University of Arkansas--Fort Smith (AR)",
+       "value": 19477068006
+      },
+      {
+       "label": "University of Arkansas--Little Rock (AR)",
+       "value": 19477069006
+      },
+      {
+       "label": "University of Arkansas--Monticello (AR)",
+       "value": 19477070006
+      },
+      {
+       "label": "University of Arkansas--Pine Bluff (AR)",
+       "value": 19477071006
+      },
+      {
+       "label": "University of Baltimore (MD)",
+       "value": 19477072006
+      },
+      {
+       "label": "University of Bridgeport (CT)",
+       "value": 19477073006
+      },
+      {
+       "label": "University of British Columbia (None)",
+       "value": 19477074006
+      },
+      {
+       "label": "University of Calgary (None)",
+       "value": 19477075006
+      },
+      {
+       "label": "University of California--Berkeley (CA)",
+       "value": 19477076006
+      },
+      {
+       "label": "University of California--Davis (CA)",
+       "value": 19477077006
+      },
+      {
+       "label": "University of California--Irvine (CA)",
+       "value": 19477078006
+      },
+      {
+       "label": "University of California--Los Angeles (CA)",
+       "value": 19477079006
+      },
+      {
+       "label": "University of California--Riverside (CA)",
+       "value": 19477080006
+      },
+      {
+       "label": "University of California--San Diego (CA)",
+       "value": 19477081006
+      },
+      {
+       "label": "University of California--Santa Barbara (CA)",
+       "value": 19477082006
+      },
+      {
+       "label": "University of California--Santa Cruz (CA)",
+       "value": 19477083006
+      },
+      {
+       "label": "University of Central Arkansas (AR)",
+       "value": 19477084006
+      },
+      {
+       "label": "University of Central Florida (FL)",
+       "value": 19477085006
+      },
+      {
+       "label": "University of Central Missouri (MO)",
+       "value": 19477086006
+      },
+      {
+       "label": "University of Central Oklahoma (OK)",
+       "value": 19477087006
+      },
+      {
+       "label": "University of Charleston (WV)",
+       "value": 19477088006
+      },
+      {
+       "label": "University of Chicago (IL)",
+       "value": 19477089006
+      },
+      {
+       "label": "University of Cincinnati (OH)",
+       "value": 19477090006
+      },
+      {
+       "label": "University of Cincinnati--UC Blue Ash College (OH)",
+       "value": 19477091006
+      },
+      {
+       "label": "University of Colorado--Boulder (CO)",
+       "value": 19477092006
+      },
+      {
+       "label": "University of Colorado--Colorado Springs (CO)",
+       "value": 19477093006
+      },
+      {
+       "label": "University of Colorado--Denver (CO)",
+       "value": 19477094006
+      },
+      {
+       "label": "University of Connecticut (CT)",
+       "value": 19477095006
+      },
+      {
+       "label": "University of Dallas (TX)",
+       "value": 19477096006
+      },
+      {
+       "label": "University of Dayton (OH)",
+       "value": 19477097006
+      },
+      {
+       "label": "University of Delaware (DE)",
+       "value": 19477098006
+      },
+      {
+       "label": "University of Denver (CO)",
+       "value": 19477099006
+      },
+      {
+       "label": "University of Detroit Mercy (MI)",
+       "value": 19477100006
+      },
+      {
+       "label": "University of Dubuque (IA)",
+       "value": 19477101006
+      },
+      {
+       "label": "University of Evansville (IN)",
+       "value": 19477102006
+      },
+      {
+       "label": "University of Findlay (OH)",
+       "value": 19477103006
+      },
+      {
+       "label": "University of Florida (FL)",
+       "value": 19477104006
+      },
+      {
+       "label": "University of Georgia (GA)",
+       "value": 19477105006
+      },
+      {
+       "label": "University of Great Falls (MT)",
+       "value": 19477106006
+      },
+      {
+       "label": "University of Guam (GU)",
+       "value": 19477107006
+      },
+      {
+       "label": "University of Guelph (None)",
+       "value": 19477108006
+      },
+      {
+       "label": "University of Hartford (CT)",
+       "value": 19477109006
+      },
+      {
+       "label": "University of Hawaii--Hilo (HI)",
+       "value": 19477110006
+      },
+      {
+       "label": "University of Hawaii--Manoa (HI)",
+       "value": 19477111006
+      },
+      {
+       "label": "University of Hawaii--Maui College (HI)",
+       "value": 19477112006
+      },
+      {
+       "label": "University of Hawaii--West Oahu (HI)",
+       "value": 19477113006
+      },
+      {
+       "label": "University of Houston (TX)",
+       "value": 19477114006
+      },
+      {
+       "label": "University of Houston--Clear Lake (TX)",
+       "value": 19477115006
+      },
+      {
+       "label": "University of Houston--Downtown (TX)",
+       "value": 19477116006
+      },
+      {
+       "label": "University of Houston--Victoria (TX)",
+       "value": 19477117006
+      },
+      {
+       "label": "University of Idaho (ID)",
+       "value": 19477118006
+      },
+      {
+       "label": "University of Illinois--Chicago (IL)",
+       "value": 19477119006
+      },
+      {
+       "label": "University of Illinois--Springfield (IL)",
+       "value": 19477120006
+      },
+      {
+       "label": "University of Illinois--Urbana-Champaign (IL)",
+       "value": 19477121006
+      },
+      {
+       "label": "University of Indianapolis (IN)",
+       "value": 19477122006
+      },
+      {
+       "label": "University of Iowa (IA)",
+       "value": 19477123006
+      },
+      {
+       "label": "University of Jamestown (ND)",
+       "value": 19477124006
+      },
+      {
+       "label": "University of Kansas (KS)",
+       "value": 19477125006
+      },
+      {
+       "label": "University of Kentucky (KY)",
+       "value": 19477126006
+      },
+      {
+       "label": "University of La Verne (CA)",
+       "value": 19477127006
+      },
+      {
+       "label": "University of Louisiana--Lafayette (LA)",
+       "value": 19477128006
+      },
+      {
+       "label": "University of Louisiana--Monroe (LA)",
+       "value": 19477129006
+      },
+      {
+       "label": "University of Louisville (KY)",
+       "value": 19477130006
+      },
+      {
+       "label": "University of Maine (ME)",
+       "value": 19477131006
+      },
+      {
+       "label": "University of Maine--Augusta (ME)",
+       "value": 19477132006
+      },
+      {
+       "label": "University of Maine--Farmington (ME)",
+       "value": 19477133006
+      },
+      {
+       "label": "University of Maine--Fort Kent (ME)",
+       "value": 19477134006
+      },
+      {
+       "label": "University of Maine--Machias (ME)",
+       "value": 19477135006
+      },
+      {
+       "label": "University of Maine--Presque Isle (ME)",
+       "value": 19477136006
+      },
+      {
+       "label": "University of Mary (ND)",
+       "value": 19477137006
+      },
+      {
+       "label": "University of Mary Hardin-Baylor (TX)",
+       "value": 19477138006
+      },
+      {
+       "label": "University of Mary Washington (VA)",
+       "value": 19477139006
+      },
+      {
+       "label": "University of Maryland--Baltimore (MD)",
+       "value": 19477140006
+      },
+      {
+       "label": "University of Maryland--Baltimore County (MD)",
+       "value": 19477141006
+      },
+      {
+       "label": "University of Maryland--College Park (MD)",
+       "value": 19477142006
+      },
+      {
+       "label": "University of Maryland--Eastern Shore (MD)",
+       "value": 19477143006
+      },
+      {
+       "label": "University of Maryland--University College (MD)",
+       "value": 19477144006
+      },
+      {
+       "label": "University of Massachusetts--Amherst (MA)",
+       "value": 19477145006
+      },
+      {
+       "label": "University of Massachusetts--Boston (MA)",
+       "value": 19477146006
+      },
+      {
+       "label": "University of Massachusetts--Dartmouth (MA)",
+       "value": 19477147006
+      },
+      {
+       "label": "University of Massachusetts--Lowell (MA)",
+       "value": 19477148006
+      },
+      {
+       "label": "University of Medicine and Dentistry of New Jersey (NJ)",
+       "value": 19477149006
+      },
+      {
+       "label": "University of Memphis (TN)",
+       "value": 19477150006
+      },
+      {
+       "label": "University of Miami (FL)",
+       "value": 19477151006
+      },
+      {
+       "label": "University of Michigan--Ann Arbor (MI)",
+       "value": 19477152006
+      },
+      {
+       "label": "University of Michigan--Dearborn (MI)",
+       "value": 19477153006
+      },
+      {
+       "label": "University of Michigan--Flint (MI)",
+       "value": 19477154006
+      },
+      {
+       "label": "University of Minnesota--Crookston (MN)",
+       "value": 19477155006
+      },
+      {
+       "label": "University of Minnesota--Duluth (MN)",
+       "value": 19477156006
+      },
+      {
+       "label": "University of Minnesota--Morris (MN)",
+       "value": 19477157006
+      },
+      {
+       "label": "University of Minnesota--Twin Cities (MN)",
+       "value": 19477158006
+      },
+      {
+       "label": "University of Mississippi (MS)",
+       "value": 19477159006
+      },
+      {
+       "label": "University of Mississippi Medical Center (MS)",
+       "value": 19477160006
+      },
+      {
+       "label": "University of Missouri (MO)",
+       "value": 19477161006
+      },
+      {
+       "label": "University of Missouri--Kansas City (MO)",
+       "value": 19477162006
+      },
+      {
+       "label": "University of Missouri--St. Louis (MO)",
+       "value": 19477163006
+      },
+      {
+       "label": "University of Mobile (AL)",
+       "value": 19477164006
+      },
+      {
+       "label": "University of Montana (MT)",
+       "value": 19477165006
+      },
+      {
+       "label": "University of Montana--Western (MT)",
+       "value": 19477166006
+      },
+      {
+       "label": "University of Montevallo (AL)",
+       "value": 19477167006
+      },
+      {
+       "label": "University of Mount Union (OH)",
+       "value": 19477168006
+      },
+      {
+       "label": "University of Nebraska Medical Center (NE)",
+       "value": 19477169006
+      },
+      {
+       "label": "University of Nebraska--Kearney (NE)",
+       "value": 19477170006
+      },
+      {
+       "label": "University of Nebraska--Lincoln (NE)",
+       "value": 19477171006
+      },
+      {
+       "label": "University of Nebraska--Omaha (NE)",
+       "value": 19477172006
+      },
+      {
+       "label": "University of Nevada--Las Vegas (NV)",
+       "value": 19477173006
+      },
+      {
+       "label": "University of Nevada--Reno (NV)",
+       "value": 19477174006
+      },
+      {
+       "label": "University of New Brunswick (None)",
+       "value": 19477175006
+      },
+      {
+       "label": "University of New England (ME)",
+       "value": 19477176006
+      },
+      {
+       "label": "University of New Hampshire (NH)",
+       "value": 19477177006
+      },
+      {
+       "label": "University of New Haven (CT)",
+       "value": 19477178006
+      },
+      {
+       "label": "University of New Mexico (NM)",
+       "value": 19477179006
+      },
+      {
+       "label": "University of New Orleans (LA)",
+       "value": 19477180006
+      },
+      {
+       "label": "University of North Alabama (AL)",
+       "value": 19477181006
+      },
+      {
+       "label": "University of North Carolina School of the Arts (NC)",
+       "value": 19477182006
+      },
+      {
+       "label": "University of North Carolina--Asheville (NC)",
+       "value": 19477183006
+      },
+      {
+       "label": "University of North Carolina--Chapel Hill (NC)",
+       "value": 19477184006
+      },
+      {
+       "label": "University of North Carolina--Charlotte (NC)",
+       "value": 19477185006
+      },
+      {
+       "label": "University of North Carolina--Greensboro (NC)",
+       "value": 19477186006
+      },
+      {
+       "label": "University of North Carolina--Pembroke (NC)",
+       "value": 19477187006
+      },
+      {
+       "label": "University of North Carolina--Wilmington (NC)",
+       "value": 19477188006
+      },
+      {
+       "label": "University of North Dakota (ND)",
+       "value": 19477189006
+      },
+      {
+       "label": "University of North Florida (FL)",
+       "value": 19477190006
+      },
+      {
+       "label": "University of North Georgia (GA)",
+       "value": 19477191006
+      },
+      {
+       "label": "University of North Texas (TX)",
+       "value": 19477192006
+      },
+      {
+       "label": "University of Northern Colorado (CO)",
+       "value": 19477193006
+      },
+      {
+       "label": "University of Northern Iowa (IA)",
+       "value": 19477194006
+      },
+      {
+       "label": "University of Northwestern Ohio (OH)",
+       "value": 19477195006
+      },
+      {
+       "label": "University of Northwestern--St. Paul (MN)",
+       "value": 19477196006
+      },
+      {
+       "label": "University of Notre Dame (IN)",
+       "value": 19477197006
+      },
+      {
+       "label": "University of Oklahoma (OK)",
+       "value": 19477198006
+      },
+      {
+       "label": "University of Oregon (OR)",
+       "value": 19477199006
+      },
+      {
+       "label": "University of Ottawa (None)",
+       "value": 19477200006
+      },
+      {
+       "label": "University of Pennsylvania (PA)",
+       "value": 19477201006
+      },
+      {
+       "label": "University of Phoenix (AZ)",
+       "value": 19477202006
+      },
+      {
+       "label": "University of Pikeville (KY)",
+       "value": 19477203006
+      },
+      {
+       "label": "University of Pittsburgh (PA)",
+       "value": 19477204006
+      },
+      {
+       "label": "University of Portland (OR)",
+       "value": 19477205006
+      },
+      {
+       "label": "University of Prince Edward Island (None)",
+       "value": 19477206006
+      },
+      {
+       "label": "University of Puerto Rico--Aguadilla (PR)",
+       "value": 19477207006
+      },
+      {
+       "label": "University of Puerto Rico--Arecibo (PR)",
+       "value": 19477208006
+      },
+      {
+       "label": "University of Puerto Rico--Bayamon (PR)",
+       "value": 19477209006
+      },
+      {
+       "label": "University of Puerto Rico--Cayey (PR)",
+       "value": 19477210006
+      },
+      {
+       "label": "University of Puerto Rico--Humacao (PR)",
+       "value": 19477211006
+      },
+      {
+       "label": "University of Puerto Rico--Mayaguez (PR)",
+       "value": 19477212006
+      },
+      {
+       "label": "University of Puerto Rico--Medical Sciences Campus (PR)",
+       "value": 19477213006
+      },
+      {
+       "label": "University of Puerto Rico--Ponce (PR)",
+       "value": 19477214006
+      },
+      {
+       "label": "University of Puerto Rico--Rio Piedras (PR)",
+       "value": 19477215006
+      },
+      {
+       "label": "University of Puget Sound (WA)",
+       "value": 19477216006
+      },
+      {
+       "label": "University of Redlands (CA)",
+       "value": 19477217006
+      },
+      {
+       "label": "University of Regina (None)",
+       "value": 19477218006
+      },
+      {
+       "label": "University of Rhode Island (RI)",
+       "value": 19477219006
+      },
+      {
+       "label": "University of Richmond (VA)",
+       "value": 19477220006
+      },
+      {
+       "label": "University of Rio Grande (OH)",
+       "value": 19477221006
+      },
+      {
+       "label": "University of Rochester (NY)",
+       "value": 19477222006
+      },
+      {
+       "label": "University of San Diego (CA)",
+       "value": 19477223006
+      },
+      {
+       "label": "University of San Francisco (CA)",
+       "value": 19477224006
+      },
+      {
+       "label": "University of Saskatchewan (None)",
+       "value": 19477225006
+      },
+      {
+       "label": "University of Science and Arts of Oklahoma (OK)",
+       "value": 19477226006
+      },
+      {
+       "label": "University of Scranton (PA)",
+       "value": 19477227006
+      },
+      {
+       "label": "University of Sioux Falls (SD)",
+       "value": 19477228006
+      },
+      {
+       "label": "University of South Alabama (AL)",
+       "value": 19477229006
+      },
+      {
+       "label": "University of South Carolina (SC)",
+       "value": 19477230006
+      },
+      {
+       "label": "University of South Carolina--Aiken (SC)",
+       "value": 19477231006
+      },
+      {
+       "label": "University of South Carolina--Beaufort (SC)",
+       "value": 19477232006
+      },
+      {
+       "label": "University of South Carolina--Upstate (SC)",
+       "value": 19477233006
+      },
+      {
+       "label": "University of South Dakota (SD)",
+       "value": 19477234006
+      },
+      {
+       "label": "University of South Florida (FL)",
+       "value": 19477235006
+      },
+      {
+       "label": "University of South Florida--St. Petersburg (FL)",
+       "value": 19477236006
+      },
+      {
+       "label": "University of Southern California (CA)",
+       "value": 19477237006
+      },
+      {
+       "label": "University of Southern Indiana (IN)",
+       "value": 19477238006
+      },
+      {
+       "label": "University of Southern Maine (ME)",
+       "value": 19477239006
+      },
+      {
+       "label": "University of Southern Mississippi (MS)",
+       "value": 19477240006
+      },
+      {
+       "label": "University of St. Francis (IL)",
+       "value": 19477241006
+      },
+      {
+       "label": "University of St. Francis (IN)",
+       "value": 19477242006
+      },
+      {
+       "label": "University of St. Joseph (CT)",
+       "value": 19477243006
+      },
+      {
+       "label": "University of St. Mary (KS)",
+       "value": 19477244006
+      },
+      {
+       "label": "University of St. Thomas (MN)",
+       "value": 19477245006
+      },
+      {
+       "label": "University of St. Thomas (TX)",
+       "value": 19477246006
+      },
+      {
+       "label": "University of Tampa (FL)",
+       "value": 19477247006
+      },
+      {
+       "label": "University of Tennessee (TN)",
+       "value": 19477248006
+      },
+      {
+       "label": "University of Tennessee--Chattanooga (TN)",
+       "value": 19477249006
+      },
+      {
+       "label": "University of Tennessee--Martin (TN)",
+       "value": 19477250006
+      },
+      {
+       "label": "University of Texas Health Science Center--Houston (TX)",
+       "value": 19477251006
+      },
+      {
+       "label": "University of Texas Health Science Center--San Antonio (TX)",
+       "value": 19477252006
+      },
+      {
+       "label": "University of Texas Medical Branch--Galveston (TX)",
+       "value": 19477253006
+      },
+      {
+       "label": "University of Texas of the Permian Basin (TX)",
+       "value": 19477254006
+      },
+      {
+       "label": "University of Texas--Arlington (TX)",
+       "value": 19477255006
+      },
+      {
+       "label": "University of Texas--Austin (TX)",
+       "value": 19477256006
+      },
+      {
+       "label": "University of Texas--Brownsville (TX)",
+       "value": 19477257006
+      },
+      {
+       "label": "University of Texas--Dallas (TX)",
+       "value": 19477258006
+      },
+      {
+       "label": "University of Texas--El Paso (TX)",
+       "value": 19477259006
+      },
+      {
+       "label": "University of Texas--Pan American (TX)",
+       "value": 19477260006
+      },
+      {
+       "label": "University of Texas--San Antonio (TX)",
+       "value": 19477261006
+      },
+      {
+       "label": "University of Texas--Tyler (TX)",
+       "value": 19477262006
+      },
+      {
+       "label": "University of the Arts (PA)",
+       "value": 19477263006
+      },
+      {
+       "label": "University of the Cumberlands (KY)",
+       "value": 19477264006
+      },
+      {
+       "label": "University of the District of Columbia (DC)",
+       "value": 19477265006
+      },
+      {
+       "label": "University of the Incarnate Word (TX)",
+       "value": 19477266006
+      },
+      {
+       "label": "University of the Ozarks (AR)",
+       "value": 19477267006
+      },
+      {
+       "label": "University of the Pacific (CA)",
+       "value": 19477268006
+      },
+      {
+       "label": "University of the Sacred Heart (PR)",
+       "value": 19477269006
+      },
+      {
+       "label": "University of the Sciences (PA)",
+       "value": 19477270006
+      },
+      {
+       "label": "University of the Southwest (NM)",
+       "value": 19477271006
+      },
+      {
+       "label": "University of the Virgin Islands (VI)",
+       "value": 19477272006
+      },
+      {
+       "label": "University of the West (CA)",
+       "value": 19477273006
+      },
+      {
+       "label": "University of Toledo (OH)",
+       "value": 19477274006
+      },
+      {
+       "label": "University of Toronto (None)",
+       "value": 19477275006
+      },
+      {
+       "label": "University of Tulsa (OK)",
+       "value": 19477276006
+      },
+      {
+       "label": "University of Utah (UT)",
+       "value": 19477277006
+      },
+      {
+       "label": "University of Vermont (VT)",
+       "value": 19477278006
+      },
+      {
+       "label": "University of Victoria (None)",
+       "value": 19477279006
+      },
+      {
+       "label": "University of Virginia (VA)",
+       "value": 19477280006
+      },
+      {
+       "label": "University of Virginia--Wise (VA)",
+       "value": 19477281006
+      },
+      {
+       "label": "University of Washington (WA)",
+       "value": 19477282006
+      },
+      {
+       "label": "University of Waterloo (None)",
+       "value": 19477283006
+      },
+      {
+       "label": "University of West Alabama (AL)",
+       "value": 19477284006
+      },
+      {
+       "label": "University of West Florida (FL)",
+       "value": 19477285006
+      },
+      {
+       "label": "University of West Georgia (GA)",
+       "value": 19477286006
+      },
+      {
+       "label": "University of Windsor (None)",
+       "value": 19477287006
+      },
+      {
+       "label": "University of Winnipeg (None)",
+       "value": 19477288006
+      },
+      {
+       "label": "University of Wisconsin--Eau Claire (WI)",
+       "value": 19477289006
+      },
+      {
+       "label": "University of Wisconsin--Green Bay (WI)",
+       "value": 19477290006
+      },
+      {
+       "label": "University of Wisconsin--La Crosse (WI)",
+       "value": 19477291006
+      },
+      {
+       "label": "University of Wisconsin--Madison (WI)",
+       "value": 19477292006
+      },
+      {
+       "label": "University of Wisconsin--Milwaukee (WI)",
+       "value": 19477293006
+      },
+      {
+       "label": "University of Wisconsin--Oshkosh (WI)",
+       "value": 19477294006
+      },
+      {
+       "label": "University of Wisconsin--Parkside (WI)",
+       "value": 19477295006
+      },
+      {
+       "label": "University of Wisconsin--Platteville (WI)",
+       "value": 19477296006
+      },
+      {
+       "label": "University of Wisconsin--River Falls (WI)",
+       "value": 19477297006
+      },
+      {
+       "label": "University of Wisconsin--Stevens Point (WI)",
+       "value": 19477298006
+      },
+      {
+       "label": "University of Wisconsin--Stout (WI)",
+       "value": 19477299006
+      },
+      {
+       "label": "University of Wisconsin--Superior (WI)",
+       "value": 19477300006
+      },
+      {
+       "label": "University of Wisconsin--Whitewater (WI)",
+       "value": 19477301006
+      },
+      {
+       "label": "University of Wyoming (WY)",
+       "value": 19477302006
+      },
+      {
+       "label": "Upper Iowa University (IA)",
+       "value": 19477303006
+      },
+      {
+       "label": "Urbana University (OH)",
+       "value": 19477304006
+      },
+      {
+       "label": "Ursinus College (PA)",
+       "value": 19477305006
+      },
+      {
+       "label": "Ursuline College (OH)",
+       "value": 19477306006
+      },
+      {
+       "label": "Utah State University (UT)",
+       "value": 19477307006
+      },
+      {
+       "label": "Utah Valley University (UT)",
+       "value": 19477308006
+      },
+      {
+       "label": "Utica College (NY)",
+       "value": 19477309006
+      },
+      {
+       "label": "Valdosta State University (GA)",
+       "value": 19477310006
+      },
+      {
+       "label": "Valley City State University (ND)",
+       "value": 19477311006
+      },
+      {
+       "label": "Valley Forge Christian College (PA)",
+       "value": 19477312006
+      },
+      {
+       "label": "Valparaiso University (IN)",
+       "value": 19477313006
+      },
+      {
+       "label": "Vanderbilt University (TN)",
+       "value": 19477314006
+      },
+      {
+       "label": "VanderCook College of Music (IL)",
+       "value": 19477315006
+      },
+      {
+       "label": "Vanguard University of Southern California (CA)",
+       "value": 19477316006
+      },
+      {
+       "label": "Vassar College (NY)",
+       "value": 19477317006
+      },
+      {
+       "label": "Vaughn College of Aeronautics and Technology (NY)",
+       "value": 19477318006
+      },
+      {
+       "label": "Vermont Technical College (VT)",
+       "value": 19477319006
+      },
+      {
+       "label": "Victory University (TN)",
+       "value": 19477320006
+      },
+      {
+       "label": "Villanova University (PA)",
+       "value": 19477321006
+      },
+      {
+       "label": "Vincennes University (IN)",
+       "value": 19477322006
+      },
+      {
+       "label": "Virginia Commonwealth University (VA)",
+       "value": 19477323006
+      },
+      {
+       "label": "Virginia Intermont College (VA)",
+       "value": 19477324006
+      },
+      {
+       "label": "Virginia Military Institute (VA)",
+       "value": 19477325006
+      },
+      {
+       "label": "Virginia State University (VA)",
+       "value": 19477326006
+      },
+      {
+       "label": "Virginia Tech (VA)",
+       "value": 19477327006
+      },
+      {
+       "label": "Virginia Union University (VA)",
+       "value": 19477328006
+      },
+      {
+       "label": "Virginia Wesleyan College (VA)",
+       "value": 19477329006
+      },
+      {
+       "label": "Viterbo University (WI)",
+       "value": 19477330006
+      },
+      {
+       "label": "Voorhees College (SC)",
+       "value": 19477331006
+      },
+      {
+       "label": "Wabash College (IN)",
+       "value": 19477332006
+      },
+      {
+       "label": "Wagner College (NY)",
+       "value": 19477333006
+      },
+      {
+       "label": "Wake Forest University (NC)",
+       "value": 19477334006
+      },
+      {
+       "label": "Walden University (MN)",
+       "value": 19477335006
+      },
+      {
+       "label": "Waldorf College (IA)",
+       "value": 19477336006
+      },
+      {
+       "label": "Walla Walla University (WA)",
+       "value": 19477337006
+      },
+      {
+       "label": "Walsh College of Accountancy and Business Administration (MI)",
+       "value": 19477338006
+      },
+      {
+       "label": "Walsh University (OH)",
+       "value": 19477339006
+      },
+      {
+       "label": "Warner Pacific College (OR)",
+       "value": 19477340006
+      },
+      {
+       "label": "Warner University (FL)",
+       "value": 19477341006
+      },
+      {
+       "label": "Warren Wilson College (NC)",
+       "value": 19477342006
+      },
+      {
+       "label": "Wartburg College (IA)",
+       "value": 19477343006
+      },
+      {
+       "label": "Washburn University (KS)",
+       "value": 19477344006
+      },
+      {
+       "label": "Washington Adventist University (MD)",
+       "value": 19477345006
+      },
+      {
+       "label": "Washington and Jefferson College (PA)",
+       "value": 19477346006
+      },
+      {
+       "label": "Washington and Lee University (VA)",
+       "value": 19477347006
+      },
+      {
+       "label": "Washington College (MD)",
+       "value": 19477348006
+      },
+      {
+       "label": "Washington State University (WA)",
+       "value": 19477349006
+      },
+      {
+       "label": "Washington University in St. Louis (MO)",
+       "value": 19477350006
+      },
+      {
+       "label": "Watkins College of Art, Design & Film (TN)",
+       "value": 19477351006
+      },
+      {
+       "label": "Wayland Baptist University (TX)",
+       "value": 19477352006
+      },
+      {
+       "label": "Wayne State College (NE)",
+       "value": 19477353006
+      },
+      {
+       "label": "Wayne State University (MI)",
+       "value": 19477354006
+      },
+      {
+       "label": "Waynesburg University (PA)",
+       "value": 19477355006
+      },
+      {
+       "label": "Webb Institute (NY)",
+       "value": 19477356006
+      },
+      {
+       "label": "Webber International University (FL)",
+       "value": 19477357006
+      },
+      {
+       "label": "Weber State University (UT)",
+       "value": 19477358006
+      },
+      {
+       "label": "Webster University (MO)",
+       "value": 19477359006
+      },
+      {
+       "label": "Welch College (TN)",
+       "value": 19477360006
+      },
+      {
+       "label": "Wellesley College (MA)",
+       "value": 19477361006
+      },
+      {
+       "label": "Wells College (NY)",
+       "value": 19477362006
+      },
+      {
+       "label": "Wentworth Institute of Technology (MA)",
+       "value": 19477363006
+      },
+      {
+       "label": "Wesley College (DE)",
+       "value": 19477364006
+      },
+      {
+       "label": "Wesleyan College (GA)",
+       "value": 19477365006
+      },
+      {
+       "label": "Wesleyan University (CT)",
+       "value": 19477366006
+      },
+      {
+       "label": "West Chester University of Pennsylvania (PA)",
+       "value": 19477367006
+      },
+      {
+       "label": "West Liberty University (WV)",
+       "value": 19477368006
+      },
+      {
+       "label": "West Texas A&M University (TX)",
+       "value": 19477369006
+      },
+      {
+       "label": "West Virginia State University (WV)",
+       "value": 19477370006
+      },
+      {
+       "label": "West Virginia University (WV)",
+       "value": 19477371006
+      },
+      {
+       "label": "West Virginia University Institute of Technology (WV)",
+       "value": 19477372006
+      },
+      {
+       "label": "West Virginia University--Parkersburg (WV)",
+       "value": 19477373006
+      },
+      {
+       "label": "West Virginia Wesleyan College (WV)",
+       "value": 19477374006
+      },
+      {
+       "label": "Western Carolina University (NC)",
+       "value": 19477375006
+      },
+      {
+       "label": "Western Connecticut State University (CT)",
+       "value": 19477376006
+      },
+      {
+       "label": "Western Governors University (UT)",
+       "value": 19477377006
+      },
+      {
+       "label": "Western Illinois University (IL)",
+       "value": 19477378006
+      },
+      {
+       "label": "Western International University (AZ)",
+       "value": 19477379006
+      },
+      {
+       "label": "Western Kentucky University (KY)",
+       "value": 19477380006
+      },
+      {
+       "label": "Western Michigan University (MI)",
+       "value": 19477381006
+      },
+      {
+       "label": "Western Nevada College (NV)",
+       "value": 19477382006
+      },
+      {
+       "label": "Western New England University (MA)",
+       "value": 19477383006
+      },
+      {
+       "label": "Western New Mexico University (NM)",
+       "value": 19477384006
+      },
+      {
+       "label": "Western Oregon University (OR)",
+       "value": 19477385006
+      },
+      {
+       "label": "Western State Colorado University (CO)",
+       "value": 19477386006
+      },
+      {
+       "label": "Western University (None)",
+       "value": 19477387006
+      },
+      {
+       "label": "Western Washington University (WA)",
+       "value": 19477388006
+      },
+      {
+       "label": "Westfield State University (MA)",
+       "value": 19477389006
+      },
+      {
+       "label": "Westminster College (MO)",
+       "value": 19477390006
+      },
+      {
+       "label": "Westminster College (PA)",
+       "value": 19477391006
+      },
+      {
+       "label": "Westminster College (UT)",
+       "value": 19477392006
+      },
+      {
+       "label": "Westmont College (CA)",
+       "value": 19477393006
+      },
+      {
+       "label": "Wheaton College (IL)",
+       "value": 19477394006
+      },
+      {
+       "label": "Wheaton College (MA)",
+       "value": 19477395006
+      },
+      {
+       "label": "Wheeling Jesuit University (WV)",
+       "value": 19477396006
+      },
+      {
+       "label": "Wheelock College (MA)",
+       "value": 19477397006
+      },
+      {
+       "label": "Whitman College (WA)",
+       "value": 19477398006
+      },
+      {
+       "label": "Whittier College (CA)",
+       "value": 19477399006
+      },
+      {
+       "label": "Whitworth University (WA)",
+       "value": 19477400006
+      },
+      {
+       "label": "Wichita State University (KS)",
+       "value": 19477401006
+      },
+      {
+       "label": "Widener University (PA)",
+       "value": 19477402006
+      },
+      {
+       "label": "Wilberforce University (OH)",
+       "value": 19477403006
+      },
+      {
+       "label": "Wiley College (TX)",
+       "value": 19477404006
+      },
+      {
+       "label": "Wilkes University (PA)",
+       "value": 19477405006
+      },
+      {
+       "label": "Willamette University (OR)",
+       "value": 19477406006
+      },
+      {
+       "label": "William Carey University (MS)",
+       "value": 19477407006
+      },
+      {
+       "label": "William Jessup University (CA)",
+       "value": 19477408006
+      },
+      {
+       "label": "William Jewell College (MO)",
+       "value": 19477409006
+      },
+      {
+       "label": "William Paterson University of New Jersey (NJ)",
+       "value": 19477410006
+      },
+      {
+       "label": "William Peace University (NC)",
+       "value": 19477411006
+      },
+      {
+       "label": "William Penn University (IA)",
+       "value": 19477412006
+      },
+      {
+       "label": "William Woods University (MO)",
+       "value": 19477413006
+      },
+      {
+       "label": "Williams Baptist College (AR)",
+       "value": 19477414006
+      },
+      {
+       "label": "Williams College (MA)",
+       "value": 19477415006
+      },
+      {
+       "label": "Wilmington College (OH)",
+       "value": 19477416006
+      },
+      {
+       "label": "Wilmington University (DE)",
+       "value": 19477417006
+      },
+      {
+       "label": "Wilson College (PA)",
+       "value": 19477418006
+      },
+      {
+       "label": "Wingate University (NC)",
+       "value": 19477419006
+      },
+      {
+       "label": "Winona State University (MN)",
+       "value": 19477420006
+      },
+      {
+       "label": "Winston-Salem State University (NC)",
+       "value": 19477421006
+      },
+      {
+       "label": "Winthrop University (SC)",
+       "value": 19477422006
+      },
+      {
+       "label": "Wisconsin Lutheran College (WI)",
+       "value": 19477423006
+      },
+      {
+       "label": "Wittenberg University (OH)",
+       "value": 19477424006
+      },
+      {
+       "label": "Wofford College (SC)",
+       "value": 19477425006
+      },
+      {
+       "label": "Woodbury University (CA)",
+       "value": 19477426006
+      },
+      {
+       "label": "Worcester Polytechnic Institute (MA)",
+       "value": 19477427006
+      },
+      {
+       "label": "Worcester State University (MA)",
+       "value": 19477428006
+      },
+      {
+       "label": "Wright State University (OH)",
+       "value": 19477429006
+      },
+      {
+       "label": "Xavier University (OH)",
+       "value": 19477430006
+      },
+      {
+       "label": "Xavier University of Louisiana (LA)",
+       "value": 19477431006
+      },
+      {
+       "label": "Yale University (CT)",
+       "value": 19477432006
+      },
+      {
+       "label": "Yeshiva University (NY)",
+       "value": 19477433006
+      },
+      {
+       "label": "York College (NE)",
+       "value": 19477434006
+      },
+      {
+       "label": "York College of Pennsylvania (PA)",
+       "value": 19477435006
+      },
+      {
+       "label": "York University (None)",
+       "value": 19477436006
+      },
+      {
+       "label": "Youngstown State University (OH)",
+       "value": 19477437006
+      },
+      {
+       "label": "Other",
+       "value": 19477438006
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "description": null,
+   "label": "If you selected other, please specify which one",
+   "required": true,
+   "fields": [
+    {
+     "name": "question_8755498006",
+     "type": "input_text",
+     "values": []
+    }
+   ]
+  },
+  {
+   "description": "<p><!--StartFragment-->If you are currently enrolled, please select the degree you are working. If you have graduated, please select the degree you most recently completed. Only select <strong>No degree</strong> if you are not enrolled and have not previously earned a degree.<!--EndFragment--><br><!--EndFragment--></p>",
+   "label": "What degree level are you currently pursuing, or have you most recently completed?",
+   "required": true,
+   "fields": [
+    {
+     "name": "question_8755499006",
+     "type": "multi_value_single_select",
+     "values": [
+      {
+       "label": "No Degree",
+       "value": 19477439006
+      },
+      {
+       "label": "Associate's",
+       "value": 19477440006
+      },
+      {
+       "label": "Bachelor's",
+       "value": 19477441006
+      },
+      {
+       "label": "Master's",
+       "value": 19477442006
+      },
+      {
+       "label": "Doctorate",
+       "value": 19477443006
+      },
+      {
+       "label": "Postgraduate",
+       "value": 19477444006
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "description": null,
+   "label": "What is your expected graduation year (or year of most recent graduation)?",
+   "required": true,
+   "fields": [
+    {
+     "name": "question_8755500006",
+     "type": "multi_value_single_select",
+     "values": [
+      {
+       "label": "Before 2022",
+       "value": 19477445006
+      },
+      {
+       "label": "2022",
+       "value": 19477446006
+      },
+      {
+       "label": "2023",
+       "value": 19477447006
+      },
+      {
+       "label": "2024",
+       "value": 19477448006
+      },
+      {
+       "label": "2025",
+       "value": 19477449006
+      },
+      {
+       "label": "2026",
+       "value": 19477450006
+      },
+      {
+       "label": "2027",
+       "value": 19477451006
+      },
+      {
+       "label": "2028",
+       "value": 19477452006
+      },
+      {
+       "label": "2029",
+       "value": 19477453006
+      },
+      {
+       "label": "2030",
+       "value": 19477454006
+      },
+      {
+       "label": "After 2030",
+       "value": 19477455006
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "description": null,
+   "label": "Have you previously worked as an intern or co-op at SharkNinja?",
+   "required": true,
+   "fields": [
+    {
+     "name": "question_8755501006",
+     "type": "multi_value_single_select",
+     "values": [
+      {
+       "label": "Yes",
+       "value": 1
+      },
+      {
+       "label": "No",
+       "value": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "description": null,
+   "label": "Are you able to work onsite at the location specified during the role's duration? Please note that, while this role is paid, a separate relocation stipend will not be provided.",
+   "required": true,
+   "fields": [
+    {
+     "name": "question_8755502006",
+     "type": "multi_value_single_select",
+     "values": [
+      {
+       "label": "Yes",
+       "value": 19477456006
+      },
+      {
+       "label": "No",
+       "value": 19477457006
+      },
+      {
+       "label": "Unsure",
+       "value": 19477458006
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "description": null,
+   "label": "How did you hear about us?",
+   "required": true,
+   "fields": [
+    {
+     "name": "question_8755503006",
+     "type": "multi_value_single_select",
+     "values": [
+      {
+       "label": "SharkNinja Career Website",
+       "value": 19477459006
+      },
+      {
+       "label": "Contacted by SharkNinja Talent Team",
+       "value": 19477460006
+      },
+      {
+       "label": "Employee Referral",
+       "value": 19477461006
+      },
+      {
+       "label": "LinkedIn",
+       "value": 19477462006
+      },
+      {
+       "label": "Glassdoor",
+       "value": 19477463006
+      },
+      {
+       "label": "Google Job Search",
+       "value": 19477464006
+      },
+      {
+       "label": "Career Fair",
+       "value": 19477465006
+      },
+      {
+       "label": "SharkNinja Networking Event",
+       "value": 19477466006
+      },
+      {
+       "label": "Campus Recruitment",
+       "value": 19477467006
+      },
+      {
+       "label": "Reed",
+       "value": 19477468006
+      },
+      {
+       "label": "Xing",
+       "value": 19477469006
+      },
+      {
+       "label": "51Job.com",
+       "value": 19477470006
+      },
+      {
+       "label": "Liepin.com",
+       "value": 19477471006
+      },
+      {
+       "label": "Built In",
+       "value": 19477472006
+      },
+      {
+       "label": "Zhipin.com",
+       "value": 19477473006
+      },
+      {
+       "label": "Professional Diversity Network (PDN)",
+       "value": 19477474006
+      },
+      {
+       "label": "National Society of Black Engineers (NSBE)",
+       "value": 19477475006
+      },
+      {
+       "label": "Mass Tech Leadership Council (MTLC)",
+       "value": 19477476006
+      },
+      {
+       "label": "Other",
+       "value": 19477477006
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "description": null,
+   "label": "You can choose to receive recruitment marketing communications from us, including updates on job opportunities, career advice, and recruitment events. Select yes if you wish to receive email communications from our recruitment team.   \n \nYou can update your preferences or withdraw consent at any time. \nTo learn more about how we handle your personal data  including your rights, and how to opt out of marketing please visit ouhttps://sharkninja.com/candidate-privacy-notice/",
+   "required": true,
+   "fields": [
+    {
+     "name": "question_8755504006",
+     "type": "multi_value_single_select",
+     "values": [
+      {
+       "label": "Yes",
+       "value": 1
+      },
+      {
+       "label": "No",
+       "value": 0
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "location_questions": [
+  {
+   "description": null,
+   "label": "Longitude",
+   "required": true,
+   "fields": [
+    {
+     "name": "longitude",
+     "type": "input_hidden",
+     "values": []
+    }
+   ]
+  },
+  {
+   "description": null,
+   "label": "Latitude",
+   "required": true,
+   "fields": [
+    {
+     "name": "latitude",
+     "type": "input_hidden",
+     "values": []
+    }
+   ]
+  },
+  {
+   "description": null,
+   "label": "Location",
+   "required": true,
+   "fields": [
+    {
+     "name": "location",
+     "type": "input_text",
+     "values": []
+    }
+   ]
+  }
+ ]
+}

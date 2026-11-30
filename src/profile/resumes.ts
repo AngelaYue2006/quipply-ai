@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { and, desc, eq, ne } from 'drizzle-orm';
-import { extractText } from 'unpdf';
 import type { Db } from '../db/client';
 import { resumeImports, resumes } from '../db/schema';
 import type { AppConfig } from '../config';
@@ -11,6 +10,7 @@ import { loadPrompt, structured } from '../llm/structured';
 import { ResumeDraft, applyDraftItems, buildDraftItems, normalizeDraft } from './resume-draft';
 import { formatDraft } from './resume-format';
 import { getProfile, writeProfile } from './service';
+import { pdfToText } from '../pdf';
 
 export const MAX_RESUME_BYTES = 10 * 1024 * 1024;
 export const IMPORT_PROMPT_VERSION = 'resume-import@1';
@@ -25,15 +25,6 @@ export class UserError extends Error {
 }
 
 /** Plain text of a PDF, without any model. Empty string if the PDF has no text layer. */
-export async function pdfToText(bytes: Buffer): Promise<string> {
-  try {
-    const { text } = await extractText(new Uint8Array(bytes), { mergePages: true });
-    return text.replace(/[ \t]+\n/g, '\n').trim();
-  } catch {
-    return '';
-  }
-}
-
 export function listResumes(db: Db) {
   return db
     .select({

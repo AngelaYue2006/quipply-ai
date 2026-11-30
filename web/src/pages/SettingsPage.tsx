@@ -6,12 +6,12 @@ import { Badge, Button, Card, Input, Label } from '../components/ui';
 import { useToast } from '../components/toast';
 import { usd } from '../format';
 
-type Settings = { matchModel: string; importModel: string; formatModel: string; listingsUrl: string; pullWindowDays: number };
+type Settings = { matchModel: string; importModel: string; formatModel: string; applyModel: string; listingsUrl: string; pullWindowDays: number; autoScoreInterested: boolean };
 type SettingsView = {
   settings: Settings;
   dataDir: string;
   apiKeySet: boolean;
-  keys: { anthropic: boolean; gemini: boolean };
+  keys: { anthropic: boolean; gemini: boolean; tamu: boolean };
   missingKeys: string[];
   costs: { action: string; calls: number; costUsd: number; inputTokens: number; outputTokens: number }[];
   totalCostUsd: number;
@@ -72,8 +72,12 @@ export function SettingsPage() {
                 <Label htmlFor="format-model">Resume formatting model</Label>
                 <Input id="format-model" {...form.register('formatModel', { required: true })} />
               </div>
+              <div>
+                <Label htmlFor="apply-model" hint="maps unfamiliar form questions to your answers">Apply agent model</Label>
+                <Input id="apply-model" {...form.register('applyModel', { required: true })} />
+              </div>
               <p className="text-xs text-slate-400 sm:col-span-2">
-                Models starting with <code>gemini-</code> use Google; <code>claude-</code> uses Anthropic. Examples: gemini-3.5-flash-lite, gemini-3.8-flash, claude-haiku-5-5.
+                Models starting with <code>gemini-</code> use Google; <code>claude-</code> uses Anthropic; <code>protected.</code> uses TAMU AI Chat. Examples: gemini-3.5-flash-lite, claude-haiku-5-5, protected.gemini-3.5-flash, protected.Claude-Sonnet-5.
               </p>
               <div className="sm:col-span-2">
                 <Label htmlFor="listings-url" hint="the repo name changes each recruiting season">Listings source URL</Label>
@@ -84,6 +88,12 @@ export function SettingsPage() {
                 <Input id="pull-window" type="number" min={0} max={3650} step={1} {...form.register('pullWindowDays', { required: true, min: 0, max: 3650 })} />
                 <p className="mt-2 text-xs text-slate-400">Number of days to pull. Enter 0 for all dates.</p>
               </div>
+              <div className="sm:col-span-2">
+                <label className="flex items-center gap-2 text-sm text-slate-200">
+                  <input type="checkbox" {...form.register('autoScoreInterested')} /> Score jobs when I mark them Interested
+                </label>
+                <p className="mt-1 text-xs text-slate-400">Fetches the description if it's missing, then scores the match: one model call per job, one job at a time.</p>
+              </div>
             </div>
           </Card>
         </form>
@@ -92,6 +102,8 @@ export function SettingsPage() {
           <dl className="grid grid-cols-[10rem_1fr] gap-y-2 text-sm">
             <dt className="text-slate-400">Gemini API key</dt>
             <dd>{v.keys.gemini ? <Badge color="green">set</Badge> : <Badge>not set</Badge>}</dd>
+            <dt className="text-slate-400">TAMU chat API key</dt>
+            <dd>{v.keys.tamu ? <Badge color="green">set</Badge> : <Badge>not set</Badge>}</dd>
             <dt className="text-slate-400">Anthropic API key</dt>
             <dd>{v.keys.anthropic ? <Badge color="green">set</Badge> : <Badge>not set</Badge>}</dd>
             {v.missingKeys.map((m) => (

@@ -6,11 +6,17 @@ import { JobsPage } from './pages/JobsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { ResumeImportPage } from './pages/ResumeImportPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { SwipePage } from './pages/SwipePage';
+import { ApplyingPage } from './pages/ApplyingPage';
+import { SheetsPage } from './pages/SheetsPage';
 
 const NAV = [
   { href: '#/jobs', label: 'Job board', page: 'jobs' },
+  { href: '#/swipe', label: 'Swipe', page: 'swipe' },
+  { href: '#/sheets', label: 'Spreadsheets', page: 'sheets' },
   { href: '#/profile', label: 'Your profile', page: 'profile' },
   { href: '#/settings', label: 'Settings', page: 'settings' },
+  { href: '#/applying', label: 'Applying', page: 'applying' },
 ] as const;
 
 export function App() {
@@ -36,6 +42,9 @@ export function App() {
           {route.page === 'profile' && <ProfilePage />}
           {route.page === 'import' && <ResumeImportPage id={route.id} />}
           {route.page === 'settings' && <SettingsPage />}
+          {route.page === 'swipe' && <SwipePage />}
+          {route.page === 'applying' && <ApplyingPage />}
+          {route.page === 'sheets' && <SheetsPage id={route.id} />}
         </main>
       </div>
     </div>

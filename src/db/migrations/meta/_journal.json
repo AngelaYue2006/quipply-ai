@@ -15,6 +15,34 @@
       "when": 1795817068422,
       "tag": "0001_resume_format_report",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1795991847869,
+      "tag": "0002_auto_apply_forms",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1795992927515,
+      "tag": "0003_apply_runs",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796000287739,
+      "tag": "0004_spreadsheets",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796015368523,
+      "tag": "0005_run_mode",
+      "breakpoints": true
     }
   ]
 }

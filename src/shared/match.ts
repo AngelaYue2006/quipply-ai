@@ -100,6 +100,12 @@ export const FitChecklist = z.object({
 export type FitChecklist = z.infer<typeof FitChecklist>;
 export type FitRequirement = FitChecklist['requirements'][number];
 
+/** What happened after a job was marked Interested (POST /jobs/:id/auto-score). */
+export type AutoScoreOutcome =
+  | { status: 'scored'; score: number | null; descriptionError: string | null }
+  | { status: 'skipped'; reason: string }
+  | { status: 'error'; reason: string };
+
 export function emptyResult(status: MatchResult['status'], warnings: string[] = []): MatchResult {
   return {
     status,

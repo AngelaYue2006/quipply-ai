@@ -7,7 +7,8 @@ import { shortDate, timeAgo } from '../../format';
 import { USER_STATUSES, type JobDetail, type UserStatus } from '../../../../src/shared/job';
 import { Icon } from '../../components/Icon';
 import { MatchPanel } from './MatchPanel';
-import { useUpdateJobRow } from './useJobs';
+import { ApplicationPanel } from './ApplicationPanel';
+import { autoScoreLabel, useAutoScore, useUpdateJobRow } from './useJobs';
 
 const METHOD_LABEL: Record<string, string> = {
   greenhouse_api: 'Greenhouse API',
@@ -15,8 +16,10 @@ const METHOD_LABEL: Record<string, string> = {
   ashby_api: 'Ashby API',
   workday_api: 'Workday',
   oracle_api: 'the careers site API',
+  bamboohr_api: 'BambooHR',
   json_ld: 'the posting page data',
   readability: 'the posting page',
+  browser: 'the posting page, opened in a browser',
   manual: 'pasted by you',
 };
 
@@ -154,9 +157,21 @@ export function JobPanel({ id, onClose }: { id: number; onClose: () => void }) {
     return () => { window.removeEventListener('keydown', onKey); if (app) app.inert = false; siblings.forEach(el => { el.inert = false; }); if (previous?.isConnected) previous.focus(); else main?.focus(); };
   }, [onClose]);
 
+  const autoScore = useAutoScore();
   const patch = useMutation({
     mutationFn: (body: { userStatus?: UserStatus; notes?: string }) => api<JobDetail>(`/jobs/${id}`, { method: 'PATCH', body }),
-    onSuccess: updateRow,
+    onSuccess: (detail, body) => {
+      updateRow(detail);
+      if (body.userStatus !== 'interested') return;
+      autoScore(detail.id).then(
+        (o) => {
+          const label = autoScoreLabel(o);
+          if (o.status === 'scored') toast(`Scored: ${o.score ?? 'no score'}${label ? `. ${label}` : ''}`, 'success');
+          else if (label) toast(label, o.status === 'error' ? 'error' : 'info');
+        },
+        (e) => toast(`Couldn't score: ${(e as Error).message}`, 'error'),
+      );
+    },
     onError: (e) => toast((e as Error).message, 'error'),
   });
 
@@ -237,6 +252,7 @@ export function JobPanel({ id, onClose }: { id: number; onClose: () => void }) {
 
           <DescriptionSection job={j} />
           <MatchPanel job={j} />
+          <ApplicationPanel job={j} />
         </div>
       )}
     </aside></>

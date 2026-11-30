@@ -16,8 +16,14 @@ export type Filters = {
   /** Hide jobs a code eligibility rule blocks for your current profile. */
   hideIneligible: boolean;
 };
-export const NO_FILTERS: Filters = { q: '', category: '', term: '', location: '', remote: false, ats: '', postedDays: 0, degree: '', status: 'not_skipped', minScore: '', prefs: false, hideIneligible: false };
+/**
+ * Temporary (2026-11-29): the board opens on Greenhouse and Lever only, the platforms auto-apply can read today.
+ * "Show all platforms" (or the platform filter) lifts it. Set this to '' to make "all platforms" the default again.
+ */
+export const DEFAULT_ATS = 'gh_lever';
+export const NO_FILTERS: Filters = { q: '', category: '', term: '', location: '', remote: false, ats: DEFAULT_ATS, postedDays: 0, degree: '', status: 'not_skipped', minScore: '', prefs: false, hideIneligible: false };
 const SUPPORTED_ATS = ['greenhouse', 'lever', 'ashby', 'workday'];
+const ATS_GROUPS: Record<string, string[]> = { supported: SUPPORTED_ATS, gh_lever: ['greenhouse', 'lever'] };
 
 export function applyFilters(jobs: JobRow[], f: Filters, profile: Profile | undefined): JobRow[] {
   const q = f.q.trim().toLowerCase();
@@ -35,7 +41,8 @@ export function applyFilters(jobs: JobRow[], f: Filters, profile: Profile | unde
       const l = j.locations.join(' | ').toLowerCase();
       if (!((loc && l.includes(loc)) || (f.remote && l.includes('remote')))) return false;
     }
-    if (f.ats === 'supported' ? !SUPPORTED_ATS.includes(j.atsType) : f.ats && j.atsType !== f.ats) return false;
+    const group = ATS_GROUPS[f.ats];
+    if (group ? !group.includes(j.atsType) : f.ats && j.atsType !== f.ats) return false;
     if (cutoff && j.datePosted < cutoff) return false;
     if (f.degree && !j.degrees.includes(f.degree)) return false;
     if (f.status === 'not_skipped' ? j.userStatus === 'skipped' : f.status && j.userStatus !== f.status) return false;
