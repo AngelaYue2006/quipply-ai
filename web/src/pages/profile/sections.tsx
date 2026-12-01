@@ -27,6 +27,7 @@ import {
   type Profile,
   type ProfileSection,
 } from '../../../../src/shared/profile';
+import { US_STATE_CODES, US_STATE_NAMES } from '../../../../src/shared/us-states';
 import { CheckField, ChoiceField, LinesField, MonthField, SelectField, TagsField, TextField, type Form } from './fields';
 
 export type StoredProfile = { data: Profile; version: number };
@@ -69,6 +70,8 @@ function SectionForm({
       qc.setQueryData(['profile'], saved);
       qc.invalidateQueries({ queryKey: ['jobs'] });
       qc.invalidateQueries({ queryKey: ['job'] });
+      qc.invalidateQueries({ queryKey: ['profile-coverage'] });
+      qc.invalidateQueries({ queryKey: ['application'] });
       toast(`${title} saved.`, 'success');
     },
     onError: (err) => toast((err as Error).message, 'error'),
@@ -162,7 +165,7 @@ export function ContactSection({ p }: { p: Profile }) {
           <TextField form={f} name="city" label="City" />
           <TextField form={f} name="state" label="State" />
           <TextField form={f} name="postalCode" label="Postal code" />
-          <TextField form={f} name="country" label="Country" />
+          <TextField form={f} name="country" label="Country" hint={<CountryHint form={f} />} />
         </div>
       )}
     </SectionForm>
@@ -178,6 +181,7 @@ export function LinksSection({ p }: { p: Profile }) {
             <TextField form={f} name="linkedin" label="LinkedIn" placeholder="https://linkedin.com/in/…" />
             <TextField form={f} name="github" label="GitHub" placeholder="https://github.com/…" />
             <TextField form={f} name="portfolio" label="Portfolio / website" />
+            <TextField form={f} name="twitter" label="Twitter / X" placeholder="https://x.com/…" />
           </div>
           <ListEditor form={f} name="other" empty="No other links." newItem={{ label: '', url: '' }} addLabel="Add link">
             {(i) => (
@@ -292,7 +296,7 @@ function SkillList({ form, category }: { form: Form; category: string }) {
                 </option>
               ))}
             </select>
-            <button type="button" onClick={() => remove(i)} className="px-1 text-slate-400 hover:text-red-200" aria-label="Remove skill">
+            <button type="button" onClick={() => remove(i)} className="min-w-7 px-1.5 text-slate-400 hover:text-red-200" aria-label="Remove skill">
               ×
             </button>
           </div>
@@ -376,7 +380,7 @@ export function StandardAnswersSection({ p }: { p: Profile }) {
     <SectionForm
       section="standardAnswers"
       title="Standard answers"
-      description="Common application questions. EEO answers are yours only and default to declining."
+      description="Common application questions, used for every wording of them. Only used to answer forms: the app never sends these to a model. Empty means the question waits for you."
       schema={StandardAnswers}
       value={p.standardAnswers}
       youOnly
@@ -392,6 +396,21 @@ export function StandardAnswersSection({ p }: { p: Profile }) {
           <TextField form={f} name="race" label="Race / ethnicity" list="eeo-decline" />
           <TextField form={f} name="veteran" label="Veteran status" list="eeo-veteran" />
           <TextField form={f} name="disability" label="Disability" list="eeo-disability" />
+          <TextField form={f} name="transgender" label="Do you identify as transgender?" list="eeo-yes-no" hint="never taken from gender" />
+          <TextField form={f} name="sexualOrientation" label="Sexual orientation" list="eeo-orientation" />
+          <SelectField form={f} name="relocate" label="Willing to relocate" options={TRI} />
+          <SelectField form={f} name="onsite" label="Can work on-site / in office" options={TRI} />
+          <SelectField form={f} name="commute" label="Can commute to the office" options={TRI} />
+          <TextField form={f} name="internshipStart" label="Internship available from" type="date" />
+          <TextField form={f} name="internshipEnd" label="Internship available until" type="date" />
+          <TextField form={f} name="desiredCompensation" label="Desired compensation" placeholder="as you want it written" hint="never inferred" />
+          <SelectField form={f} name="relativesEmployed" label="Relatives work at the company" options={TRI} hint="usually No" />
+          <SelectField form={f} name="restrictiveCovenants" label="Bound by a non-compete or similar" options={TRI} />
+          <datalist id="eeo-orientation">
+            {['Heterosexual', 'Gay', 'Lesbian', 'Bisexual', 'Queer', 'Asexual', DECLINE].map((v) => (
+              <option key={v} value={v} />
+            ))}
+          </datalist>
           <datalist id="eeo-decline">
             <option value={DECLINE} />
           </datalist>
@@ -443,5 +462,18 @@ export function WritingSamplesSection({ p }: { p: Profile }) {
         </ListEditor>
       )}
     </SectionForm>
+  );
+}
+
+/** "Use United States": a one-click fill when your state is a US state or your phone starts with +1. Never overwrites. */
+function CountryHint({ form }: { form: Form }) {
+  const [state, phone, country] = form.watch(['state', 'phone', 'country']) as [string, string, string];
+  const st = (state ?? '').trim();
+  const us = US_STATE_CODES.has(st.toUpperCase()) || US_STATE_NAMES.has(st.toLowerCase()) || /^\s*\+1(?:[\s\-().]|\d)/.test(phone ?? '');
+  if (!us || (country ?? '').trim()) return null;
+  return (
+    <button type="button" className="text-accent underline underline-offset-2" onClick={() => form.setValue('country', 'United States', { shouldDirty: true })}>
+      Use United States
+    </button>
   );
 }

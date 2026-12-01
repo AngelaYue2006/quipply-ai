@@ -16,7 +16,7 @@ export function ineligible(elig: Eligibility): MatchResult {
   return {
     ...emptyResult('scored'),
     verdict: 'ineligible',
-    eligibility: { eligible: false, blockers: elig.blockers, checks: elig.checks },
+    eligibility: { eligible: false, blockers: elig.blockers, checks: elig.checks, ...(elig.overridden.length ? { overridden: elig.overridden } : {}) },
   };
 }
 

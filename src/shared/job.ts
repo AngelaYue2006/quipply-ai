@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { Blocker, EligibilityCheck, MatchResult } from './match';
+import type { RankGroup } from './rank';
 
 export const USER_STATUSES = ['new', 'interested', 'skipped', 'applied'] as const;
 export type UserStatus = (typeof USER_STATUSES)[number];
@@ -39,8 +40,63 @@ export type JobRow = {
    * The code eligibility rules, run live against your current profile on every load (free, no model).
    * Uses the description when one is saved, otherwise the listing fields only.
    */
-  eligibility: { blockers: Blocker[]; unknown: number; usedDescription: boolean };
+  eligibility: {
+    blockers: Blocker[];
+    unknown: number;
+    usedDescription: boolean;
+    /** Blockers you overrode with "Mark eligible anyway" (rules only). Missing from older servers. */
+    overridden?: Blocker[];
+  };
+  /** "Mark eligible anyway" is on for this job: your decision, never a model's. Missing from older servers. */
+  eligibilityOverride?: boolean;
+  /** Why the description is missing, when fetching it failed. */
+  descriptionError?: string | null;
+  /**
+   * What the Swipe card and the board show without fetching the job: pay, the top requirements, and the stack.
+   * Computed on the server from the stored description and match result (code only). Null without a description.
+   * Undefined from a server older than this field.
+   */
+  card?: JobCard | null;
+  /** The free, code-only estimate used to order unscored jobs (never shown as a score). */
+  estimate?: { prefFit: boolean; skillHits: number };
+  /**
+   * Keyword match: the posting's dictionary terms (stack, degrees, majors) against your resume text and profile, by
+   * code. A ranking signal only: it's not the fit score, and never feeds eligibility, the score or the verdict.
+   * Null without a description.
+   */
+  keyword?: KeywordMatch | null;
+  /** The Recommended tier (src/shared/rank.ts). */
+  rank?: RankGroup;
 };
+
+/**
+ * The stack on a card. `required` / `preferred` come from the match checklist when the job is scored, otherwise
+ * from the description's Requirements / Nice-to-have sections; `mentioned` is used only when neither found any.
+ * Each list is trimmed (`total` counts them all). `have` lists the shown skills your profile has.
+ */
+export type CardSkills = {
+  required: string[];
+  preferred: string[];
+  mentioned: string[];
+  have: string[];
+  basis: 'match' | 'description';
+  total: number;
+  haveCount: number;
+};
+
+/**
+ * pct: weighted share of the posting's terms you have (Requirements x3, Nice to have x1, elsewhere x1).
+ * matched / missing: the terms, required first, trimmed for the card.
+ */
+export type KeywordMatch = {
+  pct: number;
+  matched: string[];
+  missing: string[];
+  required: { matched: number; total: number };
+  preferred: { matched: number; total: number };
+};
+
+export type JobCard = { salary: string | null; requirements: string[]; skills: CardSkills | null };
 
 /** Read from the stored description by code; see src/jobs/details.ts. */
 export type JobDetails = { salary: string | null; requirements: string[] };

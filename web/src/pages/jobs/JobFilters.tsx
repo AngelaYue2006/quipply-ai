@@ -35,10 +35,10 @@ export function JobFilters({ filters: f, set, options, showClosed, setShowClosed
         <label><input type="checkbox" checked={f.remote} onChange={e => set('remote', e.target.checked)} />{f.location ? 'Also include remote roles' : 'Remote roles only'}</label>
         <label><input type="checkbox" checked={f.prefs} disabled={!profileAvailable} onChange={e => set('prefs', e.target.checked)} />Use my profile preferences</label>
         <label><input type="checkbox" checked={showClosed} onChange={e => setShowClosed(e.target.checked)} />Include closed postings</label>
-        <a href="#/profile" className="text-accent text-xs hover:underline">Edit preferences ↗</a>
+        <a href="#/profile" className="inline-block py-1.5 text-accent text-xs hover:underline">Edit preferences ↗</a>
       </div>
       {f.prefs && <p className="filter-help">Using your saved categories, terms, locations, remote preference, and company exclusions.</p>}
     </div>}
-    {changed && <div className="active-filters"><span>Filtered view</span>{f.q && <span>“{f.q}”</span>}{f.category && <span>{f.category}</span>}{f.term && <span>{f.term}</span>}{f.minScore !== '' && <span>Score ≥ {f.minScore} · scored jobs only</span>}{f.hideIneligible && <span>Ineligible hidden</span>}{extraCount > 0 && !expanded && <button onClick={() => setExpanded(true)}>{extraCount} more filter{extraCount === 1 ? '' : 's'}</button>}<button className="reset-filters" onClick={reset}>Reset all</button></div>}
+    {changed && <div className="active-filters"><span>Filtered view</span>{f.q && <span>“{f.q}”</span>}{f.category && <span>{f.category}</span>}{f.term && <span>{f.term}</span>}{f.minScore !== '' && <span>Score ≥ {f.minScore} · scored jobs only</span>}{f.hideIneligible && <span>Ineligible hidden</span>}{f.eligibility && <span>{f.eligibility === 'overridden' ? 'Overridden only' : f.eligibility === 'eligible' ? 'Eligible only' : 'Ineligible only'}</span>}{extraCount > 0 && !expanded && <button onClick={() => setExpanded(true)}>{extraCount} more filter{extraCount === 1 ? '' : 's'}</button>}<button className="reset-filters" onClick={reset}>Reset all</button></div>}
   </div>;
 }

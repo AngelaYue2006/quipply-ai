@@ -97,10 +97,22 @@ describe('the answer ladder', () => {
     expect(a).toMatchObject({ value: null, status: 'needs_input', source: 'none' });
   });
 
-  it('answers attestations only from an answer you saved for that exact question', () => {
+  it('never answers an attestation, not even from a saved answer (ladder@3)', () => {
     const f = field({ label: 'I certify that the information above is true', type: 'checkbox', options: [{ label: 'I agree', value: '1' }] });
     expect(answerField(f, ctx())).toMatchObject({ status: 'needs_input', attestation: true });
-    expect(answerField(f, ctx({ memory: 'I agree' }))).toMatchObject({ status: 'answered', source: 'memory', value: 'I agree' });
+    expect(answerField(f, ctx({ memory: 'I agree' }))).toMatchObject({ status: 'needs_input', source: 'none', attestation: true });
+  });
+
+  it('judges a field by its options too: sponsorship options make it sensitive, "I consent" makes it an attestation', () => {
+    const vague = field({ label: 'Please select one', type: 'select', options: [{ label: 'I will require visa sponsorship', value: '1' }, { label: 'I will not require sponsorship', value: '2' }] });
+    expect(answerField(vague, ctx())).toMatchObject({ sensitive: true });
+    const consent = field({ label: 'Stay connected', type: 'checkbox', options: [{ label: 'I consent to receive text messages', value: '1' }] });
+    expect(answerField(consent, ctx({ memory: 'I consent to receive text messages' }))).toMatchObject({ status: 'needs_input', attestation: true });
+    const sms = field({ label: 'By checking this box you agree to receive SMS updates', type: 'checkbox', options: [{ label: 'Yes', value: '1' }] });
+    expect(answerField(sms, ctx())).toMatchObject({ attestation: true });
+    // A referral source isn't a consent.
+    const heard = field({ label: 'How did you hear about us?', type: 'select', options: [{ label: 'Text message', value: '1' }, { label: 'LinkedIn', value: '2' }] });
+    expect(answerField(heard, ctx())).toMatchObject({ attestation: false });
   });
 
   it('leaves written answers and unmatched options for you, and optional ones blank', () => {
@@ -171,6 +183,9 @@ describe('preparing an application', () => {
     const { impl } = fakeFetch({ [GH_API]: () => json(GH_JSON), 'https://boards-api.greenhouse.io/v1/boards/othercorp/jobs/1': () => json(JSON.parse(JSON.stringify(GH_JSON).split('SharkNinja').join('OtherCorp'))) });
     await prepareApplication(db, a, { fetchImpl: impl });
     await prepareApplication(db, b, { fetchImpl: impl });
+    // Only jobs in play (Interested, or with a run waiting) list their questions.
+    expect(openQuestions(db)).toEqual([]);
+    db.update(jobs).set({ userStatus: 'interested' }).run();
 
     const cpt = openQuestions(db).find((q) => /CPT/.test(q.label))!;
     expect(cpt.jobs.map((j) => j.jobId).sort()).toEqual([a, b]);
@@ -179,9 +194,10 @@ describe('preparing an application', () => {
     for (const id of [a, b]) expect(byKey(planned(getApplication(db, id)).fields, 'question_8755496006')).toMatchObject({ value: 'No', source: 'memory' });
     expect(openQuestions(db).some((q) => q.questionId === cpt.questionId)).toBe(false);
 
-    // "Have you worked at {company}?" is one question for both companies.
-    const worked = openQuestions(db).find((q) => /previously worked/.test(q.label))!;
+    // "Have you worked at {company}?" is one catalog question for both companies (empty Experience: it waits).
+    const worked = openQuestions(db).find((q) => q.key === 'previously_employed')!;
     expect(worked.jobs).toHaveLength(2);
+    expect(worked.canonical).toBe('Have you worked at this company before?');
   });
 
   it('reports why a form could not be read, without a request for Ashby', async () => {
@@ -214,6 +230,7 @@ describe('apply routes', () => {
     const db = testDb();
     const id = seedJob(db);
     const { impl } = fakeFetch({ [GH_API]: () => json(GH_JSON) });
+    db.update(jobs).set({ userStatus: 'interested' }).where(eq(jobs.id, id)).run();
     const app = await buildApp({ db, cfg: testConfig(), fetchImpl: impl });
     const headers = { host: '127.0.0.1:4317', [TOKEN_HEADER]: TEST_TOKEN };
     const prep = await app.inject({ method: 'POST', url: `/api/jobs/${id}/application/prepare`, headers, payload: {} });
@@ -223,8 +240,10 @@ describe('apply routes', () => {
     const q = open.find((o) => /hear about/.test(o.label))!;
     const put = await app.inject({ method: 'PUT', url: `/api/apply/questions/${q.questionId}/answer`, headers, payload: { value: 'LinkedIn' } });
     expect(put.statusCode).toBe(200);
+    // "How did you hear about us?" is a standard answer: it's saved to the profile, not to this form.
+    expect(put.json()).toMatchObject({ removed: false, savedTo: 'Standard answers › how you heard' });
     const after = (await app.inject({ method: 'GET', url: `/api/jobs/${id}/application`, headers })).json();
-    expect(byKey(after.fields, 'question_8755503006')).toMatchObject({ value: 'LinkedIn', source: 'memory' });
-    expect(db.select().from(jobs).where(eq(jobs.id, id)).get()?.userStatus).toBe('new'); // nothing was submitted or marked
+    expect(byKey(after.fields, 'question_8755503006')).toMatchObject({ value: 'LinkedIn', source: 'profile' });
+    expect(db.select().from(jobs).where(eq(jobs.id, id)).get()?.userStatus).toBe('interested'); // nothing was submitted
   });
 });

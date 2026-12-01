@@ -3,6 +3,9 @@ import { z } from 'zod';
 export const VERDICTS = ['strong', 'good', 'stretch', 'weak', 'ineligible'] as const;
 export type Verdict = (typeof VERDICTS)[number];
 
+/** Score thresholds for the verdicts (and the board's Recommended tiers). SCORE_CONFIG.verdicts points here. */
+export const VERDICT_THRESHOLDS = { strong: 80, good: 65, stretch: 50 } as const;
+
 export const Blocker = z.object({ rule: z.string(), detail: z.string() });
 export type Blocker = z.infer<typeof Blocker>;
 
@@ -34,6 +37,8 @@ export const MatchResult = z.object({
   eligibility: z.object({
     eligible: z.boolean().nullable(),
     blockers: z.array(Blocker),
+    /** Blockers you chose to override ("Mark eligible anyway"). Never set by the model. Missing on older results. */
+    overridden: z.array(Blocker).optional(),
     /** Every code rule and how it came out. Missing on results before rubric@4. */
     checks: z.array(EligibilityCheck).optional(),
   }),
@@ -100,11 +105,6 @@ export const FitChecklist = z.object({
 export type FitChecklist = z.infer<typeof FitChecklist>;
 export type FitRequirement = FitChecklist['requirements'][number];
 
-/** What happened after a job was marked Interested (POST /jobs/:id/auto-score). */
-export type AutoScoreOutcome =
-  | { status: 'scored'; score: number | null; descriptionError: string | null }
-  | { status: 'skipped'; reason: string }
-  | { status: 'error'; reason: string };
 
 export function emptyResult(status: MatchResult['status'], warnings: string[] = []): MatchResult {
   return {

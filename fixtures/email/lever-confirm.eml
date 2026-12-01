@@ -1,0 +1,13 @@
+From: Example Labs via Lever <no-reply@hire.lever.co>
+To: testy@example.com
+Subject: Please confirm your email for Example Labs
+Date: Mon, 30 Nov 2026 10:00:00 +0000
+Message-ID: <fake-lever-confirm@example.invalid>
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<p>Thanks for applying to Example Labs.</p>
+<p><a href="https://jobs.lever.co/examplelabs/confirm-email?token=fake-token-123">Confirm your email</a></p>
+<p><a href="http://jobs.lever.co/examplelabs/confirm-email?token=insecure">Insecure copy</a></p>
+<p><a href="https://click.tracker.example.com/verify?u=1">Tracked link</a></p>
+<p><a href="https://jobs.lever.co/examplelabs">See the job</a></p>

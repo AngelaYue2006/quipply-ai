@@ -7,8 +7,10 @@ import { shortDate, timeAgo } from '../../format';
 import { USER_STATUSES, type JobDetail, type UserStatus } from '../../../../src/shared/job';
 import { Icon } from '../../components/Icon';
 import { MatchPanel } from './MatchPanel';
+import { OverrideAndStack } from './OverrideAndStack';
 import { ApplicationPanel } from './ApplicationPanel';
-import { autoScoreLabel, useAutoScore, useUpdateJobRow } from './useJobs';
+import { useUpdateJobRow } from './useJobs';
+import { useQueueRefresh } from '../../queue';
 
 const METHOD_LABEL: Record<string, string> = {
   greenhouse_api: 'Greenhouse API',
@@ -106,7 +108,7 @@ function DescriptionSection({ job }: { job: JobDetail }) {
               From {METHOD_LABEL[d.method ?? ''] ?? d.method}
               {d.fetchedAt ? `, ${timeAgo(d.fetchedAt)}` : ''} · {d.text.length.toLocaleString()} characters
             </span>
-            <button className="text-indigo-200 hover:underline" onClick={() => setExpanded((e) => !e)}>
+            <button className="py-1.5 text-indigo-200 hover:underline" onClick={() => setExpanded((e) => !e)}>
               {expanded ? 'Show less' : 'Show all'}
             </button>
           </div>
@@ -157,20 +159,14 @@ export function JobPanel({ id, onClose }: { id: number; onClose: () => void }) {
     return () => { window.removeEventListener('keydown', onKey); if (app) app.inert = false; siblings.forEach(el => { el.inert = false; }); if (previous?.isConnected) previous.focus(); else main?.focus(); };
   }, [onClose]);
 
-  const autoScore = useAutoScore();
+  const refreshQueue = useQueueRefresh();
   const patch = useMutation({
-    mutationFn: (body: { userStatus?: UserStatus; notes?: string }) => api<JobDetail>(`/jobs/${id}`, { method: 'PATCH', body }),
+    mutationFn: (body: { userStatus?: UserStatus; notes?: string }) => api<JobDetail & { statusChanged?: boolean }>(`/jobs/${id}`, { method: 'PATCH', body }),
     onSuccess: (detail, body) => {
       updateRow(detail);
-      if (body.userStatus !== 'interested') return;
-      autoScore(detail.id).then(
-        (o) => {
-          const label = autoScoreLabel(o);
-          if (o.status === 'scored') toast(`Scored: ${o.score ?? 'no score'}${label ? `. ${label}` : ''}`, 'success');
-          else if (label) toast(label, o.status === 'error' ? 'error' : 'info');
-        },
-        (e) => toast(`Couldn't score: ${(e as Error).message}`, 'error'),
-      );
+      // Interested scores the job, and it joins Ready to fill (fills start when you confirm); undo or skip takes it out.
+      if (body.userStatus) refreshQueue();
+      if (body.userStatus === 'interested' && detail.statusChanged) toast('Marked Interested: it will be scored, and it waits in Ready to fill on the Applying page until you start filling.', 'info');
     },
     onError: (e) => toast((e as Error).message, 'error'),
   });
@@ -195,7 +191,7 @@ export function JobPanel({ id, onClose }: { id: number; onClose: () => void }) {
       </header>
 
       {j && (
-        <div className="detail-content flex-1 space-y-6 overflow-y-auto">
+        <div className="detail-content relative flex-1 space-y-6 overflow-y-auto">
           <section className="space-y-3">
             <div className="flex flex-wrap gap-1.5">
               <Badge color="indigo">{j.atsType}</Badge>
@@ -215,7 +211,7 @@ export function JobPanel({ id, onClose }: { id: number; onClose: () => void }) {
               <dt className="text-slate-400">Posted</dt>
               <dd className="text-slate-200">{shortDate(j.datePosted)}</dd>
             </dl>
-            <a href={j.url} target="_blank" rel="noopener noreferrer" className="inline-block text-sm font-medium text-indigo-200 hover:underline">
+            <a href={j.url} target="_blank" rel="noopener noreferrer" className="inline-block py-1.5 text-sm font-medium text-indigo-200 hover:underline">
               Open posting ↗
             </a>
           </section>
@@ -250,6 +246,7 @@ export function JobPanel({ id, onClose }: { id: number; onClose: () => void }) {
             <p className="mt-2 text-xs text-slate-400" role="status">{patch.isPending ? 'Saving changes...' : patch.isError ? 'Could not save. Edit your notes to try again.' : notes !== j.notes ? 'Notes save when you leave this field.' : 'Notes are saved on this device.'}</p>
           </section>
 
+          <OverrideAndStack job={j} />
           <DescriptionSection job={j} />
           <MatchPanel job={j} />
           <ApplicationPanel job={j} />

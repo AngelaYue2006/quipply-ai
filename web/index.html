@@ -1,10 +1,31 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="__QUIPPLY_THEME__">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="quipply-token" content="__QUIPPLY_TOKEN__" />
     <title>Quipply</title>
+    <script>
+      // Theme before the first paint (brief 08): the server-injected value from the settings file wins, then what
+      // this browser last saw, then observe. Storage can throw (private windows, blocked site data): ignore it.
+      (function () {
+        var root = document.documentElement;
+        var valid = function (v) { return v === 'observe' || v === 'classic'; };
+        var injected = root.getAttribute('data-theme');
+        var stored = null;
+        try { stored = window.localStorage.getItem('quipply.theme'); } catch (e) { stored = null; }
+        var theme = valid(injected) ? injected : valid(stored) ? stored : 'observe';
+        root.setAttribute('data-theme', theme);
+        if (valid(injected)) { try { window.localStorage.setItem('quipply.theme', injected); } catch (e) {} }
+        if (theme === 'observe') {
+          ['/fonts/InterVariable.woff2', '/fonts/InstrumentSerif-Regular.woff2'].forEach(function (href) {
+            var l = document.createElement('link');
+            l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = href;
+            document.head.appendChild(l);
+          });
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,0 +1,10 @@
+{
+  "_about": "Hand-written in the shape of a structured apply-context@1 reply (no live model call was made for it). Used offline by tests/answer-system.test.ts: q1 picks an option that exists, q2 invents one (code must reject it), q3 says none applies and flags the posting as not a fit.",
+  "response": {
+    "answers": [
+      { "ref": "q1", "option": "Other (International)", "notApplicable": false, "notAFit": false, "reason": "The applicant is in Springfield, XX, Testland, which is not the United States." },
+      { "ref": "q2", "option": "Springfield", "notApplicable": false, "notAFit": false, "reason": "The applicant lives in Springfield." },
+      { "ref": "q3", "option": null, "notApplicable": true, "notAFit": true, "reason": "None of London, Manchester, Amsterdam or Rotterdam is where the applicant is." }
+    ]
+  }
+}

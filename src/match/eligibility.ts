@@ -19,7 +19,10 @@ export type HardKind = 'citizenship' | 'export_control' | 'clearance' | 'sponsor
 
 export type Eligibility = {
   eligible: boolean;
+  /** Blockers that still apply (after your override, if any). */
   blockers: Blocker[];
+  /** Blockers you overrode with "Mark eligible anyway" (always rules; never the model). */
+  overridden: Blocker[];
   warnings: string[];
   /** One row per rule, in display order, including rules that passed or weren't mentioned. */
   checks: EligibilityCheck[];
@@ -188,7 +191,12 @@ export function checkEligibility(input: MatchInput): Eligibility {
     else check('location', 'warn', `None of the posting's locations (${job.locations.join('; ')}) match your preferred locations.`, job.locations.join('; '));
   } else check('location', 'not_mentioned', job.locations.length ? 'You have no preferred locations set.' : 'The listing gives no location.');
 
-  return { eligible: blockers.length === 0, blockers, warnings, checks, handled };
+  // "Mark eligible anyway" (your decision, stored per job): blockers from the rules you overrode move to
+  // `overridden`. A blocker from any other rule (a new one since) still blocks. Checks keep their "fail" status.
+  const covered = new Set(input.override ?? []);
+  const overridden = blockers.filter((b) => covered.has(b.rule));
+  const effective = blockers.filter((b) => !covered.has(b.rule));
+  return { eligible: effective.length === 0, blockers: effective, overridden, warnings, checks, handled };
 }
 
 /** Which rule a model-found hard requirement belongs to. */

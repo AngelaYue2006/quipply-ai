@@ -18,4 +18,18 @@ export function usd(n: number): string {
   return n < 0.01 && n > 0 ? `$${n.toFixed(4)}` : `$${n.toFixed(2)}`;
 }
 
+/**
+ * Two letters for a company avatar: the first letters of the first two words ("Strada Education" → "SE"),
+ * or the first two letters of a one-word name ("Firework" → "FI"). Punctuation and "The" are skipped.
+ */
+export function companyInitials(company: string): string {
+  const words = company
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .split(/\s+/)
+    .filter((w) => w && !/^the$/i.test(w));
+  if (words.length === 0) return '?';
+  if (words.length === 1) return words[0]!.slice(0, 2).toUpperCase();
+  return (words[0]![0]! + words[1]![0]!).toUpperCase();
+}
+
 export const VERDICT_COLOR = { strong: 'green', good: 'teal', stretch: 'amber', weak: 'gray', ineligible: 'red' } as const;

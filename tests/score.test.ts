@@ -16,7 +16,7 @@ const fit = (requirements: FitRequirement[], hardRequirements: FitChecklist['har
   hardRequirements,
   summary: 'ok',
 });
-const elig: Eligibility = { eligible: true, blockers: [], warnings: [], checks: [], handled: new Set() };
+const elig: Eligibility = { eligible: true, blockers: [], overridden: [], warnings: [], checks: [], handled: new Set() };
 
 describe('computeScore', () => {
   it('weights required 3 and preferred 1; partial counts half; unclear is left out', () => {

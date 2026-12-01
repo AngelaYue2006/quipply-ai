@@ -7,7 +7,7 @@ import { resumeImports, resumes } from '../db/schema';
 import type { AppConfig } from '../config';
 import type { LlmClient } from '../llm/client';
 import { loadPrompt, structured } from '../llm/structured';
-import { ResumeDraft, applyDraftItems, buildDraftItems, normalizeDraft } from './resume-draft';
+import { ResumeDraft, applyDraftItems, buildDraftItems, normalizeDraft, withHeaderLocation } from './resume-draft';
 import { formatDraft } from './resume-format';
 import { getProfile, writeProfile } from './service';
 import { pdfToText } from '../pdf';
@@ -105,7 +105,8 @@ export async function importFromResume(db: Db, cfg: AppConfig, client: LlmClient
     schema: ResumeDraft,
   });
   // Second pass: clean up formatting only. Code rejects any change to content; failures keep the raw draft.
-  const formatted = await formatDraft(db, cfg, client, normalizeDraft(result.data));
+  // City and state from the resume header by code when the model left them empty (brief 05); you approve them in review.
+  const formatted = await formatDraft(db, cfg, client, withHeaderLocation(normalizeDraft(result.data), row.extractedText));
   return db
     .insert(resumeImports)
     .values({ resumeId, draft: formatted.draft, status: 'pending', llmCallId: result.callId, formatReport: formatted.report })

@@ -58,24 +58,24 @@ export function extractSalary(text: string): string | null {
 
 // ---------- requirements ----------
 
-const REQ_HEADING =
+export const REQ_HEADING =
   /(qualifications|requirements|what you need|what you['’]ll need|you['’]ll need|looking for|who you are|you have|you bring|you should have|skills|about you|must[- ]haves?)/i;
-const PREFERRED = /(preferred|nice[- ]to[- ]have|bonus|plus)/i;
-const BULLET = /^\s*(?:[-*•·▪◦]|\d{1,2}[.)])\s+/;
+export const PREFERRED = /(preferred|nice[- ]to[- ]have|bonus|plus)/i;
+export const BULLET = /^\s*(?:[-*•·▪◦]|\d{1,2}[.)])\s+/;
 const MAX_ITEMS = 4;
 const MAX_ITEM_CHARS = 140;
 
 // A heading ends with a colon, or is a few words that don't end like a sentence.
-const isHeading = (line: string) =>
+export const isHeading = (line: string) =>
   !BULLET.test(line) && line.length <= 80 && (/:\s*$/.test(line) || (line.split(' ').length <= 8 && !/[.;!?]$/.test(line)));
 
 const clip = (s: string) => (s.length > MAX_ITEM_CHARS ? `${s.slice(0, MAX_ITEM_CHARS - 1).trimEnd()}…` : s);
 
 /** Bullets under the heading; or, when the first line isn't a bullet, short plain lines (one item per paragraph). */
-function itemsAfter(lines: string[], i: number): string[] {
+function itemsAfter(lines: string[], i: number, max: number): string[] {
   const out: string[] = [];
   let plain: boolean | null = null;
-  for (let j = i + 1; j < lines.length && out.length < MAX_ITEMS; j++) {
+  for (let j = i + 1; j < lines.length && out.length < max; j++) {
     const line = lines[j]!.trim();
     if (!line) continue;
     const bullet = BULLET.test(line);
@@ -88,12 +88,12 @@ function itemsAfter(lines: string[], i: number): string[] {
 }
 
 /** The first few bullets under a "Requirements" / "Qualifications" style heading; required ones before preferred. */
-export function extractRequirements(text: string): string[] {
+export function extractRequirements(text: string, max = MAX_ITEMS): string[] {
   const lines = text.split('\n');
   const headings = lines.map((l, i) => ({ l: l.trim(), i })).filter(({ l }) => isHeading(l) && REQ_HEADING.test(l));
   const ordered = [...headings.filter(({ l }) => !PREFERRED.test(l)), ...headings.filter(({ l }) => PREFERRED.test(l))];
   for (const { i } of ordered) {
-    const items = itemsAfter(lines, i);
+    const items = itemsAfter(lines, i, max);
     if (items.length) return items;
   }
   return [];

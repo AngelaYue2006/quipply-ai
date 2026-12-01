@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Signals harness</title>
+<style>
+  body { font: 15px system-ui, sans-serif; margin: 24px; }
+  label { display: block; margin: 14px 0 4px; }
+  input[type=text], textarea, select { width: 320px; padding: 6px; }
+  .spacer { height: 1400px; }
+</style>
+</head>
+<body>
+<!--
+  Local test page for the humanized input layer (docs/research/anti-bot-detection.md §6.1). It records what a bot
+  check could see: navigator.webdriver, the CDP Runtime probe (top frame and a cross-site iframe), and every input
+  event with isTrusted. The test server reads it back from POST /report, so no DevTools call is needed to read it.
+-->
+<form id="application-form" onsubmit="event.preventDefault(); window.__submitted = true; report({ submitted: true });">
+  <label for="first_name">First name</label>
+  <input id="first_name" type="text" autocomplete="off">
+  <label for="email">Email</label>
+  <input id="email" type="text" autocomplete="off">
+  <label for="school">School</label>
+  <select id="school">
+    <option value="">Select…</option>
+    <option value="a">Alpha University</option>
+    <option value="t">Texas Example University</option>
+    <option value="z">Zeta College</option>
+  </select>
+  <label><input id="agree" type="checkbox"> Remember me</label>
+  <label for="why">Why us?</label>
+  <textarea id="why" rows="3"></textarea>
+  <div class="spacer"></div>
+  <label for="late">Below the fold</label>
+  <input id="late" type="text" autocomplete="off">
+  <p><button id="submit" type="submit">Submit application</button></p>
+</form>
+<iframe id="child" title="child frame" width="300" height="60"></iframe>
+<script>
+  const t0 = performance.now();
+  const events = [];
+  const TYPES = ['keydown', 'keyup', 'keypress', 'beforeinput', 'input', 'paste', 'focus', 'blur', 'focusin', 'mousemove', 'mouseover', 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'wheel', 'scroll', 'change'];
+  for (const type of TYPES) {
+    document.addEventListener(type, (e) => {
+      events.push({
+        type: e.type, t: Math.round(performance.now() - t0), trusted: e.isTrusted, id: e.target && e.target.id || null,
+        key: e.key, inputType: e.inputType, x: e.clientX, y: e.clientY, sx: e.screenX, mx: e.movementX, dy: e.deltaY,
+      });
+    }, true);
+  }
+  function runtimeProbe() {
+    let f = 0;
+    const o = Error.prepareStackTrace;
+    Error.prepareStackTrace = () => { f++; return 'x'; };
+    const e = new EvalError('p');
+    console.groupEnd(e);
+    console.debug(e);
+    Error.prepareStackTrace = o;
+    return f;
+  }
+  let child = null;
+  window.addEventListener('message', (m) => { if (m.data && typeof m.data.probe === 'number') child = m.data.probe; });
+  document.getElementById('child').src = location.protocol + '//' + (location.hostname === 'localhost' ? '127.0.0.1' : 'localhost') + ':' + location.port + '/child';
+  function report(extra) {
+    const body = JSON.stringify({ webdriver: navigator.webdriver, probeTop: runtimeProbe(), probeChild: child, screenX: window.screenX, events: events.splice(0), ...(extra || {}) });
+    return fetch('/report', { method: 'POST', body, headers: { 'content-type': 'application/json' } }).catch(() => undefined);
+  }
+  window.report = report;
+  setInterval(report, 300);
+</script>
+</body>
+</html>

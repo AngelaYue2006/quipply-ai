@@ -18,7 +18,12 @@ export function getProfile(db: Db): StoredProfile {
 export function writeProfile(db: Db, next: Profile): StoredProfile {
   const data = Profile.parse(next);
   const current = getProfile(db);
-  const version = current.version + 1;
+  // Application answers alone don't change what matching reads, so saving one doesn't make every score stale.
+  // (Plans notice the change through their own stamp of the answers.)
+  const onlyAnswers =
+    JSON.stringify(current.data.answerBank) !== JSON.stringify(data.answerBank) &&
+    JSON.stringify({ ...current.data, answerBank: [] }) === JSON.stringify({ ...data, answerBank: [] });
+  const version = onlyAnswers ? current.version : current.version + 1;
   const row = db.select({ id: profileTable.id }).from(profileTable).limit(1).get()!;
   db.update(profileTable).set({ data, version }).where(eq(profileTable.id, row.id)).run();
   return { data, version };

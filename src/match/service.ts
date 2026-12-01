@@ -9,6 +9,11 @@ import { makeLlmFit } from './llm-fit';
 import { RubricMatcher } from './matcher';
 import type { Matcher } from './types';
 
+/** The blocker rules you overrode on this job ("Mark eligible anyway"), or null when there's no override. */
+export function overrideRules(job: { eligibilityOverride: boolean; eligibilityOverrideRules: string[] }): string[] | null {
+  return job.eligibilityOverride ? job.eligibilityOverrideRules : null;
+}
+
 export function isStale(row: { profileVersion: number; matcherVersion: string }, profileVersion: number, matcherVersion: string) {
   return row.profileVersion !== profileVersion || row.matcherVersion !== matcherVersion;
 }
@@ -26,7 +31,7 @@ export async function scoreJob(db: Db, matcher: Matcher, jobId: number): Promise
 
   let result: MatchResult;
   try {
-    result = await matcher.score({ profile, profileVersion: version, job, description: desc?.text ?? null });
+    result = await matcher.score({ profile, profileVersion: version, job, description: desc?.text ?? null, override: overrideRules(job) });
   } catch (err) {
     result = emptyResult('error', [err instanceof Error ? err.message : String(err)]);
   }

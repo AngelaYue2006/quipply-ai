@@ -1,9 +1,11 @@
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
 import type { Locator, Page } from 'playwright';
-import type { AnswerValue, FieldResult, PlannedField } from '../shared/apply';
+import { isPlaceholder, type AnswerValue, type FieldResult, type PlannedField } from '../shared/apply';
 import { safeClick } from '../browser/safe-click';
 import { pressEscape, typeText } from '../browser/keys';
+import { guardWrites } from '../browser/write-guard';
+import { fieldKind, type Human } from '../browser/human';
 import { parseGreenhouseUrl } from '../jobs/describe/fetchers';
 
 /**
@@ -39,6 +41,8 @@ export type FillOptions = {
   hydrationTimeoutMs?: number;
   /** Resolves once the page's upload widget has its settings; awaited before attaching a file. */
   uploadsReady?: () => Promise<void>;
+  /** Type, click and pace like a person (setting humanInput); null fills directly (tests). */
+  human?: Human | null;
 };
 
 /** Greenhouse's upload widget loads its storage settings from here after the form starts working. */
@@ -116,25 +120,33 @@ function optionMatches(optionText: string, wanted: string, kind: 'exact' | 'loca
   return o.startsWith(`${norm(city)},`) && (!stateName || o.includes(norm(stateName)));
 }
 
-/** What a react-select shows as chosen. */
-async function comboReadBack(input: Locator): Promise<string[]> {
+/** What a react-select shows as chosen; null when its box can't be found (nothing to read back). */
+async function comboShown(input: Locator): Promise<string[] | null> {
   return input.evaluate((el) => {
     const box = el.closest('.select__container') ?? el.closest('.select-shell') ?? el.parentElement?.parentElement?.parentElement;
-    if (!box) return [];
+    if (!box) return null;
     const multi = [...box.querySelectorAll('.select__multi-value__label')].map((e) => (e.textContent ?? '').trim());
     if (multi.length) return multi;
     const single = box.querySelector('.select__single-value');
     return single ? [(single.textContent ?? '').trim()] : [];
   });
 }
+/** What a react-select shows as chosen, ignoring a placeholder ("Select…"). */
+async function comboReadBack(input: Locator): Promise<string[]> {
+  return ((await comboShown(input)) ?? []).filter((v) => !isPlaceholder(v));
+}
 
 /** Choose one option in a react-select: type to filter, then click the matching option in its own listbox. */
-async function chooseOption(page: Page, input: Locator, wanted: string, kind: 'exact' | 'location' | 'country', timeoutMs: number): Promise<string | null> {
-  await input.focus();
-  await input.fill('');
+async function chooseOption(page: Page, input: Locator, wanted: string, kind: 'exact' | 'location' | 'country', timeoutMs: number, human: Human | null = null): Promise<string | null> {
   // Type enough to filter long lists (1,790 colleges) without depending on exact punctuation.
   const search = kind === 'location' ? wanted.split(',')[0]! : wanted.replace(/[^\p{L}\p{N} ]+.*$/u, '').slice(0, 30) || wanted.slice(0, 30);
-  await typeText(input, search);
+  if (human) {
+    await human.typeInto(input, search, 'data', { verify: () => true });
+  } else {
+    await input.focus();
+    await input.fill('');
+    await typeText(input, search);
+  }
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     const listboxId = await input.getAttribute('aria-controls');
@@ -143,7 +155,8 @@ async function chooseOption(page: Page, input: Locator, wanted: string, kind: 'e
       const texts = await options.allTextContents();
       const i = texts.findIndex((t) => optionMatches(t, wanted, kind));
       if (i >= 0) {
-        await safeClick(options.nth(i));
+        if (human) await human.wait(Math.min(2500, Math.max(400, 150 * texts.length)));
+        await safeClick(options.nth(i), 5000, { human });
         return texts[i]!.trim();
       }
     }
@@ -153,7 +166,8 @@ async function chooseOption(page: Page, input: Locator, wanted: string, kind: 'e
   return null;
 }
 
-type FillAttempt = { readBack: string | null; ok: boolean; note?: string };
+/** unread: the fill raised no error but the page gave nothing to read back, so the field is "unverified". */
+type FillAttempt = { readBack: string | null; ok: boolean; note?: string; unread?: boolean };
 
 async function fillOnce(page: Page, f: PlannedField, opts: FillOptions): Promise<FillAttempt> {
   const el = byId(page, pageIdFor(f.key));
@@ -168,12 +182,14 @@ async function fillOnce(page: Page, f: PlannedField, opts: FillOptions): Promise
     for (const w of wanted) {
       const current = await comboReadBack(el);
       if (current.some((c) => optionMatches(c, w, kind))) continue;
-      const picked = await chooseOption(page, el, w, kind, optionTimeout);
+      const picked = await chooseOption(page, el, w, kind, optionTimeout, opts.human ?? null);
       if (!picked) return { readBack: (await comboReadBack(el)).join(', ') || null, ok: false, note: `no option "${w}" appeared` };
     }
-    const back = await comboReadBack(el);
+    const shownNow = await comboShown(el);
+    if (shownNow === null) return { readBack: null, ok: false, unread: true };
+    const back = shownNow.filter((v) => !isPlaceholder(v));
     const ok = wanted.length > 0 && wanted.every((w) => back.some((b) => optionMatches(b, w, kind)));
-    return { readBack: back.join(', ') || null, ok };
+    return { readBack: back.join(', ') || null, ok, ...(ok || back.length ? {} : { note: 'the dropdown still shows its placeholder' }) };
   }
 
   if (info.type === 'file') {
@@ -183,6 +199,12 @@ async function fillOnce(page: Page, f: PlannedField, opts: FillOptions): Promise
     const marker = `quipply-${f.key}`;
     await el.evaluate((e, m) => e.closest('.file-upload')?.setAttribute('data-quipply', m), marker);
     const fileName = opts.resumeName?.trim() || path.basename(opts.resumePath);
+    if (opts.human) {
+      // Point at the upload control and pause as if the file dialog were open; the file itself is set directly
+      // (no trusted way exists: a residual signal, research §4.10).
+      await opts.human.hover(page.locator(`[data-quipply="${marker}"]`).first());
+      await opts.human.wait(opts.human.rng.uniform(1500, 4000));
+    }
     await el.setInputFiles({ name: fileName, mimeType: mimeFor(fileName), buffer: readFileSync(opts.resumePath) });
     const name = page.locator(`[data-quipply="${marker}"] .file-upload__filename`);
     await name.first().waitFor({ timeout: 10_000 }).catch(() => undefined);
@@ -192,13 +214,20 @@ async function fillOnce(page: Page, f: PlannedField, opts: FillOptions): Promise
     if (ok) return { readBack: back, ok };
     // Say what the page said, so a failed upload can be told apart from a slow one.
     const pageError = (await page.locator(`#${f.key}-error`).first().textContent({ timeout: 500 }).catch(() => null))?.trim();
-    return { readBack: back, ok, ...(pageError ? { note: `the page said: ${pageError}` } : {}) };
+    if (pageError) return { readBack: back, ok, note: `the page said: ${pageError}` };
+    // No file name shown and no error: the upload can't be confirmed either way.
+    return back === null ? { readBack: null, ok, unread: true } : { readBack: back, ok };
   }
 
   if (info.tag === 'input' || info.tag === 'textarea') {
     const value = shown(f.value);
     const single = info.tag === 'input' ? value.replace(/[\r\n]+/g, ' ') : value;
-    await el.fill(single);
+    if (opts.human) {
+      const digits = (s: string) => s.replace(/\D/g, '');
+      await opts.human.typeInto(el, single, fieldKind(f.label, info.tag === 'textarea' ? 'textarea' : info.type, single), {
+        verify: info.type === 'tel' ? (v) => digits(v).endsWith(digits(single)) : undefined,
+      });
+    } else await el.fill(single);
     const back = await el.inputValue();
     // Phone inputs reformat numbers; compare digits.
     const ok = info.type === 'tel' ? back.replace(/\D/g, '').endsWith(single.replace(/\D/g, '')) : back.trim() === single.trim();
@@ -225,7 +254,7 @@ export async function detectCaptcha(page: Page): Promise<string | null> {
 /** Fill every answered field, read each back, retry once, and report all fields. Assumes the form is loaded. */
 export async function fillGreenhouseForm(page: Page, plan: PlannedField[], opts: FillOptions): Promise<Omit<FillOutcome, 'blockedPosts'>> {
   const results: FieldResult[] = [];
-  const base = (f: PlannedField) => ({ key: f.key, label: f.label, required: f.required, value: f.value, source: f.source, planned: f.status });
+  const base = (f: PlannedField) => ({ key: f.key, label: f.label, required: f.required, value: f.value, source: f.source, planned: f.status, sensitive: f.sensitive, attestation: f.attestation, ...(f.aiChosen ? { aiChosen: true } : {}) });
 
   for (const f of plan) {
     if (opts.cancelled()) return { fields: results, captcha: await detectCaptcha(page), cancelled: true };
@@ -235,6 +264,7 @@ export async function fillGreenhouseForm(page: Page, plan: PlannedField[], opts:
       opts.progress(results);
       continue;
     }
+    if (opts.human) await opts.human.read(f.label);
     let attempt: FillAttempt;
     try {
       attempt = await fillOnce(page, f, opts);
@@ -253,11 +283,12 @@ export async function fillGreenhouseForm(page: Page, plan: PlannedField[], opts:
     }
     results.push({
       ...base(f),
-      status: attempt.ok ? 'filled' : 'failed',
+      status: attempt.ok ? 'filled' : attempt.unread ? 'unverified' : 'failed',
       readBack: attempt.readBack,
-      note: attempt.ok ? 'read back' : (attempt.note ?? `page shows "${attempt.readBack ?? ''}"`),
+      note: attempt.ok ? 'read back' : attempt.unread ? 'filled, but the page shows nothing to read back; check it' : (attempt.note ?? `page shows "${attempt.readBack ?? ''}"`),
     });
     opts.progress(results);
+    if (opts.human) await opts.human.betweenFields();
   }
 
   // The phone's country picker is required but isn't in the Job Board API, so it's filled from your profile here.
@@ -268,7 +299,7 @@ export async function fillGreenhouseForm(page: Page, plan: PlannedField[], opts:
     if (already.length) results.push({ ...row, status: 'skipped', readBack: already.join(', '), note: 'already set by the page' });
     else if (!opts.country) results.push({ ...row, planned: 'needs_input', status: 'skipped', readBack: null, note: 'set Contact › country in your profile' });
     else {
-      const picked = await chooseOption(page, country, opts.country, 'country', 4000).catch(() => null);
+      const picked = await chooseOption(page, country, opts.country, 'country', 4000, opts.human ?? null).catch(() => null);
       results.push({ ...row, status: picked ? 'filled' : 'failed', readBack: picked, note: picked ? 'read back' : `no country option "${opts.country}"` });
     }
     opts.progress(results);
@@ -285,21 +316,15 @@ export async function openAndFillGreenhouse(
   page: Page,
   jobUrl: string,
   plan: PlannedField[],
-  opts: FillOptions & { uploadSetupWaitMs?: number; blockSubmits?: boolean },
+  opts: FillOptions & { uploadSetupWaitMs?: number; blockSubmits?: boolean; strictWrites?: boolean },
 ): Promise<FillOutcome> {
   const url = hostedFormUrl(jobUrl);
   if (!url) throw new Error('Not a Greenhouse job link.');
   const uploadsReady = trackUploadSettings(page, opts.uploadSetupWaitMs);
-  const blockedPosts: string[] = [];
-  if (opts.blockSubmits !== false) await page.route('**/*', async (route) => {
-    const req = route.request();
-    const host = new URL(req.url()).hostname;
-    if (req.method() !== 'GET' && req.method() !== 'HEAD' && /(^|\.)greenhouse\.io$/.test(host)) {
-      blockedPosts.push(`${req.method()} ${req.url()}`);
-      return route.abort();
-    }
-    return route.fallback();
-  });
+  // Writes to Greenhouse's own hosts would carry the application; the resume goes to its storage host and the
+  // reCAPTCHA check to Google, both allowed. A CDP Fetch guard, not page.route() (no no-cache headers).
+  const guard = opts.blockSubmits !== false ? await guardWrites(page, { strict: opts.strictWrites, hosts: /(^|\.)greenhouse\.io$/ }) : null;
+  const blockedPosts = guard?.blocked ?? [];
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45_000 });
   await page.locator('#application-form').waitFor({ timeout: 30_000 });
   // The fields are in the HTML before the page's scripts run, but dropdowns and uploads only work once

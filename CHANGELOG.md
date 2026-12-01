@@ -1,5 +1,424 @@
 # Changelog
 
+## Answers that survive wording changes, saved to your profile (2026-12-01)
+
+Brief 05 (`docs/briefs/05-profile-answer-system.md`), with its defaults, plus the removal and scoping fixes you asked for on the Applying page.
+
+- **Removing things (Applying page):**
+  - **Ready to fill:** each job has **Remove** (unmark Interested, back to New, with **Undo** in the toast), and **Clear tray** asks first. Both use the job status routes, so the job's pending queue items are cancelled as for any status change. Toasts can now carry an action button.
+  - **Needs your answers** lists questions only from jobs in play: Interested (the tray included), or with an active, needs-input or ready-for-review run. Skipped, applied, closed and new jobs are gone from it.
+  - **Dismiss** hides a question everywhere, × on a job chip hides it for that job, **Show dismissed** brings them back. A dismissed question stays unanswered, so the takeover still outlines it.
+- **One row per unique question:** "N jobs · M wordings", with the wordings listed. One answer is saved **to your profile**: the profile field the catalog maps it to (Contact › city, Standard answers › relocate, an EEO answer), or **Profile › Application answers** (new), and every wording uses it. Attestations are never saved.
+- **The canonical question catalog** (`src/apply/catalog.ts`, 60 entries) replaces the regex list; rule ids are unchanged. Tiered matching: exact phrasing, regex families with exclusions, then token-set similarity (non-sensitive only), then the apply agent; cached per normalized label. New: normalization v2 (`normalize.ts`) and option matching by meaning (`options.ts`: yes/no/decline wordings, degree level and status, graduation-year ranges, GPA buckets, country).
+  - **Fixed:** "Do you identify as transgender?" and LGBTQ+ questions no longer hit the gender rule; "race if not Hispanic" is race; "sponsored statuses: O-1, TN, H1B" no longer hits the sponsorship rule; a question about the UK (or any other named country) never gets your US work-authorization answer; "the country you are applying in" is answered from your US answer only when every listing location is in the US.
+  - **Covered now:** full address, Twitter and other links, current employer, worked here before (derived from Experience), relatives employed, restrictive covenants, current student, citizen or green card, clearance, F-1/CPT/OPT and export control (sensitive, Application answers only), start and internship dates, full term, relocate, on-site, commute, desired compensation.
+  - `PLANNER_VERSION` is `ladder@4+catalog@1`: every plan recomputes once, locally.
+- **Profile:** new Standard answers (transgender, sexual orientation, relocate, on-site, commute, internship dates, desired compensation, relatives employed, restrictive covenants; all empty = the question waits for you), Links › Twitter, **Use United States** when your state is a US state or your phone starts with +1 (country is also derived at answer time, never overwriting yours), **Application answers** (edit, delete, wordings seen) and **What your profile can answer** (`GET /api/profile/coverage`: "City is empty: N questions on your board need it"). Saving only Application answers doesn't bump the profile version, so match scores don't go stale.
+- **Resume import:** city and state come from a "City, ST" / "City, State" header line by code when the model leaves them empty (US states only, so "Lastname, Firstname" is never a place). You still approve them in the review.
+- **Contextual answers (Settings › Applying › AI suggestions, off by default):** **Suggest with AI** (Applying page and a job's panel) makes one structured call (`apply-context@1`, action `apply_context`) for situational multiple-choice questions, such as "In which of the mentioned locations are you currently located?" with London / Amsterdam. The model gets only the whitelisted facts (city, state, country, relocation, remote preference, graduation and start dates, target terms, student status), picks one of the field's options or "not applicable", and code checks the option exists. The answer shows **AI-chosen, review** in the plan, the run and the takeover (outlined). Automatic submit refuses it unless **Automatic submit may send AI-chosen answers** is on (off by default). Never for sensitive, attestation or free-text questions. The Lever agent's own option picks are marked AI-chosen too, and its mappings are cached per question (`apply_mappings`, AG4): a question mapped once costs no second call.
+- **Migration `0009_answer_catalog`:** `apply_dismissals`, `apply_context_answers`, `apply_mappings` (generated; nothing else was pending).
+- **Variant matching, measured** on `fixtures/apply/question-variants.json`: 266 real wordings (labels only) from the Nov 30 117-form corpus, the fixtures and the open questions on the real board (read-only GETs), each labeled by hand. On 75 held out before the last tuning pass: precision 0.947 (54/57), recall 0.818 (66 positives). After tuning: 231/231 positives right, no false match among 35 negatives. Tier-3 similarity routes only non-sensitive entries.
+- **Tests:** `tests/answer-variants.test.ts` and `tests/answer-system.test.ts` (catalog precision/recall, phrasing perturbations, polarity, every brief-05 gap, options by meaning, derived country, the bank, scoping, dismissals, saving to the profile, coverage, the contextual call with a hand-written fixture in the recorded-response shape and an exact whitelist check, the auto-submit refusal, the header fallback). Agent tests updated: the recorded Lever form's questions are all catalog questions now, so its country dropdown is relabeled to keep a question for the agent, plus a cache test.
+- **Not built:** `scripts/apply-coverage.ts` (re-running the 117-form auto-answer rate), resume-import prompt `@2`, the cover-letter / resume-text policy (E), takeover answers saved to the profile (H). No live model call was made for the contextual step.
+- **Verified:** nothing external this time (no new SDK option, model or endpoint).
+
+## Score-first deck: keyword match on every described job, AI scores just ahead of you, details on every card (2026-12-01)
+
+One milestone replacing briefs 03 and 04 and the deck part of 02, with the user's direction change of the same day: "lets have first 50 in deck scored based on initial latex and ATS keyword matching which should be automatic if we retrieve description. from here we can do a more in depth scoring when swiping", and "the scoring should retain the same logic."
+
+- **Keyword match (code only, a ranking signal, never a score):**
+  - A curated dictionary, `src/jobs/skills-dictionary.ts`: about 260 languages, frameworks, cloud and data tools, practices, degrees and majors, with aliases (JS = JavaScript, Postgres = PostgreSQL, k8s = Kubernetes, golang = Go; C++, C#, F#, .NET and Node.js kept whole).
+  - `src/jobs/skills.ts` tokenizes the text once and looks spellings of one to four words up in a map: whole words only, linear time, no regex backtracking. Everyday words (Go, R, C, Swift, Spark, Excel, REST…) count only with their exact capitalization and in a skills context (another skill on the line, or "programming", "experience with", "proficiency in"…).
+  - Sections come from the headings already used by `src/jobs/details.ts`: Requirements-style terms weigh 3, Nice to have (or inline "preferred", "a plus") 1, the rest 1.
+  - It compares the posting with your default resume's extracted text (stored at upload; no new PDF parsing) plus profile skills, experience and project skills, degrees and majors. With one degree level ("BS or MS"), the others don't count as missing.
+  - `JobRow.keyword = { pct, matched, missing, required, preferred }`, computed on load and cached per job by the description and your keyword set. Shown as **"Keyword match 72%"**; it never feeds the AI score, the verdict, the tier or eligibility.
+- **The AI fit score keeps the same logic:** same eligibility rules, `rubric@4`, `match-fit@2`, weights, caps, thresholds and quote check; no matcher version bump. `SCORE_CONFIG.verdicts` now points at `VERDICT_THRESHOLDS` in `src/shared/match.ts` (same values) so the web can rank with them. A test pins `MATCHER_VERSION` and `SCORE_CONFIG` and checks a scored job's result, row, tier and eligibility are identical with and without keyword data.
+- **Descriptions are read automatically, AI scores come as you swipe:**
+  - New queue kind `describe` (`src/queue/`): plain retrieval through the existing chain, one request per site at a time, eligibility re-checked, no model.
+  - **Pull jobs** now queues `describe` for new eligible jobs (`describeAfterPull`, on). **AI-score all new jobs after a pull** (`scoreAfterPull`) is now off by default. The pull toast names older eligible jobs without a description.
+  - **Look-ahead:** when the top card changes, Swipe sends the deck from there (`POST /api/queue/lookahead`); the server queues AI scores, first in line, for the first 5 that are eligible or overridden, open, not skipped or applied, unscored or out of date, and whose fetch didn't fail. Paused items for those cards resume. Setting `scoreAhead` (on).
+  - Interested still queues an AI score (unchanged). **AI-score N eligible** stays as an explicit button (it now also includes jobs recorded ineligible that are eligible now, and leaves out failed fetches unless `retryFailed`).
+- **Scoring progress, visible:** a bar on Swipe (sidebar) and the board: "Reading descriptions 120 of 516 · 3 ineligible after reading · 2 couldn't fetch", "AI scoring 3 of 5", with **Read N descriptions**, **AI-score N eligible**, Pause and Resume. `GET /api/queue` adds `describeBatch` and `scoreBatch`. The header pill shows both, and on phones a compact pill sits in the top bar.
+- **Recommended order** (`src/shared/rank.ts`, shared by the server, board and Swipe): Strong ≥ 80, Good 65–79, Likely fit not scored, Stretch 50–64, Not scored, Weak < 50, Eligible by your override, Ineligible. Inside a tier: AI score, then keyword match, then your skills it names, unknown checks, newest. `prefFit` moved here from the queue and the board filters.
+  - **Board:** Sort menu (Recommended default, Newest, Match score), a header row with the count before each tier, a "why" tooltip per row, Keyword % and tier badge for unscored rows, pay and the first skills under each company, and an Eligibility filter (All, Eligible, Overridden, Ineligible) in place of "Hide ineligible". `#/jobs/<id>` opens a job's panel.
+- **"Mark eligible anyway":** per job, your decision only (`jobs.eligibility_override`, `_at`, `_rules`; migration `0008_eligibility_override`). It covers the blocker rules present when you pressed it; a new blocker still blocks ("New blocker since you overrode"). The overridden job can be scored (one model call) and filled, ranks near the bottom, and is filterable. Buttons on the swipe card and in the job panel (with Remove override); the checklist strikes the rule through. `POST /api/jobs/:id/eligibility-override { on }`, which queues nothing by itself.
+- **Details with no per-card fetch:** every `JobRow` carries `card` (pay, top 3 requirements with eligibility boilerplate last, and for AI-scored jobs the required and preferred stack from the checklist plus the description, with the ones you have), `keyword`, `estimate`, `rank`, `eligibilityOverride` and `descriptionError`. Swipe makes no `GET /api/jobs/:id`. A job with no description says "Description not fetched yet" with its queue state and **Read it now**. **Get details** and **Fetch details for each card** are gone. (With a server older than this change, Swipe falls back to fetching the top card.)
+  - **Measured** (`scripts/measure-jobs-payload.ts`, 800 fake jobs, every one with a long description, a third AI-scored): 786 KB for 800 jobs (1,006 B per job; the new fields add 537 B), about 80 ms per load once warm, under 0.9 s for the first load after a restart. The real board is 489 KB today for 823 jobs, 485 of them with a description (read-only GET on the old code); with the new fields that should be about 750 KB, not measured on real data.
+- **The deck doesn't restart:** swiped cards stay out and never reorder; the top card is pinned while scores land; everything below it follows the live order. The place (top card, swiped cards and undo, per filter choice and practice) lives outside the page (`web/src/pages/swipe-store.ts`), is mirrored to localStorage (every access in try/catch) and the top card is in the URL (`#/swipe/<id>`, replaced, not pushed). "Liked in this deck" links to `#/jobs/<id>`. Brief 02's server table and in-process popover were not built.
+- **Swipe card (observe):** black base with the glass edge instead of the solid grey, initials and serif company on one line, a linked title, the AI fit ring and tier badge (keyword % small) or "Keyword match 72%", the pay chip, stack or keyword chips (required solid, preferred outlined, emerald dot for ones you have, missing muted), up to 3 requirements, then Open posting at the foot. Classic gets the same content in its layout.
+- **QA add-ons:** on phones the Swipe filters fold into a **Filters** pill and the card shrinks with the window, so the ✕ and ✓ buttons fit at 390×844; the side panel's Ready to fill line is a compact status row with a **Review N ready to fill →** pill; the queue pill shows on phones.
+- **Tests:** 402, 400 passing. 39 are new: `tests/skills.test.ts` (16), `tests/rank.test.ts` (12) and `tests/deck-queue.test.ts` (11). They cover whole words, aliases and context words, sections, required/preferred weighting, the cache hit, "BS or MS", tiers and tie-breaks, the deck keeping its place while a score lands, the look-ahead queueing exactly the next 5 and nothing else, a pull queueing describe and not score, describe making no model call, the override (rules covered, a new blocker, the route, scoring an overridden job), and the unchanged AI score. The 2 failures (`answer-variants`, the apply overview's new `suggestions` field) belong to the parallel answer-system work, not this change. Typecheck and lint are clean
+- **UI check and scenarios:** scratch server on 4517/5373 with `QUIPPLY_NO_BROWSER=1` and blank model keys, a fresh seed per pass. The observe pass checked 82 screens with 0 failing, and so did the classic pass. The new steps are `jobs-sort-recommended`, `jobs-filter-overridden`, `swipe-score-first` (the top Recommended card, a tier badge, no `GET /api/jobs/:id`) and `swipe-persist` (5 swipes, the board and back, then a reload). A headless scenario script (scratch only, no request left the computer) passed all 7: the highest-scored card opens first with 6 chips and 3 requirements and 0 per-card requests; the same next card after 5 swipes and a trip to the board; a 99 score written to a card further down didn't move the top card and came next; an overridden job landed at 130 of 242, between the eligible tiers and the ineligible ones, and in the Overridden filter; the board shows tier headers with counts. Swipe buttons end at 896/900, 742/768 (observe, 763/768 classic) and 726/844 on phones, above the tab bar. Warnings left: the 4-second "Marked Interested" note sits over the linked title, the title link is 24px tall on phones, and the known classic phone document scroll and resume-import sticky bar
+- **Not verified:** the new server code on the real data (the real server runs the old code until its restart, so its migration `0008` and payload are untested there); keyword quality on real postings (the dictionary isn't tuned on real descriptions, and `scripts/skills-coverage.ts` isn't built); a large describe run against real job sites (tests use fake fetches); Safari and Firefox. Not built from brief 02: the `swipe_decks` server table, `statusChangedAt`, the In process popover and sidebar section. No external detail is newly relied on (the existing retrieval chain is reused unchanged), so nothing new was verified against outside docs
+
+## The "Observe" design system, with the old look one click away (2026-12-01)
+
+Brief 08 (`docs/briefs/08-design-system-restyle.md`), built with every default. The design source of truth is `.superdesign/design-system.md`.
+
+- **Two themes, picked in Settings › Appearance:**
+  - **Observe** (the new default): black and white with one emerald accent, liquid glass on floating chrome only, Instrument Serif page titles.
+  - **Classic**: the look before today, unchanged.
+
+  The choice applies at once and is saved as `theme` in the settings file. It survives reloads and restarts. Old settings files load as Observe.
+- **Revertible two ways:**
+  - The switch above.
+  - A file snapshot of the whole `web/` folder, taken before any change: `data/backups/ui-classic-2026-12-01/` (with `web/`, `index.css.classic`, `RESTORE.md` and `STATE.txt`, which records commit `037b28d` and the uncommitted `web/` diff).
+- **Tokens:**
+  - Every color is now a CSS custom property in `web/src/tokens.css`, generated from `web/src/theme-tokens.ts` (one table, with a classic and an observe value for each token).
+  - The 60 hex literals in `index.css`, and the 4 in `SwipePage.tsx`, were replaced by a one-off script. Each token's classic value is the exact old literal.
+  - Tailwind's `slate-*`, `accent` and `font-sans` point at the tokens. Observe also recolors Tailwind's red, amber, teal, emerald, sky, indigo and violet to the design's muted status hues.
+- **Observe styling** is in `web/src/observe.css`. Every rule is scoped to `:root[data-theme='observe']`, so classic is just `index.css` as before.
+  - **Shell:** a floating glass rail (16px from the edges, 28px radius) with pill nav items and an emerald dot, and a glass queue pill in the header.
+  - **Phones:** a bottom glass tab bar (Board, Swipe, Applying, Profile, Settings). Spreadsheets is linked from the top of Settings.
+  - **Background:** black with a 4% grain and one 6% emerald glow, from an inline SVG. No new file and no request.
+  - **Buttons:** pills.
+    - Primary is white, and gets a nested 32px black circle when it has an icon (**Pull jobs**).
+    - Secondary is glass, ghost is text only, and danger is a rose outline.
+  - **Chips:** pills. Verdicts are styled Strong filled, Good emerald outline, Stretch slate, and Weak and Ineligible rose. They always keep the word.
+  - **Inputs:** glass pills. Textareas are solid with a 16px radius.
+  - **Surfaces:** 20px solid cards.
+  - **The job drawer:** 28px glass, and the scrim is black/60 with a 4px blur.
+  - **Toasts:** glass pills at the bottom center, above the tab bar on phones.
+  - **Empty states:** serif headlines.
+  - **Board:** eyebrow column labels, and a 2px emerald bar on the open or selected row.
+- **New markup (observe only; classic renders its old markup):**
+  - `PageTitle`: a serif title with one italic word.
+  - `ScoreRing`: the score in a 4px ring filled to the score, slate below 50. It's used on the board, the swipe card and the job panel.
+  - `Button trailingIcon`.
+  - The swipe card in the design's order: logo, serif company, title, meta row, score ring, salary chip, up to 3 requirements, then Open posting. Slots are marked for the tier badge (brief 03) and skill chips (brief 04).
+  - Two 56px glass swipe buttons, ✕ and ✓.
+  - Components carry `data-ui`, `data-variant`, `data-color` and `data-verdict` attributes for the stylesheet. These change no classic style.
+- **Motion and fallbacks:**
+  - Page sections fade in and rise 12px. Newly scored board rows flash emerald once.
+  - With reduced motion, only opacity changes, and the flash is a static tint.
+  - Glass turns solid with a 1px border without `backdrop-filter`, or with `prefers-reduced-transparency`.
+- **First paint:**
+  - The server (and Vite in dev, which reads the settings file) puts the saved theme into `<html data-theme="__QUIPPLY_THEME__">` on every request.
+  - An inline script falls back to `localStorage['quipply.theme']`, then to Observe. Every storage access is in try/catch.
+  - The app syncs with `GET /api/settings`, and the server wins.
+- **API:**
+  - New `PATCH /api/settings` merges a partial change. Appearance saves `{ theme }` with it.
+  - `PUT /api/settings` without `theme` keeps the saved theme, so the main Settings form can't overwrite it with a stale copy.
+  - An unknown theme returns 400. An unknown theme in the file loads as Observe and keeps the other settings.
+- **Fonts, self-hosted (no Google Fonts, no new host):** `web/public/fonts/`. They load only under Observe, under our own family names (`Quipply Inter`, `Quipply Instrument Serif`), so classic still falls back to the system font exactly as before.
+- **Tests:** 342 pass (was 327).
+  - `tests/theme.test.ts` (8):
+    - the default, old files and unknown values;
+    - PATCH and GET agree, also after a restart (a fresh config from the file);
+    - PUT keeps the theme; unknown themes and keys get 400; a conflicting PATCH is still refused;
+    - `index.html` injection, including escaping;
+    - the web helpers when localStorage throws.
+  - `tests/theme-tokens.test.ts` (6):
+    - `tokens.css` matches `theme-tokens.ts`;
+    - classic equals the recorded pre-restyle values;
+    - the Tailwind remap;
+    - WCAG contrast of every observe text token, the status hues on the glass fallback and the focus ring;
+    - **no hex literal anywhere in `web/src` outside the two token files**.
+- **UI check (`scripts/ui-check.ts`):**
+  - **New options and dumps:**
+    - `--theme classic|observe` saves the theme on the scratch server and in the browser.
+    - Every step writes a computed-style dump (`<pass>/<viewport>/styles/<step>.json`).
+  - **New failing checks:**
+    - The document scrolls. This is a warning under classic, whose phone Swipe page has always grown the document; observe fixes it.
+    - A primary control is under 40px, or 44px on phones (observe only).
+  - **New steps:**
+    - `swipe-fold`: the buttons stay visible at 1440×900 and 1366×768.
+    - `focus-ring`: visible, at least 3:1.
+    - `reduced-transparency`: emulated through CDP; the glass turns solid.
+    - `reduced-motion`.
+    - `theme-switch`: both ways through Appearance, with a reload, and `GET /api/settings` agrees.
+  - **`scripts/ui-compare.ts`** (new, offline) diffs two passes:
+    - computed styles of every element with the same content must match exactly, and boxes within 0.5px;
+    - at most 0.5% of pixels may differ.
+
+    Pixels are decoded in a headless Chromium canvas, so there's no new dependency. `--noise` takes a second baseline run: steps that differ between two runs of the same code (keyboard swipe timing, relative times) are checked on styles only.
+- **Results** (scratch server on 4417/5273, `QUIPPLY_NO_BROWSER=1`, model keys blank, fresh seed per pass):
+  - `classic-baseline` (before any change) against `classic-after`, at desktop and phone: **0 style differences on 64 screens**. 26 are pixel-identical. The other 38 differ only in data, and also differ between two baseline runs.
+  - The new Appearance card is the only added element (`--allow-new appearance-card`).
+  - The check is clean in all four configurations. The only warnings are the known "Copied." toast, classic's phone Swipe document scroll, and the resume review's sticky bar covering a row it scrolls over.
+  - **Persistence, live:**
+    - Classic was chosen in the UI, then the page was reloaded and the server restarted.
+    - A fresh browser was classic from the first parse.
+    - With localStorage throwing on every access, the app rendered and followed the server.
+    - Observe was chosen with a stale `classic` in localStorage: the first paint was observe, and the stored value was corrected.
+  - The production build (`vite build`, into a scratch folder) copies the fonts and keeps the theme placeholder.
+- **Verified external details:**
+  - **Inter 4.1:** `InterVariable.woff2`, SHA-256 `693b77d4…8429a8e3`, from the official release `github.com/rsms/inter/releases/tag/v4.1` (`Inter-4.1.zip`). SIL OFL 1.1, copied as `Inter-OFL.txt`.
+  - **Instrument Serif:** Regular `ca21b99b…70174322` and Italic `4f7aacc1…2604c294`, from `github.com/Instrument/instrument-serif`, commit `65c0ef2` (2023-04-26, `fonts/webfonts/`). SIL OFL 1.1, copied as `InstrumentSerif-OFL.txt`.
+  - Both were downloaded once by the implementer. The app makes no font request to any other host.
+- **Deviations from the design system:**
+  - **Meta-text gray:** `slate-500` is `#8b8b94`, not zinc-500 `#71717a`. Zinc-500 is 4.36:1 on black, and the app uses `text-slate-500` for 10–11px text.
+  - **Denser glass:** the job drawer (82%), toasts (88%) and the phone tab bar (80%) use a denser fill than 4% white, so text over the busy board stays readable. The swipe card is glass-edged but opaque, so the cards stacked behind it don't show through.
+  - **Applying title:** "Applying." has its single word in italic.
+  - **Two primary buttons on Applying:** Start filling and Resume queue are both still primary there; the design allows one per view.
+  - **Not built yet** (their screens come later):
+    - the queue pill's popover (brief 02);
+    - the board's group headers (brief 03);
+    - skill chips (brief 04);
+    - a floating "Now applying" card.
+- **Not verified:**
+  - Scrolling performance of glass at 2,000 rows. Glass is only on chrome, never on rows.
+  - The file-level revert drill in a scratch worktree.
+  - Safari and Firefox fallbacks: only Chromium was emulated.
+
+## Spam and mass-change safety: fills wait for your confirmation (2026-12-01)
+
+Brief 01 (`docs/briefs/01-spam-and-mass-change-safety.md`), built with every default.
+
+- **Fills need one confirmation.** The setting `fillInterested` is now `fillMode`, with three choices:
+  - **`'confirm'` (default):** marking Interested only scores. The job waits in a new **Ready to fill** tray on the Applying page.
+  - **`'immediate'`:** opt-in, with a warning, still under the caps below.
+  - **`'off'`:** the queue never fills.
+
+  Old settings files load as before: `true` becomes `'confirm'` and `false` becomes `'off'`.
+- **The tray:**
+  - A checkbox per job, **Start filling N applications**, and a confirm box that shows the daily cap left.
+  - At most 25 per click: `POST /api/queue/confirm-fill` and `GET /api/queue/ready`.
+  - **Fill all Interested** is replaced by the tray. Its API now needs `{ confirm: true, expected: N }`, and a changed count returns 409.
+  - The header indicator shows "N ready to fill".
+- **Daily fill cap:** `dailyFillCap`, 1–100, default 25 per local day. At the cap, fills stay queued with "Daily fill cap reached (25). Raise it in Settings, or continue tomorrow." Nothing wakes at midnight.
+- **Spacing:** `fillSpacingSeconds`, 0–600, default 45 after the previous fill finished.
+  - It's an awaited wait inside the running item, shown as "pacing: waiting Ns". Cancel and Undo end it.
+  - Cancel now works on a running fill: it ends the wait, or cancels the run before it's submitted.
+- **No duplicate work:**
+  - PATCH and bulk status pass only jobs whose status really changed (`statusChanged`, `changedIds`). Re-sending a status queues nothing.
+  - A job filled in the last 24 hours, or whose form is waiting, being filled or was sent, never gets a new fill item. The reason is recorded as a skipped item.
+- **Bulk:**
+  - The board asks before any bulk change to more than 3 jobs, naming the count and the effect.
+  - The API refuses an unconfirmed Interested for more than 25 ids ("Confirm marking N jobs Interested."), and caps ids at 2,000 (was 10,000).
+- **Undo stops work:**
+  - It cancels queued and paused items, ends a spacing wait, and cancels a run still queued, opening or filling (the existing `cancelRun`). A submit or takeover is never interrupted.
+  - The fill rechecks Interested after its wait and after reading the form, before it opens a browser.
+  - Swipe saves are chained per job, so an Undo can't overtake its swipe.
+- **Swipe keys** (`web/src/pages/swipe-gate.ts`, pure):
+  - Key-repeat is ignored, and keyboard swipes are at least 350 ms apart (a key inside the window is dropped).
+  - After 5 Interested swipes in 10 s, a "Slow down" banner shows and the arrow keys pause for 3 s. A held key shows the banner too.
+  - The sidebar and a note under the buttons link to Ready to fill.
+- **Automatic submit:**
+  - It never follows a queue fill you didn't confirm (`work_items.confirmed_at`, migration `0007_fill_safety`).
+  - It keeps at least 60 s between automatic submits.
+  - `fillMode: 'immediate'` with `submitMode: 'auto'` is refused in Settings (400, and the Save button is disabled with an explanation).
+- **Files:**
+  - **Server:** `src/queue/index.ts`, `src/config.ts`, `src/jobs/queries.ts`, `src/apply/runs.ts`, `src/server/routes/{jobs,queue,settings}.ts`, `src/server/app.ts` (injectable queue clock, sleep and executor for tests), `src/shared/queue.ts`, `src/db/schema.ts`.
+  - **Web:** `web/src/pages/{SwipePage,JobsPage,SettingsPage}.tsx`, new `web/src/pages/applying/ReadyToFillSection.tsx`, `QueueSection.tsx`, `QueueIndicator.tsx`, `JobPanel.tsx`.
+- **Tests:** 327 pass, up from 304 (including the QA fixes below).
+  - `tests/queue-safety.test.ts`, 13 tests, with an injected clock and sleep, and no network or model:
+    - 20 rapid PATCHes give 20 scores, 0 fills and 20 ready;
+    - confirm-fill caps at 25;
+    - re-sent status;
+    - bulk confirm and the id cap;
+    - toggling, and the 24-hour block;
+    - undo during a running fill;
+    - the daily cap, then the next day;
+    - spacing, and cancelling during it;
+    - auto-submit refusal and the 60 s gap;
+    - `fillMode` off;
+    - settings migration and the conflict.
+  - `tests/swipe-gate.test.ts`: 6 tests.
+  - `tests/queue.test.ts` runs in `'immediate'` mode.
+- **UI check:**
+  - New steps: `bulk-confirm`, `bulk-cancel`, `swipe-key-repeat`, `ready-to-fill` and `ready-to-fill-not-yet` (presses only **Not yet**). `settings-applying` now picks its radio inside the Submitting group.
+  - The seed sets `fillMode: 'confirm'` and adds three fake Interested jobs to the tray.
+  - The check is clean on desktop and phone, except the known transient "Copied." toast.
+- **Verified live** (headless, scratch server on 4417/5273, model keys blank, fills held by 5 waiting forms so no browser opened and no job site was contacted):
+  1. Holding ArrowRight for 3 s marked 1 job, showed the banner, and queued 0 fills. Pressing it 20 times in 2 s marked 4.
+  2. Six Interested clicks over 20 s showed no banner. "Start filling 6 applications", then Confirm, queued 6 fills, held with the waiting-for-you reason.
+  3. Select-all (262), then Mark interested, opened the confirm box. The API without `confirm` returned 400. Marking queued 0 fills, and one Start filling queued 14 (all that were ready, under 25).
+  4. Interested then Undo, 10 times quickly: no status changed, no pending items, and no runs.
+- **QA fixes, same day:**
+  - **Undo is never held back:** Z and Backspace skip the 350 ms spacing and the 3 s pause; only key-repeat is ignored. Before, an Undo 30–200 ms after a swipe was dropped.
+  - **Bulk confirm** counts and sends only the jobs that will change. Already-Interested jobs are named as unchanged, and nothing is sent when none would change.
+  - **Swipe notices** ("Slow down", "Marked Interested. Ready to fill: N") sit over the top of the card, so a 900 px window doesn't clip them. The note fades after 4 s.
+  - **Browser kill switch** `QUIPPLY_NO_BROWSER=1` (`src/browser/kill-switch.ts`):
+    - Every opener (own Chrome off-screen, on-screen or headless, and the description renderer) throws before launching.
+    - Queue fills fail with "Browser disabled (QUIPPLY_NO_BROWSER)" before reading the form.
+    - `GET /api/settings` reports `noBrowser`, and `scripts/ui-check.ts` refuses a server without it. `ui-seed.ts` prints the command.
+    - Documented in `docs/briefs/README.md` and `docs/ui-review.md`.
+    - **Why:** during QA, the harness's `applying-remove` step removed a job's latest waiting run, so the waiting count dropped from 5 to 4. A confirmed fill then opened a headless browser on a real posting for about 27 s. Nothing was submitted. The step now removes only an earlier run and fails if the waiting count changes. Its bulk step picks rows that aren't Interested.
+  - **Tests:** `tests/kill-switch.test.ts` (3) and one more swipe-gate test.
+- **Not built, or open:**
+  - A per-swipe toast. It became one inline note ("Marked Interested. Ready to fill: N"), because stacked toasts on every swipe were noise.
+  - A cap on scoring after Pull jobs (open question in the brief).
+  - Confirm-before-fill is the default; the user may prefer `'immediate'`.
+- Nothing external was used or verified: no new dependencies, services or model calls.
+
+## The work queue: scoring and filling keep going when you leave the page (2026-12-01)
+
+- **Fixes "swipe Interested, switch pages, and everything stops":**
+  - Scoring was a request held open by the page, with "scoring…" kept only in the page.
+  - Now the server owns a persistent queue: table `work_items`, migration `0006_work_queue`, worker in `src/queue/`.
+- **Triggers** (only your actions):
+  - Interested, from Swipe, the job panel or bulk: score, then fill (new setting **Fill applications for jobs I mark Interested**, on by default).
+  - Pull jobs: every new eligible job is scored (new setting **Score new jobs after a pull**, on by default).
+  - **Score eligible** and **Fill all Interested** on the Applying page.
+  - Undo and Skip cancel pending items.
+  - After a restart, items are paused until **Resume queue**.
+- **Scoring:**
+  - Order: Interested, then your preferences, then newest.
+  - `queueConcurrency` at once (default 3), with one description fetch per site at a time.
+  - Eligibility is re-checked with the description before any model call.
+  - An HTTP 429 is retried once, at the end.
+- **Filling:**
+  - Greenhouse and Lever only; Interested, eligible and never applied to.
+  - One at a time, and never two for the same company.
+  - It stops at 5 filled forms waiting for you and continues when one is submitted, removed or closed. It also waits while a takeover window is open.
+- **UI:**
+  - A header indicator on every page.
+  - A Queue section on the Applying page, with cancel, pause/resume and clear finished.
+  - Swipe's liked cards show their state from the server.
+  - The board refreshes as scores land.
+  - `GET /api/queue` is read locally every 2 s, only while items are pending.
+- **Removed:** the client-driven `POST /jobs/:id/auto-score`, `useAutoScore` and `src/match/auto.ts`. Its tests are replaced by `tests/queue.test.ts`, 11 tests:
+  - it finishes with no dashboard attached;
+  - order and priority;
+  - an ineligible job stops before the model;
+  - the 429 retry;
+  - a pull queues only eligible new jobs;
+  - undo;
+  - a restart pauses;
+  - the 5-waiting cap pauses and resumes;
+  - one fill per company;
+  - submitted jobs are never touched;
+  - cancel and clear.
+- **Test config:** the three queue switches are off unless a test turns them on, so a test never queues real work.
+- **UI check** (`pnpm test:ui`, headless, scratch server on 4417/5273):
+  - The seed has queue items in every state, and keeps the queue switches off.
+  - A new step expands the queue's finished items.
+  - The UI check is clean except one transient finding: the "Copied." toast briefly covers the Copy button after you press it.
+  - Fixed along the way: phone queue rows squeezed the job title.
+- **Not built:** one open window per waiting form. Only the newest keeps its window; taking over an older one fills it again in a window.
+- Tests: 304 pass.
+
+## Email verification codes from Gmail (2026-11-30)
+
+- **New `src/email/`:** a `MailSource` interface, a Gmail source over IMAP, a fixture source for tests, and code-only extraction of codes and verification links.
+  - It reads only while a run waits for an emailed code or link, for at most 10 minutes, with IDLE between looks. Then it hands over with "No code arrived".
+  - Read-only: EXAMINE, `BODY.PEEK`, and it never moves, flags, deletes or sends.
+  - Only mail from the ATS sender allowlist, received since the wait began, that names this job's company. Look-alike senders and other companies' codes are ignored.
+  - Links must be https, on the allowlist, and say verify, confirm or activate. They're opened with GET only, and never followed to another host.
+  - No email content reaches a model. The run's log keeps only the sender domain, the kind and a masked code.
+- **Wiring:**
+  - **Dashboard and auto submits:** when the page asks for an emailed code or to verify your email, the app reads it, types the code with person-like keys and presses the step's own button once.
+  - **Manual takeovers:** "Code received: 12••56", and `GET /api/jobs/:id/application/email-code` gives the job panel the code for a copy button.
+- **Settings › Email** (new `web/src/pages/settings/EmailConnection.tsx`, mounted on the Settings page): shows whether email is connected, has **Test connection** (counts allowlisted messages from the last 7 days, shows no content), and the setup steps.
+- **Routes:** `POST /api/settings/email/test`; `GET /api/settings` adds `email` (configured, masked address, sender list).
+- **.env.example:** adds `GMAIL_ADDRESS`, `GMAIL_APP_PASSWORD` and `EMAIL_SENDER_DOMAINS`.
+- **Tests:** 297 pass, up from 283, using fake `.eml` fixtures in `fixtures/email/`.
+  - `tests/email.test.ts`: sender filtering, look-alikes, the wrong company, links, the timeout, late arrival, Settings and the login error.
+  - `tests/apply-submit.test.ts`: an end-to-end emailed code, with a spy model client that is never called; the not-connected and no-code handovers; and the manual-mode copy.
+- **Verified Nov 30, 2026:**
+  - **Google docs:** IMAP is `imap.gmail.com:993` with implicit SSL/TLS (developers.google.com/workspace/gmail/imap/imap-smtp). IMAP is always on for personal accounts since January 2025 (support.google.com/mail/answer/7126229). An app password is 16 characters and needs 2-Step Verification (support.google.com/accounts/answer/185833).
+  - **Greenhouse senders:** `no-reply@greenhouse.io`, `no-reply@us.greenhouse-mail.io` and `eu.` (Greenhouse support, "no-reply email addresses").
+  - **Packages, from the npm registry:** `imapflow` 2.12.1 and `mailparser` 3.14.5. Both are MIT and pure JS, with no install scripts or native code, and the dependencies are pinned exactly. imapflow's `source` fetch uses `BODY.PEEK` (read in its `commands/fetch.js`).
+  - **Why not the latest:** the newest releases (imapflow 2.12.2 from Nov 20, mailparser 3.15.1 published today) were skipped for being under two weeks old. These are the newest releases at least two weeks old.
+- **Not verified:**
+  - Live IMAP: `.env` has no `GMAIL_APP_PASSWORD` yet.
+  - The exact layout of Greenhouse's security-code page: it's detected by a code-labelled input.
+- **Still to do:** `EmailCodeNotice.tsx` needs mounting in the job panel's run section (the UI agent owns that file).
+- **Morning checklist, Gmail:**
+  1. Turn on 2-Step Verification.
+  2. Create an app password at myaccount.google.com/apppasswords.
+  3. Add `GMAIL_ADDRESS` and `GMAIL_APP_PASSWORD` to `.env`, then restart.
+  4. Settings › Email › **Test connection** should report a message count.
+
+## UI review pass 2: submit modes, takeover tools, run history (2026-11-30)
+
+- **The UI check covers the new apply screens** (`scripts/ui-check.ts`, `scripts/ui-seed.ts --active`):
+  - grouped runs with earlier runs, **Remove**, unverified fields, Submit… and its confirm list, Refill, Finish in your own browser and Copy, the Settings submit modes, and a submitting run.
+  - Window-only states are made by changing the local API response; the check never presses Submit application, Fill or Refill.
+- **Fixed** (7, listed in `docs/ui-review.md`):
+  - Run rows on the phone Applying page no longer squeeze the job title.
+  - **Cancel** is hidden while a submit is being pressed.
+  - The Fill the form actions get their own row.
+  - The wiped-form note no longer stacks with the takeover note.
+  - **Finish in your own browser** is a real button.
+  - **Automatic submits per day** is read-only unless automatic mode is picked.
+  - Bigger toggles for earlier runs.
+
+## Submit modes, takeover safety, person-like input, own Chrome launch (2026-11-30)
+
+- **Who presses Submit** is a new setting, Settings › Applying › `submitMode`:
+  - **`manual` (default):** the app never presses Submit.
+  - **`dashboard`:** **Submit…** in the job panel lists every answer, highlighting sensitive answers and statements, and the app presses the form's own Submit once after you confirm.
+  - **`auto`:** after a background fill, the app submits by itself only when the site is Greenhouse or Lever; every answer was verified; nothing required waits for you; sensitive answers came from your profile or your own saved answers; the daily cap allows it (`autoSubmitDailyCap`, default 15); and there's been no application to the same company in 30 days.
+  - **Every press:** `submitting` is saved first, every answer is read back again, Playwright disconnects, and the press is plain mouse input from a Runtime-free client.
+  - **Outcomes:** only a confirmation counts as submitted. A CAPTCHA, field errors, a refusal or silence hand the window to you. Nothing is retried, and a restart mid-submit is recorded as unconfirmed.
+  - SPEC.md hard rules are updated.
+- **Takeover safety:**
+  - Only a real confirmation counts as submitted; "form gone" alone is now unconfirmed.
+  - **Refill** appears when a site refuses a submit and clears the form.
+  - **Finish in your own browser** lists every answer with copy buttons.
+  - Attestations (certifications, consents, policies) are never answered, judged from options too. That's `ladder@3`.
+  - A new `unverified` field status, and dropdown placeholders count as unanswered.
+  - Page text is fenced as untrusted data in the agent prompt (`apply-map@3`).
+- **Own Chrome launch** (`src/browser/session.ts`):
+  - The app starts installed Chrome with only its own switches and `--disable-blink-features=AutomationControlled`. There's no `--no-sandbox` and none of Playwright's defaults.
+  - Playwright attaches over CDP only to fill, and disconnects before a takeover or a Submit.
+- **Write guard:** rebuilt on a raw CDP `Fetch` session, with no `no-cache` headers. Bot-check traffic (hCaptcha, reCAPTCHA, Cloudflare, DataDome) always passes.
+- **Person-like input** (`src/browser/human/`, setting `humanInput`, on by default), following `docs/research/anti-bot-detection.md`:
+  - typing with log-normal key timing, separate holds and rollover, digraphs, Shift, pauses, and corrected typos in free text only;
+  - Ctrl+V paste for long text, restoring the clipboard;
+  - curved Fitts-timed mouse paths with hover, press and release;
+  - wheel scrolling;
+  - type-ahead for native dropdowns;
+  - reading pauses before each question.
+
+  Every field is read back.
+- **Applying page:**
+  - one row per job, with earlier runs folded;
+  - **Remove** and **Clear finished**, which never apply to submitted or unconfirmed runs (shown locked);
+  - stale runs offer **Fill again**, and **Take over** shows only when that run's window is open and current;
+  - an "auto-submitted" badge.
+- **Routes:** `POST /api/jobs/:id/application/submit` (`{confirm: true}`), `POST …/refill`, `DELETE /api/jobs/:id/application/runs/:runId` and `POST /api/apply/runs/clear-finished`.
+- **UI review notes fixed in these files:** a bigger tap target for company links on the Applying page, and a clearer Save state on answer boxes.
+- **Tests:** 283 pass, up from 242.
+  - `tests/browser-human.test.ts` uses the app's own headless Chrome against `fixtures/browser/signals.html` on localhost. It covers the launch flags, the Runtime probe (1 attached, 0 detached, 0 with the raw client), trusted typing, mouse, wheel and type-ahead, and the guard.
+  - `tests/human-plan.test.ts` checks typing and mouse statistics: median gap within ±15% of 12000/WPM, holds of 80–115 ms, rollover of 0.2–0.7, and typed text always equal to the intent.
+  - `tests/apply-submit.test.ts`: dashboard and auto submit against the recorded Greenhouse form, with CAPTCHA, errors, unconfirmed and changed-answer cases.
+  - `tests/apply-cleanup.test.ts`: run removal.
+- **Verified live (Nov 30, 2026):** 3 Greenhouse postings (Atoms, Bandwidth, QuEra) and 3 Lever postings (Best Egg, Exowatt, RosaicLabs).
+  - **Setup:** the fake person, a scratch data folder, an off-screen own-launched Chrome. Every write was blocked except bot checks, and nothing was submitted.
+  - **Detection checks, all 12 runs:** `navigator.webdriver` was false, and the Runtime probe read 1 while attached and 0 after disconnecting. No CAPTCHA challenge appeared during filling. reCAPTCHA Enterprise and hCaptcha only run at Submit, so their verdict can't be seen without a real submit.
+  - **Fill time:** person-like input took 95–116 s on Greenhouse and 41–55 s on Lever, against 46–47 s and 7–12 s direct. That is below the research's 2–4 minute target, because no stretching was added.
+  - **Same answers either way:** person-like and direct fills produced the same filled counts.
+  - **Resume:** it shows as not filled in these runs only because the strict live mode blocks the upload itself.
+- **Found while testing:** the recorded SharkNinja form has a *required* marketing-consent question. The app never answers consents, so that form always ends with you, and automatic mode never submits it.
+- **Not verified:**
+  - A real submit, in any mode.
+  - Lever's hCaptcha passive pass after disconnecting (the research's `execute` measurement wasn't run).
+  - Whether `--disable-blink-features` shows an infobar on screen.
+  - Pasting in headful Chrome. In headless runs the clipboard API may be unavailable, and then the app types instead.
+- **Morning checklist:**
+  1. Watch person-like filling on screen, with the fake person and every write blocked:
+     `corepack pnpm exec tsx scripts/live-fill-check.ts --onscreen <Greenhouse or Lever posting URL>`
+     Check that no infobar shows, the typing looks natural, and the result line has `probeDetached: 0` and `webdriver: false`.
+  2. Make your first real submit in **manual** mode: prepare a Greenhouse job you want, **Fill in background**, **Take over**, check the answers, then click Submit yourself. Confirm the run ends **submitted** and a confirmation screenshot is kept. Then do the same on a Lever job and note whether hCaptcha passes without a challenge.
+  3. Only after that, try **dashboard** mode on one job. Turn **auto** on only once dashboard submits confirm reliably. Auto submits can be flagged by sites, Greenhouse may email a verification code, and Lever may refuse with "error verifying your application". You're responsible for every answer, and the daily cap and one-per-company rule limit the damage.
+
+## UI review pass 1: layout fixes and a UI check harness (2026-11-30)
+
+- **New `corepack pnpm test:ui`** (`scripts/ui-check.ts`): a headless walk through every screen at 1440×900 and 390×844.
+  - **What it records:** console errors, failed requests, horizontal overflow, covered or unnamed controls, clipped text and small tap targets.
+  - **Output:** screenshots plus a summary.
+  - **Safety:** it only talks to localhost, and it never clicks anything that fills, scores or fetches.
+  - **Seed:** `scripts/ui-seed.ts` seeds a scratch data folder offline, with the fake person, fixture jobs and forms, fake scores and runs.
+  - Kept out of `pnpm test`, because it needs a running server. Details are in `docs/ui-review.md`.
+- **Fixed** (12 issues, listed in `docs/ui-review.md`):
+  - **Phone navigation:** it no longer widens the page past the screen.
+  - **Job board on phones:**
+    - Tabs no longer cover "Hide ineligible".
+    - Category and Term are readable.
+    - A narrower table drops Location and Posted.
+  - **Swipe:**
+    - The card and its buttons fit 1440×900 and 1366×768 laptops.
+    - Requirement bullets show again.
+    - Long requirement lists no longer cover "Open posting".
+    - The card no longer promises scoring on swipe when that setting is off.
+  - **Resume review:** it stacks on phones, and its columns line up on desktop.
+  - **Avatars:** the job board and Swipe use the same company initials.
+  - **Tap targets:** the small text controls are bigger.
+- **Tests:** 7 new (`tests/ui-check-lib.test.ts`, `tests/web-format.test.ts`). No `src/` code changed.
+
 ## AG1: the apply agent fills Lever forms (2026-11-30)
 
 - **Lever forms are now filled**, in the background or in a takeover window, by a constrained agent. Greenhouse keeps its scripted filler.

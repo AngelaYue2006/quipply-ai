@@ -3,13 +3,16 @@ import { z } from 'zod';
 import type { AppContext } from '../app';
 import { JobPatch, USER_STATUSES } from '../../shared/job';
 import { latestPull, pullJobs } from '../../jobs/pull';
-import { bulkSetStatus, getJobDetail, listJobs, patchJob } from '../../jobs/queries';
+import { bulkSetStatus, getJobDetail, listJobs, patchJob, setEligibilityOverride } from '../../jobs/queries';
 import { fetchAndStoreDescription, saveManualDescription } from '../../jobs/describe';
 import { activeMatcher, scoreJob } from '../../match/service';
-import { autoScore } from '../../match/auto';
+import { statusChanged } from '../../queue';
 import { UserError } from '../../profile/resumes';
 
 const Id = z.object({ id: z.coerce.number().int().positive() });
+/** Bulk status changes: at most this many ids per request, and Interested for more than 25 needs `confirm: true`. */
+const BULK_MAX_IDS = 2000;
+const BULK_INTERESTED_UNCONFIRMED = 25;
 
 export const jobRoutes =
   (ctx: AppContext): FastifyPluginAsync =>
@@ -27,7 +30,12 @@ export const jobRoutes =
       if (pulling) throw new UserError('A pull is already running.', 409);
       pulling = true;
       try {
-        return await pullJobs(db, ctx.source(), { windowDays: body.windowDays ?? cfg.pullWindowDays });
+        const summary = await pullJobs(db, ctx.source(), { windowDays: body.windowDays ?? cfg.pullWindowDays });
+        // Settings › "Score new jobs after a pull": every new job that passes the eligibility rules joins the queue.
+        const queued = summary.error ? 0 : ctx.queue.onPulled(summary.id);
+        // Older eligible jobs still without a description: the board offers "Read descriptions" for them.
+        const undescribed = summary.error ? 0 : ctx.queue.undescribedEligible().length;
+        return { ...summary, queued, undescribed, aiScored: cfg.scoreAfterPull };
       } finally {
         pulling = false;
       }
@@ -43,13 +51,33 @@ export const jobRoutes =
 
     app.patch('/jobs/:id', async (req) => {
       const { id } = Id.parse(req.params);
-      if (!patchJob(db, id, JobPatch.parse(req.body))) throw new UserError('Job not found.', 404);
-      return getJobDetail(db, id);
+      const patch = JobPatch.parse(req.body);
+      const r = patchJob(db, id, patch);
+      if (!r.found) throw new UserError('Job not found.', 404);
+      // Interested scores the job (its fill waits in Ready to fill); undo or skip takes its items out and stops a
+      // running fill. Re-sending the same status changes nothing, so it adds nothing to the queue.
+      if (patch.userStatus && r.statusChanged) statusChanged(ctx.queue, [id], patch.userStatus);
+      return { ...getJobDetail(db, id), statusChanged: r.statusChanged };
     });
 
     app.post('/jobs/bulk-status', async (req) => {
-      const body = z.object({ ids: z.array(z.number().int().positive()).max(10_000), userStatus: z.enum(USER_STATUSES) }).parse(req.body);
-      return { changed: bulkSetStatus(db, body.ids, body.userStatus) };
+      const body = z.object({ ids: z.array(z.number().int().positive()).max(BULK_MAX_IDS), userStatus: z.enum(USER_STATUSES), confirm: z.boolean().optional() }).parse(req.body);
+      // Marking many jobs Interested at once must be confirmed (the board asks first; this guards other callers).
+      const n = new Set(body.ids).size;
+      if (body.userStatus === 'interested' && n > BULK_INTERESTED_UNCONFIRMED && body.confirm !== true) throw new UserError(`Confirm marking ${n} jobs Interested.`, 400);
+      const changedIds = bulkSetStatus(db, body.ids, body.userStatus);
+      // Only jobs whose status really changed reach the queue.
+      statusChanged(ctx.queue, changedIds, body.userStatus);
+      return { changed: changedIds.length, changedIds };
+    });
+
+    // "Mark eligible anyway": your decision for this one job, never a model's. It lets scoring and filling go ahead
+    // and ranks the job near the bottom; the blockers stay listed. It queues nothing by itself.
+    app.post('/jobs/:id/eligibility-override', async (req) => {
+      const { id } = Id.parse(req.params);
+      const { on } = z.object({ on: z.boolean() }).parse(req.body);
+      if (!setEligibilityOverride(db, id, on)) throw new UserError('Job not found.', 404);
+      return getJobDetail(db, id)!;
     });
 
     app.post('/jobs/:id/description/fetch', async (req) => {
@@ -73,11 +101,4 @@ export const jobRoutes =
       return getJobDetail(db, id);
     });
 
-    // Sent by the dashboard right after you mark a job Interested. Runs queued, one job at a time.
-    app.post('/jobs/:id/auto-score', async (req) => {
-      const { id } = Id.parse(req.params);
-      if (!getJobDetail(db, id)) throw new UserError('Job not found.', 404);
-      const outcome = await autoScore({ db, cfg, llm: ctx.llm, fetchImpl: ctx.fetchImpl, render: ctx.renderPage }, id);
-      return { outcome, job: getJobDetail(db, id) };
-    });
   };

@@ -7,6 +7,8 @@ import type { JobDetail } from '../../../../src/shared/job';
 import { MATCHER_VERSION } from '../../../../src/shared/match';
 import { useUpdateJobRow } from './useJobs';
 import { EligibilityChecklist } from './EligibilityChecklist';
+import { ScoreRing } from '../../components/ScoreRing';
+import { useTheme } from '../../theme';
 
 export function MatchPanel({ job }: { job: JobDetail }) {
   const toast = useToast();
@@ -20,6 +22,7 @@ export function MatchPanel({ job }: { job: JobDetail }) {
     onError: (e) => toast((e as Error).message, 'error'),
   });
   const m = job.matchResult;
+  const theme = useTheme();
   const hasDescription = Boolean(job.description?.text);
   const liveBlocked = job.eligibility.blockers.length > 0;
 
@@ -77,8 +80,12 @@ export function MatchPanel({ job }: { job: JobDetail }) {
           {m.status === 'scored' && m.verdict !== 'ineligible' && (
             <>
               <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-950 p-4">
-                <span className={cx('text-3xl font-semibold tabular-nums', m.stale ? 'text-slate-400' : 'text-slate-100')}>{m.score ?? '—'}<span className="ml-1 text-sm font-normal text-slate-400">/ 100</span></span>
-                {m.verdict && <Badge color={VERDICT_COLOR[m.verdict]}>{m.verdict}</Badge>}
+                {theme === 'observe' ? (
+                  <ScoreRing score={m.score} size={56} stale={m.stale} />
+                ) : (
+                  <span className={cx('text-3xl font-semibold tabular-nums', m.stale ? 'text-slate-400' : 'text-slate-100')}>{m.score ?? '—'}<span className="ml-1 text-sm font-normal text-slate-400">/ 100</span></span>
+                )}
+                {m.verdict && <Badge color={VERDICT_COLOR[m.verdict]} verdict={m.verdict}>{m.verdict}</Badge>}
                 <span className="ml-auto text-xs text-slate-400">scored {timeAgo(m.computedAt)}</span>
                 {m.basis && (
                   <p className={cx('w-full text-xs', m.basis.judged < 3 ? 'text-amber-200' : 'text-slate-400')}>

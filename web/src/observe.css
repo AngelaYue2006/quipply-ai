@@ -1,0 +1,355 @@
+/*
+ * The "observe" theme (brief 08, .superdesign/design-system.md): black and white, one emerald accent, liquid glass on
+ * floating chrome only, Instrument Serif titles. Every rule is scoped to :root[data-theme='observe'] (written `O` in
+ * the comments), so classic (index.css alone) is untouched. Colors come from tokens.css; no hex literals here.
+ *
+ * Layout rules that must survive: html, body and #root are 100% tall and the document never scrolls; each page
+ * scrolls in its own container (position: relative, see the double-scrollbar fix in CHANGELOG).
+ */
+
+/* Self-hosted fonts (OFL, web/public/fonts). Family names are our own so classic, which names 'Inter' without
+   loading it, keeps falling back to the system font exactly as before. */
+@font-face { font-family: 'Quipply Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/InterVariable.woff2') format('woff2'); }
+@font-face { font-family: 'Quipply Instrument Serif'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/InstrumentSerif-Regular.woff2') format('woff2'); }
+@font-face { font-family: 'Quipply Instrument Serif'; font-style: italic; font-weight: 400; font-display: swap; src: url('/fonts/InstrumentSerif-Italic.woff2') format('woff2'); }
+
+/* ---------- Base ---------- */
+:root[data-theme='observe'] body { background: var(--c-bg); color: var(--c-text); font-feature-settings: 'cv11', 'ss01'; }
+:root[data-theme='observe'] :focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; }
+:root[data-theme='observe'] * { scrollbar-color: var(--c-scrollbar) transparent; }
+:root[data-theme='observe'] .tab-bar { display: none; }
+:root[data-theme='observe'] .mobile-more { display: none; }
+
+/* Background: black, 4% grain and one soft emerald glow top-right, both fixed behind everything. */
+:root[data-theme='observe'] .app-shell { position: relative; isolation: isolate; background: var(--c-bg); }
+:root[data-theme='observe'] .app-shell::before,
+:root[data-theme='observe'] .app-shell::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+:root[data-theme='observe'] .app-shell::before {
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+:root[data-theme='observe'] .app-shell::after { background: radial-gradient(900px circle at 100% 0%, rgba(52, 211, 153, 0.06), transparent 70%); }
+
+/* ---------- Liquid glass (floating chrome only) ---------- */
+:root[data-theme='observe'] :is(.app-sidebar, .queue-indicator, .job-detail, .swipe-btn, [data-ui='toast'], .tab-bar, .swipe-card) {
+  background: var(--c-surface-glass);
+  -webkit-backdrop-filter: blur(12px) saturate(120%);
+  backdrop-filter: blur(12px) saturate(120%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08);
+  border-color: transparent;
+  isolation: isolate;
+}
+:root[data-theme='observe'] :is(.app-sidebar, .queue-indicator, [data-ui='toast'], .swipe-btn) { position: relative; }
+:root[data-theme='observe'] :is(.app-sidebar, .queue-indicator, .job-detail, .swipe-btn, [data-ui='toast'], .tab-bar, .swipe-card)::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.1) 22%, rgba(255, 255, 255, 0) 45%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.1) 82%, rgba(255, 255, 255, 0.3));
+  -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+/* Layers that sit over busy content get a denser fill so text on them keeps its contrast. */
+:root[data-theme='observe'] .job-detail { background: rgba(12, 12, 14, 0.82); }
+:root[data-theme='observe'] [data-ui='toast'] { background: rgba(15, 15, 18, 0.88); }
+:root[data-theme='observe'] .tab-bar { background: rgba(12, 12, 14, 0.8); }
+/* The swipe card hides the cards stacked behind it: glass edges and highlight on an opaque fill. */
+:root[data-theme='observe'] .swipe-card { background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02)), var(--c-glass-solid); }
+
+/* Glass fallbacks are at the end of this file, so they win over every rule above (phones included). */
+
+/* ---------- Shell: floating glass rail ---------- */
+:root[data-theme='observe'] .app-sidebar { width: 232px; margin: 16px 0 16px 16px; padding: 24px 12px 0; border: 0; border-radius: 28px; }
+:root[data-theme='observe'] .app-sidebar > * { position: relative; z-index: 1; }
+:root[data-theme='observe'] .brand { gap: 10px; padding: 0 8px; font-family: var(--c-font-display); font-size: 28px; font-weight: 400; letter-spacing: -0.02em; }
+:root[data-theme='observe'] .brand-mark { width: 32px; height: 32px; padding: 0 0 3px; border-radius: 9999px; background: var(--c-slate-100); color: var(--c-bg); transform: none; font-family: var(--c-font-sans); font-size: 20px; font-weight: 700; }
+:root[data-theme='observe'] .brand-mark span { color: var(--c-accent); }
+:root[data-theme='observe'] .version-tag { border-radius: 9999px; border-color: rgba(255, 255, 255, 0.12); padding: 2px 7px; font-family: var(--c-font-sans); }
+:root[data-theme='observe'] .nav-caption { margin: 40px 12px 12px; font-weight: 700; letter-spacing: 0.2em; color: var(--c-text-3); }
+:root[data-theme='observe'] .main-nav { gap: 4px; }
+:root[data-theme='observe'] .nav-item { min-height: 40px; padding: 10px 14px; border-radius: 9999px; color: var(--c-text-2); font-weight: 500; transition: background-color 0.2s, color 0.2s; }
+:root[data-theme='observe'] .nav-item:hover { background: rgba(255, 255, 255, 0.06); color: var(--c-text); transform: none; }
+:root[data-theme='observe'] .nav-item.is-active { background: rgba(255, 255, 255, 0.08); color: var(--c-text-strong); }
+:root[data-theme='observe'] .nav-dot { width: 4px; height: 4px; background: var(--c-accent); }
+:root[data-theme='observe'] .sidebar-note { color: var(--c-text); font-weight: 500; }
+:root[data-theme='observe'] .sidebar-note p { color: var(--c-text-2); }
+:root[data-theme='observe'] .sidebar-footer { border-top-color: rgba(255, 255, 255, 0.08); color: var(--c-text); }
+:root[data-theme='observe'] .sidebar-footer small { color: var(--c-text-2); }
+:root[data-theme='observe'] .workspace-avatar { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.12); color: var(--c-text-strong); }
+
+/* Header: no bar, just the breadcrumb and the glass queue pill top-right. */
+:root[data-theme='observe'] .workspace-header { height: 64px; padding: 16px 36px 0 32px; background: transparent; border-bottom: 0; color: var(--c-text-2); }
+:root[data-theme='observe'] .breadcrumb-divider { color: var(--c-text-faint); }
+:root[data-theme='observe'] .queue-indicator { gap: 8px; min-height: 32px; padding: 6px 14px; border: 0; border-radius: 9999px; font-size: 12px; color: var(--c-text); }
+:root[data-theme='observe'] .queue-indicator:hover,
+:root[data-theme='observe'] .queue-indicator:focus-visible { background: rgba(255, 255, 255, 0.08); color: var(--c-text-strong); }
+:root[data-theme='observe'] .queue-dot { position: relative; z-index: 1; }
+:root[data-theme='observe'] .workspace-status { display: inline-flex; align-items: center; min-height: 32px; padding: 6px 12px; border-radius: 9999px; color: var(--c-text-2); }
+
+/* ---------- Type ---------- */
+:root[data-theme='observe'] .display-title { font-family: var(--c-font-display); font-size: 44px; line-height: 1.04; font-weight: 400; letter-spacing: -0.02em; color: var(--c-text-strong); }
+:root[data-theme='observe'] .display-title em { font-style: italic; }
+:root[data-theme='observe'] .sheets-list .display-title { font-size: 32px; }
+:root[data-theme='observe'] .eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--c-text-3); }
+:root[data-theme='observe'] .page-description { color: var(--c-text-2); font-size: 14px; line-height: 1.55; }
+:root[data-theme='observe'] [data-ui='card'] > header h2 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color: var(--c-text-strong); }
+:root[data-theme='observe'] :is(.board-overview strong, .stat-tile strong, .swipe-score strong) { font-variant-numeric: tabular-nums; }
+
+/* ---------- Surfaces (solid: cards, tables, forms, logs) ---------- */
+:root[data-theme='observe'] [data-ui='card'] { border-radius: var(--radius-card); background: var(--c-surface); border-color: var(--c-border); box-shadow: none; }
+:root[data-theme='observe'] [data-ui='card'] > header { border-bottom-color: var(--c-border); }
+:root[data-theme='observe'] .board-overview > div { border-radius: var(--radius-card); background: var(--c-surface); }
+:root[data-theme='observe'] .overview-icon { border-radius: 9999px; background: rgba(255, 255, 255, 0.06); color: var(--c-text); }
+:root[data-theme='observe'] .board-overview > div:nth-child(2) .overview-icon { background: var(--c-success-soft); color: var(--c-accent); }
+:root[data-theme='observe'] .board-overview > div:nth-child(3) .overview-icon,
+:root[data-theme='observe'] .board-overview > div:nth-child(4) .overview-icon { background: rgba(255, 255, 255, 0.06); color: var(--c-text); }
+:root[data-theme='observe'] .job-board { border-radius: var(--radius-card); box-shadow: none; }
+:root[data-theme='observe'] .profile-progress { border-radius: var(--radius-card); }
+:root[data-theme='observe'] .profile-progress h2 { color: var(--c-text-strong); }
+:root[data-theme='observe'] .stat-tile { border-radius: 16px; }
+:root[data-theme='observe'] .sheet-connect, :root[data-theme='observe'] .sheet-scroll { border-radius: 16px; }
+
+/* Board: eyebrow-style column labels, 2px emerald bar on the selected or open row, emerald status tab underline. */
+:root[data-theme='observe'] .status-tabs button { min-height: 40px; color: var(--c-text-2); }
+:root[data-theme='observe'] .status-tabs button.active { color: var(--c-text-strong); border-color: var(--c-accent); font-weight: 600; }
+:root[data-theme='observe'] .jobs-table [role='columnheader'] { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; color: var(--c-text-3); }
+:root[data-theme='observe'] .jobs-table .sort-button { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; white-space: nowrap; }
+:root[data-theme='observe'] .jobs-table [role='row'][aria-rowindex]:hover { background: rgba(31, 31, 35, 0.6); }
+:root[data-theme='observe'] .jobs-table [role='row'].bg-teal-950 { background: rgba(52, 211, 153, 0.07); box-shadow: inset 2px 0 0 var(--c-accent); }
+:root[data-theme='observe'] .company-avatar { border-radius: 9999px; background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.1); color: var(--c-text); }
+:root[data-theme='observe'] .job-title:hover { color: var(--c-accent-text); }
+:root[data-theme='observe'] .new-dot { color: var(--c-accent); }
+:root[data-theme='observe'] .filter-count { border-radius: 9999px; background: var(--c-accent); color: var(--c-accent-ink); }
+:root[data-theme='observe'] .active-filters > span:not(:first-child) { border-radius: 9999px; background: rgba(255, 255, 255, 0.06); }
+:root[data-theme='observe'] .reset-filters, :root[data-theme='observe'] .ats-scope button { color: var(--c-accent-text); }
+:root[data-theme='observe'] .bulk-actions { background: var(--c-surface-raised); border-bottom-color: var(--c-border); }
+:root[data-theme='observe'] .bulk-actions > span { color: var(--c-text-strong); }
+:root[data-theme='observe'] .empty-icon { border-radius: 9999px; background: rgba(255, 255, 255, 0.04); border-color: var(--c-border); color: var(--c-text-2); }
+:root[data-theme='observe'] .score-cell { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+:root[data-theme='observe'] .score-cell-text { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+:root[data-theme='observe'] .profile-nav button { min-height: 36px; border-radius: 9999px; }
+:root[data-theme='observe'] .profile-nav button:hover { background: rgba(255, 255, 255, 0.06); color: var(--c-text-strong); }
+:root[data-theme='observe'] .profile-nav .section-complete { color: var(--c-accent); }
+:root[data-theme='observe'] .sheet-link { border-radius: 9999px; }
+:root[data-theme='observe'] .sheet-link.is-active { background: rgba(255, 255, 255, 0.08); color: var(--c-text-strong); }
+
+/* Newly scored board rows: one 600 ms emerald flash at 8% (a static tint with reduced motion). */
+@keyframes observe-flash { from { background-color: rgba(52, 211, 153, 0.08); } to { background-color: transparent; } }
+:root[data-theme='observe'] .jobs-table [role='row'].is-fresh { animation: observe-flash 0.6s ease-out; }
+
+/* ---------- Score ring ---------- */
+.score-ring { position: relative; display: inline-grid; place-items: center; flex-shrink: 0; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--c-text-strong); line-height: 1; }
+.score-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.score-ring circle { fill: none; stroke-width: 4; }
+.score-ring-track { stroke: rgba(255, 255, 255, 0.08); }
+.score-ring-fill { stroke: var(--c-accent); stroke-linecap: round; }
+.score-ring.is-low .score-ring-fill { stroke: var(--c-slate-500); }
+.score-ring.is-stale { opacity: 0.6; }
+.score-ring.is-ineligible { color: var(--c-danger); }
+.score-ring-value { position: relative; }
+
+/* ---------- Buttons: pills ---------- */
+:root[data-theme='observe'] [data-ui='button'] { border-radius: 9999px; font-weight: 500; transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.2s; }
+:root[data-theme='observe'] [data-ui='button'][data-size='sm'] { height: 36px; padding: 0 14px; }
+:root[data-theme='observe'] [data-ui='button'][data-variant='primary'] { height: 40px; background: var(--c-slate-100); color: var(--c-bg); border: 0; font-weight: 600; }
+:root[data-theme='observe'] [data-ui='button'][data-variant='primary']:not(:disabled):hover { background: var(--c-slate-100); transform: scale(1.03); }
+:root[data-theme='observe'] [data-ui='button'][data-variant='primary'][data-trailing] { gap: 10px; padding: 0 4px 0 20px; }
+:root[data-theme='observe'] [data-ui='button'][data-trailing] > svg:first-child { display: none; }
+:root[data-theme='observe'] .btn-circle { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9999px; background: var(--c-bg); color: var(--c-slate-100); transition: background-color 0.2s; }
+:root[data-theme='observe'] [data-ui='button']:not(:disabled):hover .btn-circle { background: var(--c-slate-700); }
+:root[data-theme='observe'] [data-ui='button'][data-variant='secondary'] { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.14); color: var(--c-slate-200); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+:root[data-theme='observe'] [data-ui='button'][data-variant='secondary']:not(:disabled):hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.22); }
+:root[data-theme='observe'] [data-ui='button'][data-variant='ghost'] { background: transparent; color: var(--c-slate-300); }
+:root[data-theme='observe'] [data-ui='button'][data-variant='ghost']:not(:disabled):hover { background: rgba(255, 255, 255, 0.06); color: var(--c-slate-100); }
+:root[data-theme='observe'] [data-ui='button'][data-variant='danger'] { background: transparent; color: var(--c-danger); border: 1px solid rgba(251, 113, 133, 0.3); }
+:root[data-theme='observe'] [data-ui='button'][data-variant='danger']:not(:disabled):hover { background: var(--c-danger-hover); }
+:root[data-theme='observe'] .swipe-mini-btn, :root[data-theme='observe'] .swipe-link { border-radius: 9999px; }
+
+/* ---------- Chips and badges: pills, 11px 600; status by word, color only reinforces ---------- */
+:root[data-theme='observe'] [data-ui='badge'] { border-radius: 9999px; padding: 3px 9px; font-size: 11px; font-weight: 600; background: transparent; border: 1px solid rgba(255, 255, 255, 0.14); color: var(--c-slate-300); }
+:root[data-theme='observe'] [data-ui='badge'][data-color='green'] { background: rgba(52, 211, 153, 0.15); border-color: transparent; color: var(--c-accent); }
+:root[data-theme='observe'] [data-ui='badge'][data-color='teal'] { border-color: rgba(52, 211, 153, 0.55); color: var(--c-accent); }
+:root[data-theme='observe'] [data-ui='badge'][data-color='amber'] { border-color: rgba(251, 191, 36, 0.45); color: var(--c-warn); }
+:root[data-theme='observe'] [data-ui='badge'][data-color='red'] { border-color: rgba(251, 113, 133, 0.45); color: var(--c-danger); }
+:root[data-theme='observe'] [data-ui='badge'][data-color='blue'] { border-color: rgba(125, 211, 252, 0.45); color: var(--c-info); }
+/* Verdicts (design system): Strong filled, Good outlined emerald, Stretch slate, Weak and Ineligible rose. */
+:root[data-theme='observe'] [data-ui='badge'][data-verdict='stretch'] { border-color: rgba(255, 255, 255, 0.2); color: var(--c-slate-300); }
+:root[data-theme='observe'] [data-ui='badge'][data-verdict='weak'] { border-color: rgba(251, 113, 133, 0.45); color: var(--c-danger); }
+
+/* ---------- Inputs: glass pills; textareas solid with a 16px radius ---------- */
+:root[data-theme='observe'] :is(input[data-ui='field'], select[data-ui='field']) { border-radius: 9999px; background-color: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.14); color: var(--c-slate-200); padding-left: 16px; }
+:root[data-theme='observe'] .search-field input[data-ui='field'] { padding-left: 40px; }
+:root[data-theme='observe'] textarea[data-ui='field'] { border-radius: 16px; background-color: var(--c-slate-900); border-color: var(--c-border-strong); color: var(--c-slate-200); }
+:root[data-theme='observe'] [data-ui='field']::placeholder { color: var(--c-text-3); }
+:root[data-theme='observe'] [data-ui='field']:focus { border-color: var(--c-accent); box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18); outline: none; }
+:root[data-theme='observe'] [data-ui='field']:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; }
+:root[data-theme='observe'] select[data-ui='field'] option { background: var(--c-slate-900); }
+:root[data-theme='observe'] .theme-option { border-radius: var(--radius-card); border-color: var(--c-border); }
+:root[data-theme='observe'] .theme-option.is-selected { border-color: var(--c-accent); background: rgba(52, 211, 153, 0.05); }
+
+/* ---------- Drawer and dialogs: glass, 28px, scrim black/60 with a 4px blur ---------- */
+:root[data-theme='observe'] .detail-overlay { background: var(--c-scrim); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+:root[data-theme='observe'] .job-detail { border: 0; border-radius: var(--radius-panel); box-shadow: 0 24px 80px var(--c-shadow-drawer), inset 0 1px 1px rgba(255, 255, 255, 0.08); }
+:root[data-theme='observe'] .job-detail > * { position: relative; z-index: 1; }
+:root[data-theme='observe'] .job-detail > header { background: transparent; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+:root[data-theme='observe'] .detail-content > section { border-bottom-color: rgba(255, 255, 255, 0.08); }
+
+/* ---------- Toasts: glass pills at the bottom center ---------- */
+:root[data-theme='observe'] [data-ui='toasts'] { left: 50%; right: auto; bottom: 24px; transform: translateX(-50%); align-items: center; width: max-content; max-width: min(560px, calc(100vw - 32px)); }
+:root[data-theme='observe'] [data-ui='toast'] { border: 0; border-radius: 9999px; padding: 10px 18px; font-size: 13px; color: var(--c-text-strong); box-shadow: 0 12px 40px var(--c-shadow-pop), inset 0 1px 1px rgba(255, 255, 255, 0.08); }
+:root[data-theme='observe'] [data-ui='toast'][data-kind='error'] { color: var(--c-danger); }
+:root[data-theme='observe'] [data-ui='toast'][data-kind='success'] { color: var(--c-accent); }
+
+/* ---------- Empty states: a serif headline ---------- */
+:root[data-theme='observe'] [data-ui='empty'] { border-style: solid; border-color: var(--c-border); border-radius: var(--radius-card); background: var(--c-surface); }
+:root[data-theme='observe'] [data-ui='empty'] > p:first-child { font-family: var(--c-font-display); font-size: 26px; line-height: 1.15; font-weight: 400; letter-spacing: -0.01em; color: var(--c-text-strong); }
+:root[data-theme='observe'] .board-empty [data-ui='empty'] { background: transparent; border: 0; }
+
+/* ---------- Swipe ---------- */
+:root[data-theme='observe'] .swipe-card { padding: 24px; border: 0; border-radius: var(--radius-panel); box-shadow: 0 24px 60px var(--c-shadow-card), inset 0 1px 1px rgba(255, 255, 255, 0.08); }
+:root[data-theme='observe'] .swipe-card > * { position: relative; z-index: 1; }
+:root[data-theme='observe'] .swipe-card > .swipe-stamp { position: absolute; z-index: 2; }
+:root[data-theme='observe'] .swipe-stamp { border-radius: 9999px; font-size: 16px; padding: 4px 14px; }
+:root[data-theme='observe'] .swipe-stamp.like { color: var(--c-accent); }
+:root[data-theme='observe'] .swipe-stamp.nope { color: var(--c-danger); }
+:root[data-theme='observe'] .oc-top { display: flex; align-items: center; justify-content: space-between; }
+:root[data-theme='observe'] .oc-new { font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--c-accent); }
+:root[data-theme='observe'] .oc-company { margin-top: 14px; font-family: var(--c-font-display); font-size: 32px; line-height: 1.05; letter-spacing: -0.01em; color: var(--c-text-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-theme='observe'] .oc-title { margin-top: 6px; font-size: 17px; line-height: 1.35; font-weight: 600; letter-spacing: -0.01em; color: var(--c-text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+:root[data-theme='observe'] .oc-meta { margin-top: 6px; font-size: 12px; line-height: 1.5; color: var(--c-text-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+:root[data-theme='observe'] .oc-score { display: flex; align-items: center; gap: 14px; margin-top: 16px; }
+:root[data-theme='observe'] .oc-score-note { margin-top: 4px; font-size: 12px; color: var(--c-text-2); }
+:root[data-theme='observe'] .oc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+:root[data-theme='observe'] .oc-chip { display: inline-flex; align-items: center; border-radius: 9999px; padding: 3px 10px; font-size: 11px; font-weight: 600; background: var(--c-slate-800); color: var(--c-slate-200); }
+:root[data-theme='observe'] .oc-chip.is-salary { background: rgba(52, 211, 153, 0.12); color: var(--c-accent); }
+:root[data-theme='observe'] .oc-eligibility { margin-top: 12px; font-size: 12px; }
+:root[data-theme='observe'] .oc-eligibility .is-clear { color: var(--c-accent); }
+:root[data-theme='observe'] .oc-eligibility .is-blocked { color: var(--c-danger); }
+:root[data-theme='observe'] .swipe-card.is-observe .swipe-details { margin-top: 12px; }
+:root[data-theme='observe'] .swipe-reqs { color: var(--c-text-reqs); }
+:root[data-theme='observe'] .swipe-link { min-height: 44px; border-color: rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.04); color: var(--c-text); }
+:root[data-theme='observe'] .swipe-link:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.24); }
+:root[data-theme='observe'] .swipe-mini-btn { border-color: rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.04); color: var(--c-text); }
+:root[data-theme='observe'] .swipe-actions { gap: 20px; }
+:root[data-theme='observe'] .swipe-btn { width: 56px; height: 56px; border: 0; box-shadow: 0 8px 24px var(--c-shadow-btn), inset 0 1px 1px rgba(255, 255, 255, 0.08); transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s; }
+:root[data-theme='observe'] .swipe-btn > svg { position: relative; z-index: 1; }
+:root[data-theme='observe'] .swipe-btn:not(:disabled):hover { transform: scale(1.03); }
+:root[data-theme='observe'] .swipe-btn.nope { color: var(--c-danger); }
+:root[data-theme='observe'] .swipe-btn.nope:not(:disabled):hover { background: var(--c-danger-hover); }
+:root[data-theme='observe'] .swipe-btn.like { color: var(--c-accent); }
+:root[data-theme='observe'] .swipe-btn.like:not(:disabled):hover { background: var(--c-success-hover); box-shadow: 0 0 0 2px var(--c-accent), 0 8px 24px var(--c-shadow-btn); }
+:root[data-theme='observe'] .swipe-btn.undo { width: 44px; height: 44px; color: var(--c-text-2); }
+:root[data-theme='observe'] .swipe-progress { background: transparent; border-left-color: var(--c-border); }
+:root[data-theme='observe'] .progress-track { background: var(--c-slate-800); }
+:root[data-theme='observe'] .swipe-slow-down { border-radius: 9999px; }
+:root[data-theme='observe'] .swipe-note { border-radius: 9999px; }
+/* Short laptop windows (1366x768): keep the swipe buttons on screen under the taller serif title. */
+@media (max-height: 820px) and (min-width: 761px) {
+  :root[data-theme='observe'] .swipe-main { gap: 14px; padding-top: 20px; }
+  :root[data-theme='observe'] .swipe-main .display-title { font-size: 34px; }
+  :root[data-theme='observe'] .swipe-stack { height: max(400px, calc(100dvh - 390px)); }
+  :root[data-theme='observe'] .swipe-stage { gap: 16px; }
+}
+
+/* ---------- Motion ---------- */
+@keyframes observe-fade-in-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes observe-fade-in { from { opacity: 0; } to { opacity: 1; } }
+/* On the page's sections, not the page itself: a transformed ancestor would capture the fixed job drawer. */
+:root[data-theme='observe'] #main-content > * > :not(.detail-overlay, .job-detail) { animation: observe-fade-in-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+/* The 12px rise must never make the document scrollable, even for the half second it runs. */
+:root[data-theme='observe'] #main-content { overflow: clip; }
+@media (prefers-reduced-motion: reduce) {
+  /* No translate or scale, only opacity; the newly scored flash becomes a static tint. */
+  :root[data-theme='observe'] #main-content > * > :not(.detail-overlay, .job-detail) { animation-name: observe-fade-in; }
+  :root[data-theme='observe'] [data-ui='button'][data-variant='primary']:not(:disabled):hover,
+  :root[data-theme='observe'] .swipe-btn:not(:disabled):hover { transform: none; }
+  :root[data-theme='observe'] .jobs-table [role='row'].is-fresh { animation: none; background-color: rgba(52, 211, 153, 0.08); }
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 760px) {
+  /* The top bar keeps only the brand; navigation moves to the bottom glass tab bar. */
+  :root[data-theme='observe'] .app-sidebar { width: 100%; margin: 0; padding: 12px 16px 8px; border-radius: 0; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+  :root[data-theme='observe'] .app-sidebar::before { display: none; }
+  :root[data-theme='observe'] .app-sidebar .main-nav { display: none; }
+  :root[data-theme='observe'] .brand { font-size: 24px; }
+  :root[data-theme='observe'] .tab-bar {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px;
+    position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 40;
+    padding: 6px; border-radius: 28px;
+  }
+  :root[data-theme='observe'] .tab-bar a { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; border-radius: 22px; font-size: 10px; font-weight: 500; color: var(--c-text-2); text-decoration: none; }
+  :root[data-theme='observe'] .tab-bar a[aria-current='page'] { background: rgba(255, 255, 255, 0.08); color: var(--c-text-strong); }
+  :root[data-theme='observe'] .tab-bar a[aria-current='page'] svg { color: var(--c-accent); }
+  /* Space for the tab bar inside main (never on body, so the document still doesn't scroll). */
+  :root[data-theme='observe'] #main-content { padding-bottom: 84px; }
+  :root[data-theme='observe'] [data-ui='toasts'] { bottom: 96px; }
+  :root[data-theme='observe'] .mobile-more { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 12px 16px; border: 1px solid var(--c-border); border-radius: var(--radius-card); background: var(--c-surface); color: var(--c-text); text-decoration: none; }
+  :root[data-theme='observe'] .mobile-more > span { flex: 1; font-weight: 600; }
+  :root[data-theme='observe'] .mobile-more small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--c-text-2); }
+  :root[data-theme='observe'] .display-title { font-size: 36px; }
+  /* Swipe and Sheets grow on phones; their page scrolls inside main, never the document. */
+  :root[data-theme='observe'] :is(.swipe-page, .sheets-page) { height: 100%; overflow-y: auto; position: relative; }
+  /* The drawer is a full-screen dialog on phones: above the tab bar, and nearly opaque (nothing to see through). */
+  :root[data-theme='observe'] .job-detail { inset: 0; width: 100%; border-radius: 0; z-index: 46; background: rgba(12, 12, 14, 0.97); }
+  :root[data-theme='observe'] .detail-overlay { z-index: 45; }
+  :root[data-theme='observe'] .job-detail::before { display: none; }
+  :root[data-theme='observe'] .score-cell { flex-direction: column; align-items: flex-start; gap: 4px; }
+  :root[data-theme='observe'] .jobs-table .score-ring { width: 30px !important; height: 30px !important; }
+  /* Touch: 44px for primary actions. */
+  :root[data-theme='observe'] [data-ui='button'][data-variant='primary'] { min-height: 44px; }
+  :root[data-theme='observe'] .nav-item { min-height: 44px; }
+}
+
+/* ---------- Glass fallbacks (last, so they override the rules above) ---------- */
+/* Fallback: no backdrop-filter, or the user asked for less transparency: solid surfaces and a plain 1px border. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-theme='observe'] :is(.app-sidebar, .queue-indicator, .job-detail, .swipe-btn, [data-ui='toast'], .tab-bar, .swipe-card) { background: var(--c-glass-solid); border: 1px solid var(--c-border-strong); }
+  :root[data-theme='observe'] :is(.app-sidebar, .queue-indicator, .job-detail, .swipe-btn, [data-ui='toast'], .tab-bar, .swipe-card)::before { display: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-theme='observe'] :is(.app-sidebar, .queue-indicator, .job-detail, .swipe-btn, [data-ui='toast'], .tab-bar, .swipe-card) { background: var(--c-glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; border: 1px solid var(--c-border-strong); }
+  :root[data-theme='observe'] :is(.app-sidebar, .queue-indicator, .job-detail, .swipe-btn, [data-ui='toast'], .tab-bar, .swipe-card)::before { display: none; }
+  :root[data-theme='observe'] .detail-overlay { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* The phone top bar is not glass, so it stays plain in both fallbacks. */
+@media (prefers-reduced-transparency: reduce) and (max-width: 760px) {
+  :root[data-theme='observe'] .app-sidebar { background: transparent; border: 0; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (max-width: 760px) { :root[data-theme='observe'] .app-sidebar { background: transparent; border: 0; } }
+}
+
+/* ---------- Score-first deck (2026-12-01): the swipe card on the black base with glass edges ---------- */
+:root[data-theme='observe'] .swipe-card { background: linear-gradient(180deg, var(--c-surface-glass), transparent 45%), var(--c-bg); }
+:root[data-theme='observe'] .swipe-card.is-behind { opacity: 0.55; }
+:root[data-theme='observe'] .oc-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+:root[data-theme='observe'] .oc-head .swipe-avatar { width: 36px; height: 36px; flex-shrink: 0; font-size: 13px; }
+:root[data-theme='observe'] .oc-head .oc-company { margin-top: 0; flex: 1; min-width: 0; font-size: 28px; }
+:root[data-theme='observe'] .oc-title { margin-top: 10px; }
+:root[data-theme='observe'] .oc-meta { margin-top: 4px; -webkit-line-clamp: 1; }
+:root[data-theme='observe'] .oc-score { margin-top: 14px; }
+:root[data-theme='observe'] .oc-score > .oc-chip.is-salary { margin-left: auto; align-self: flex-start; background: color-mix(in srgb, var(--c-accent) 12%, transparent); }
+:root[data-theme='observe'] .oc-eligibility { margin-top: 10px; }
+:root[data-theme='observe'] .skill-chip { background: var(--c-slate-800); }
+:root[data-theme='observe'] .skill-chip:is(.is-preferred, .is-mentioned, .is-missing, .is-more) { background: transparent; }
+:root[data-theme='observe'] .scoring-bar { border-radius: var(--radius-card); background: var(--c-surface); }
+:root[data-theme='observe'] .group-header { background: var(--c-bg); }
+:root[data-theme='observe'] .queue-indicator.is-compact { max-width: 12.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-height: 820px) and (min-width: 761px) {
+  :root[data-theme='observe'] .oc-head .oc-company { font-size: 24px; }
+  :root[data-theme='observe'] .oc-head .swipe-avatar { width: 32px; height: 32px; }
+}
+@media (max-width: 760px) {
+  :root[data-theme='observe'] .mobile-queue { display: flex; margin-left: auto; min-width: 0; }
+  :root[data-theme='observe'] .swipe-main { padding-top: 12px; }
+  :root[data-theme='observe'] .swipe-main .display-title { font-size: 30px; }
+}
+@media (max-height: 820px) and (min-width: 761px) {
+  :root[data-theme='observe'] .swipe-card.is-observe { padding: 20px 22px; }
+  :root[data-theme='observe'] .swipe-card .skill-chips { max-height: 22px; }
+  :root[data-theme='observe'] .swipe-card .oc-reqs > .eyebrow { display: none; }
+  :root[data-theme='observe'] .oc-title { margin-top: 6px; }
+  :root[data-theme='observe'] .oc-score { margin-top: 10px; }
+  :root[data-theme='observe'] .oc-eligibility { margin-top: 6px; }
+  :root[data-theme='observe'] .swipe-card.is-observe .swipe-details { margin-top: 8px; }
+  :root[data-theme='observe'] .swipe-link { min-height: 40px; }
+}

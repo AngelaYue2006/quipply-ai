@@ -1,13 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { eq } from 'drizzle-orm';
-import { jobDescriptions, jobMatches, jobs } from '../src/db/schema';
 import { BrowserMissingError, type RenderPage } from '../src/browser/render';
 import { retrieveDescription } from '../src/jobs/describe';
 import { fetchBamboo, parseBambooUrl } from '../src/jobs/describe/fetchers';
-import { FakeLlmClient } from '../src/llm/client';
-import { autoScore } from '../src/match/auto';
-import { writeProfile } from '../src/profile/service';
-import { fakeFetch, fakeProfile, fixture, fixtureJson, json, testConfig, testDb } from './helpers';
+import { fakeFetch, fixture, fixtureJson, json } from './helpers';
 
 const html = (body: string) => new Response(body, { headers: { 'content-type': 'text/html' } });
 
@@ -96,64 +91,5 @@ describe('browser rendering fallback', () => {
       message: expect.stringContaining('playwright install chromium'),
     });
     await expect(retrieveDescription(URL_JS, impl, fakeRender(new Error('crashed')))).rejects.toMatchObject({ code: 'needs_browser' });
-  });
-});
-
-describe('auto-score on Interested', () => {
-  function seed(status: 'new' | 'interested' = 'interested', withDescription = true) {
-    const db = testDb();
-    writeProfile(db, fakeProfile());
-    const job = db
-      .insert(jobs)
-      .values({
-        source: 's', sourceListingId: '1', url: URL_JS, atsType: 'other', datePosted: 1, dateUpdated: 1, active: true, userStatus: status,
-        company: 'Example Logistics', title: 'Software Engineering Intern', locations: ['Chicago, IL'], terms: ['Summer 2027'], degrees: ["Bachelor's"], sponsorship: 'Other',
-      })
-      .returning()
-      .get();
-    if (withDescription) db.insert(jobDescriptions).values({ jobId: job.id, text: fixture('match/description.txt'), method: 'manual' }).run();
-    return { db, jobId: job.id };
-  }
-  const deps = (db: ReturnType<typeof testDb>, client: FakeLlmClient, over: { render?: RenderPage | null; fetchImpl?: typeof fetch; off?: boolean } = {}) => {
-    const cfg = testConfig();
-    if (over.off) cfg.autoScoreInterested = false;
-    return { db, cfg, llm: () => client, fetchImpl: over.fetchImpl ?? fakeFetch({}).impl, render: over.render ?? null };
-  };
-
-  it('scores a job marked Interested, then skips it once it has a current score', async () => {
-    const { db, jobId } = seed();
-    const client = new FakeLlmClient([fixture('match/recorded-fit.json')]);
-    const first = await autoScore(deps(db, client), jobId);
-    expect(first).toMatchObject({ status: 'scored', descriptionError: null });
-    expect(db.select().from(jobMatches).where(eq(jobMatches.jobId, jobId)).get()!.status).toBe('scored');
-    expect(await autoScore(deps(db, client), jobId)).toEqual({ status: 'skipped', reason: 'Already scored.' });
-    expect(client.requests).toHaveLength(1);
-  });
-
-  it('fetches a missing description first, rendering it if the page needs JavaScript', async () => {
-    const { db, jobId } = seed('interested', false);
-    const client = new FakeLlmClient([fixture('match/recorded-fit.json')]);
-    const render = fakeRender(RENDERED);
-    const out = await autoScore(deps(db, client, { fetchImpl: fakeFetch({ [URL_JS]: () => html(SHELL) }).impl, render }), jobId);
-    expect(out).toMatchObject({ status: 'scored', descriptionError: null });
-    expect(db.select().from(jobDescriptions).where(eq(jobDescriptions.jobId, jobId)).get()!.method).toBe('browser');
-  });
-
-  it('says why when the description could not be fetched, without a model call', async () => {
-    const { db, jobId } = seed('interested', false);
-    const client = new FakeLlmClient([]);
-    const limited = fakeFetch({ [URL_JS]: () => new Response('slow down', { status: 429 }) }).impl;
-    const out = await autoScore(deps(db, client, { fetchImpl: limited }), jobId);
-    expect(out).toMatchObject({ status: 'error', reason: expect.stringContaining('HTTP 429') });
-    expect(client.requests).toHaveLength(0);
-  });
-
-  it('makes no model call when turned off or when the job is no longer Interested', async () => {
-    const client = new FakeLlmClient([]);
-    const a = seed();
-    expect(await autoScore(deps(a.db, client, { off: true }), a.jobId)).toMatchObject({ status: 'skipped' });
-    const b = seed('new');
-    expect(await autoScore(deps(b.db, client), b.jobId)).toEqual({ status: 'skipped', reason: 'No longer marked Interested.' });
-    expect(client.requests).toHaveLength(0);
   });
 });

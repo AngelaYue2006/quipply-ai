@@ -2,6 +2,8 @@ import { config as loadDotenv } from 'dotenv';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
+import { DEFAULT_THEME, THEMES, isTheme } from './shared/theme';
+import { VERDICT_THRESHOLDS } from './shared/match';
 
 loadDotenv({ quiet: true });
 
@@ -20,6 +22,9 @@ const ModelId = z
   .min(1)
   .refine((m) => providerFor(m) !== null, 'Use a model ID that starts with "claude-", "gemini-" or "protected." (TAMU).');
 
+export const FILL_MODES = ['confirm', 'immediate', 'off'] as const;
+export type FillMode = (typeof FILL_MODES)[number];
+
 /** Settings the owner can change on the Settings screen. Saved in <DATA_DIR>/settings.json, overriding .env. */
 export const EditableSettings = z.object({
   matchModel: ModelId,
@@ -31,8 +36,52 @@ export const EditableSettings = z.object({
   listingsUrl: z.url(),
   /** 0 means "all". */
   pullWindowDays: z.number().int().min(0).max(3650),
-  /** Marking a job Interested fetches its description (if missing) and scores it: one model call per job. */
+  /** Marking a job Interested adds it to the work queue to be scored (description fetched if missing): one model call. */
   autoScoreInterested: z.boolean(),
+  /**
+   * What marking a job Interested does to its application (Greenhouse and Lever), SPEC "Work queue":
+   * - confirm (default): it joins the Ready to fill tray; fills start only when you press Start filling (25 per click).
+   * - immediate: its fill is queued straight away (still under the daily cap and spacing). Never with submitMode auto.
+   * - off: no fills from the queue; use Fill in a job's panel.
+   */
+  fillMode: z.enum(FILL_MODES),
+  /** At most this many fills start per local day (1–100). */
+  dailyFillCap: z.number().int().min(1).max(100),
+  /** Seconds between one fill finishing and the next opening a browser (0–600). */
+  fillSpacingSeconds: z.number().int().min(0).max(600),
+  /**
+   * "AI-score all new jobs after a pull" (off by default since 2026-12-01): one model call per new eligible job.
+   * Off, a pull reads their descriptions instead (`describeAfterPull`) and the keyword match ranks them.
+   */
+  scoreAfterPull: z.boolean(),
+  /** After Pull jobs, read the description of every new eligible job (no model), for the keyword match. */
+  describeAfterPull: z.boolean(),
+  /** Swipe look-ahead: the next 5 cards in the deck without an AI score get one as you reach them. */
+  scoreAhead: z.boolean(),
+  /** How many jobs the queue scores at once (1–5); descriptions are fetched one at a time per site. */
+  queueConcurrency: z.number().int().min(1).max(5),
+  /**
+   * Who presses the form's Submit button (SPEC, V2 hard rules):
+   * - manual (default): never the app. You submit in the takeover window.
+   * - dashboard: the app clicks Submit once, after you approve every answer in the dashboard.
+   * - auto: the app submits a finished form by itself when every check passes (allowed sites, all answers verified,
+   *   nothing sensitive from a guess, no CAPTCHA, daily cap, one application per company per 30 days).
+   */
+  submitMode: z.enum(['manual', 'dashboard', 'auto']),
+  /** Auto mode: at most this many automatic submits per day (dashboard submits don't count). */
+  autoSubmitDailyCap: z.number().int().min(1).max(50),
+  /** Type, move the mouse and pace each form like a person (docs/research/anti-bot-detection.md). */
+  humanInput: z.boolean(),
+  /**
+   * AI suggestions (brief 05): a Suggest button may ask the apply model to pick an option for situational multiple-choice
+   * questions ("Which of these locations are you in?"), from a whitelist of non-sensitive facts only (city, state,
+   * country, relocation, remote preference, graduation and start dates, target terms, student status). Off by default.
+   */
+  contextualAnswers: z.boolean(),
+  /** Automatic submit may send a form with AI-chosen answers you haven't replaced. Off by default: it hands over instead. */
+  autoSubmitAiChosen: z.boolean(),
+  /** Dashboard look (Settings › Appearance): observe (default, the design system) or classic (the look before 2026-12-01). */
+  theme: z.enum(THEMES),
 });
 export type EditableSettings = z.infer<typeof EditableSettings>;
 
@@ -72,7 +121,7 @@ export const SCORE_CONFIG = {
   requiredNoCapCount: 2,
   requiredNoCap: 59,
   lowConfidenceBelow: 3,
-  verdicts: { strong: 80, good: 65, stretch: 50 },
+  verdicts: VERDICT_THRESHOLDS,
   descriptionCharLimit: 15_000,
 } as const;
 
@@ -86,6 +135,11 @@ export type AppConfig = EditableSettings & {
   anthropicApiKey: string;
   geminiApiKey: string;
   tamuChatApiKey: string;
+  /** Gmail for verification codes (src/email/). Secrets: never logged, never shown, never sent to a model. */
+  gmailAddress: string;
+  gmailAppPassword: string;
+  /** ATS sender domains a verification email may come from (EMAIL_SENDER_DOMAINS, comma-separated, replaces the default list). */
+  emailSenderDomains: string[];
 };
 
 function envDefaults(keys: { gemini: string; tamu: string }): EditableSettings {
@@ -100,7 +154,41 @@ function envDefaults(keys: { gemini: string; tamu: string }): EditableSettings {
       'https://raw.githubusercontent.com/SimplifyJobs/Summer2027-Internships/dev/.github/scripts/listings.json',
     pullWindowDays: Number(process.env.PULL_WINDOW_DAYS ?? 7),
     autoScoreInterested: true,
+    fillMode: 'confirm',
+    dailyFillCap: 25,
+    fillSpacingSeconds: 45,
+    scoreAfterPull: false,
+    describeAfterPull: true,
+    scoreAhead: true,
+    queueConcurrency: 3,
+    submitMode: 'manual',
+    autoSubmitDailyCap: 15,
+    humanInput: true,
+    contextualAnswers: false,
+    autoSubmitAiChosen: false,
+    theme: DEFAULT_THEME,
   };
+}
+
+/**
+ * Older settings files: `fillInterested` (a boolean, until 2026-12-01) becomes `fillMode`. On was "fill as soon as
+ * you mark Interested"; it now means the safer "confirm" (fills wait in the Ready to fill tray). Off stays off.
+ */
+export function migrateSettings(raw: unknown): unknown {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw;
+  const { fillInterested, ...rest } = raw as Record<string, unknown>;
+  if (typeof fillInterested === 'boolean' && rest.fillMode === undefined) rest.fillMode = fillInterested ? 'confirm' : 'off';
+  // An unknown theme (hand-edited file, or a theme removed later) loads as the default without discarding other settings.
+  if ('theme' in rest && !isTheme(rest.theme)) delete rest.theme;
+  return rest;
+}
+
+/** Why a combination of settings is refused, or null. */
+export function settingsConflict(s: Pick<EditableSettings, 'fillMode' | 'submitMode'>): string | null {
+  if (s.fillMode === 'immediate' && s.submitMode === 'auto') {
+    return 'Automatic submit needs every fill confirmed by you. Pick "Ask me first" for fills, or another submit mode.';
+  }
+  return null;
 }
 
 function settingsPath(dataDir: string) {
@@ -112,7 +200,7 @@ export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
   let saved: Partial<EditableSettings> = {};
   const file = settingsPath(dataDir);
   if (existsSync(file)) {
-    const parsed = EditableSettings.partial().safeParse(JSON.parse(readFileSync(file, 'utf8')));
+    const parsed = EditableSettings.partial().safeParse(migrateSettings(JSON.parse(readFileSync(file, 'utf8'))));
     if (parsed.success) saved = parsed.data;
   }
   const geminiApiKey = overrides.geminiApiKey ?? (process.env.GEMINI_API_KEY ?? '').trim();
@@ -129,6 +217,13 @@ export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     anthropicApiKey: process.env.ANTHROPIC_API_KEY ?? '',
     geminiApiKey,
     tamuChatApiKey,
+    gmailAddress: (process.env.GMAIL_ADDRESS ?? '').trim(),
+    // Google shows app passwords in groups of four; the spaces aren't part of it.
+    gmailAppPassword: (process.env.GMAIL_APP_PASSWORD ?? '').replace(/\s+/g, ''),
+    emailSenderDomains: (process.env.EMAIL_SENDER_DOMAINS ?? '')
+      .split(',')
+      .map((d) => d.trim().toLowerCase())
+      .filter(Boolean),
     ...overrides,
   };
 }

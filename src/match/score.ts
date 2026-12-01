@@ -92,7 +92,7 @@ export function assemble(
     status: 'scored',
     score,
     verdict: score === null ? null : verdictFor(score, cfg),
-    eligibility: { eligible: true, blockers: [], checks: elig.checks },
+    eligibility: { eligible: true, blockers: [], checks: elig.checks, ...(elig.overridden.length ? { overridden: elig.overridden } : {}) },
     modelChecks: modelChecks(elig, fit),
     cap,
     strengths: fit.requirements

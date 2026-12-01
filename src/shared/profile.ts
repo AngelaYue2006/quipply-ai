@@ -34,6 +34,7 @@ export const Links = z.object({
   linkedin: s(),
   github: s(),
   portfolio: s(),
+  twitter: s(),
   other: z.array(z.object({ label: s(), url: s() })).default([]),
 });
 
@@ -126,7 +127,43 @@ export const StandardAnswers = z.object({
   race: s(),
   veteran: s(),
   disability: s(),
+  /** "Do you identify as transgender?": Yes / No / Decline to answer, or empty. Never answered from gender. */
+  transgender: s(),
+  /** Sexual orientation, in your words or Decline to answer. */
+  sexualOrientation: s(),
+  // ---- logistics (brief 05): empty means the question waits for you ----
+  /** Willing to relocate for the role. */
+  relocate: tri(),
+  /** Able to work on-site / in the office as the role requires. */
+  onsite: tri(),
+  /** Able to commute to the office location. */
+  commute: tri(),
+  /** Internship dates you're available for (YYYY-MM-DD), separate from the earliest start. */
+  internshipStart: s(),
+  internshipEnd: s(),
+  /** Your answer to "desired compensation" / "salary expectations", as you want it written. Never inferred. */
+  desiredCompensation: s(),
+  /** "Are any relatives employed by {company}?" */
+  relativesEmployed: tri(),
+  /** "Are you subject to a non-compete or other restrictive covenant?" */
+  restrictiveCovenants: tri(),
 });
+
+/**
+ * Application answers (the question bank): one answer per unique question, applied to every wording of it. `key` is
+ * the catalog id ("student_visa") or "q:" plus the normalized question for questions the catalog doesn't
+ * know. `wordings` are the labels seen on forms, so close variants match exactly. Your answers only, never a model's.
+ */
+export const BankEntry = z.object({
+  key: z.string().min(1).max(300),
+  question: z.string().max(1_000),
+  answer: z.union([z.string().max(10_000), z.array(z.string().max(1_000)).max(50)]),
+  wordings: z.array(z.string().max(1_000)).max(100).default([]),
+  /** Work authorization, EEO and similar: matched only by the catalog or the exact wording, never by similarity. */
+  sensitive: z.boolean().default(false),
+  updatedAt: z.number().int().default(0),
+});
+export type BankEntry = z.infer<typeof BankEntry>;
 
 export const WritingSample = z.object({
   title: s(),
@@ -146,6 +183,7 @@ export const Profile = z.object({
   workAuth: WorkAuth.default(WorkAuth.parse({})),
   standardAnswers: StandardAnswers.default(StandardAnswers.parse({})),
   writingSamples: z.array(WritingSample).default([]),
+  answerBank: z.array(BankEntry).default([]),
 });
 export type Profile = z.infer<typeof Profile>;
 export type Education = z.infer<typeof Education>;
@@ -165,6 +203,7 @@ export const PROFILE_SECTIONS = {
   workAuth: WorkAuth,
   standardAnswers: StandardAnswers,
   writingSamples: z.array(WritingSample),
+  answerBank: z.array(BankEntry),
 } as const;
 export type ProfileSection = keyof typeof PROFILE_SECTIONS;
 export const PROFILE_SECTION_NAMES = Object.keys(PROFILE_SECTIONS) as ProfileSection[];

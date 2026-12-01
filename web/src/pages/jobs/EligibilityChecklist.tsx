@@ -30,7 +30,10 @@ export function EligibilityChecklist({ job }: { job: JobDetail }) {
   const rank = (c: EligibilityCheck) => CHECK_STATUSES.indexOf(c.status);
   const rows = [...job.eligibilityChecks, ...fromModel].filter((c) => c.status !== 'not_mentioned').sort((a, b) => rank(a) - rank(b));
   const notMentioned = [...job.eligibilityChecks, ...fromModel].filter((c) => c.status === 'not_mentioned').map((c) => c.label);
-  const count = (s: CheckStatus) => rows.filter((c) => c.status === s).length;
+  // Rules you overrode ("Mark eligible anyway") stay listed, struck through; they don't count as blocking.
+  const overridden = new Set((job.eligibility.overridden ?? []).map((b) => b.rule));
+  const isOver = (c: EligibilityCheck) => c.status === 'fail' && c.source === 'rule' && overridden.has(c.rule);
+  const count = (s: CheckStatus) => rows.filter((c) => c.status === s && !isOver(c)).length;
   const fails = count('fail');
 
   return (
@@ -64,7 +67,11 @@ export function EligibilityChecklist({ job }: { job: JobDetail }) {
                     model
                   </Badge>
                 )}
-                <span className="text-slate-300"> {c.detail}</span>
+                {isOver(c) ? (
+                  <span className="text-slate-400"> <s>{c.detail}</s> <Badge color="amber" className="ml-1 align-middle">you overrode this</Badge></span>
+                ) : (
+                  <span className="text-slate-300"> {c.detail}</span>
+                )}
                 {c.status === 'unknown' && c.source === 'rule' && (
                   <a href="#/profile" className="text-accent ml-1 text-xs hover:underline">
                     Update profile ↗

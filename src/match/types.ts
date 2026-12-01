@@ -16,6 +16,11 @@ export type MatchInput = {
   profileVersion: number;
   job: MatchJob;
   description: string | null;
+  /**
+   * The blocker rules you overrode for this job ("Mark eligible anyway"), or null. Only ever set from your own
+   * action stored on the job; no model or rule sets it.
+   */
+  override?: string[] | null;
 };
 
 export interface Matcher {

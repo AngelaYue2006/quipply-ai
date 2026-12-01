@@ -17,7 +17,10 @@ import { writeProfile } from '../src/profile/service';
 import { fakeFetch, fakeProfile, testDb } from './helpers';
 
 // Offline: the recorded Lever form (no scripts), and a model answer recorded from a real call on that form.
-const LEVER_HTML = readFileSync('fixtures/apply/lever-apply-form.html', 'utf8');
+const LEVER_HTML_RAW = readFileSync('fixtures/apply/lever-apply-form.html', 'utf8');
+// Since brief 05 the catalog knows every question on the recorded form ("What is your location?" included), so the
+// country dropdown is relabeled into one it doesn't know: the agent still gets a question to map.
+const LEVER_HTML = LEVER_HTML_RAW.replace('What is your location?', 'Which country will you work from?');
 const RECORDED = JSON.parse(readFileSync('fixtures/apply/agent-lever-mapping.json', 'utf8')) as { response: unknown };
 const POSTING = 'https://jobs.lever.co/exowatt/86589116-72a5-44f1-893a-1c688d15f2cf';
 const APPLY = `${POSTING}/apply`;
@@ -90,20 +93,21 @@ describe('the apply agent on a Lever form', () => {
     const f = (key: string) => done.fields.find((x) => x.key === key)!;
     expect(f('name')).toMatchObject({ status: 'filled', source: 'profile', readBack: 'Testy McTestface' });
     expect(f('resume')).toMatchObject({ status: 'filled', readBack: 'Testy McTestface Resume.pdf' });
-    // The model said "Other URL" is the portfolio; code filled the value from the profile.
-    expect(f('urls[Other]')).toMatchObject({ status: 'filled', source: 'agent', readBack: PORTFOLIO });
-    // It also named "location" for a country dropdown; code refused, since that profile field can't fill a select.
-    expect(f('field-12')).toMatchObject({ status: 'skipped', note: expect.stringContaining("doesn't fit a select field") });
+    // "Other URL" is in the catalog since brief 05 (your other link, else your portfolio): no model needed.
+    expect(f('urls[Other]')).toMatchObject({ status: 'filled', source: 'profile', readBack: PORTFOLIO });
+    // It named "location" for the country dropdown; code resolved it and found no option for the fake person's city.
+    expect(f('field-12')).toMatchObject({ status: 'skipped', note: expect.stringContaining('no option matches') });
     // Sponsorship comes from the profile (the fake person will need it), never from the model.
     expect(done.fields.find((x) => /sponsorship/.test(x.label))).toMatchObject({ status: 'filled', source: 'profile', readBack: 'Yes' });
-    expect(done.steps.at(-1)!.message).toMatch(/agent: 1 model call\(s\), 1 answer\(s\) it matched/);
+    expect(done.steps.at(-1)!.message).toMatch(/agent: 1 model call\(s\)/);
 
     expect(client.requests).toHaveLength(1);
     const sent = client.requests[0]!.userText;
     for (const value of ['testy@example.com', '555-0100', 'Testy', 'Springfield', PORTFOLIO, 'example-testy']) expect(sent).not.toContain(value);
     expect(sent).not.toMatch(/"question":"[^"]*sponsorship/); // sensitive: not asked about
     expect(sent).not.toMatch(/"question":"What gender/);
-    expect(JSON.parse(sent.slice(sent.indexOf('['), sent.indexOf(']\n') + 1)).map((x: { ref: string }) => x.ref)).toEqual(['urls[Twitter]', 'urls[Other]', 'field-12']);
+    // Twitter and Other URL are catalog questions now; only the country dropdown went to the model.
+    expect(JSON.parse(sent.slice(sent.indexOf('['), sent.indexOf(']\n') + 1)).map((x: { ref: string }) => x.ref)).toEqual(['field-12']);
     expect(db.select().from(llmCalls).where(eq(llmCalls.action, 'apply_agent')).all()).toHaveLength(1);
   }, 90_000);
 
@@ -121,7 +125,25 @@ describe('the apply agent on a Lever form', () => {
     const { run } = startRun(db, id);
     const done = await executeRun(db, run.id, { openPage: offlineOpener(), dataDir, agentWaitMs: 200 });
     expect(done.state).toBe('ready_for_review');
-    expect(done.fields.find((x) => x.key === 'urls[Other]')).toMatchObject({ status: 'skipped', note: expect.stringContaining('no agent model set') });
+    expect(done.fields.find((x) => x.key === 'field-12')).toMatchObject({ status: 'skipped', note: expect.stringContaining('no agent model set') });
+  }, 90_000);
+
+  it('caches the agent mapping per question (AG4): the next form with it makes no model call, and an AI-picked option is flagged', async () => {
+    const { db, id, dataDir } = await leverJob();
+    const pick = { fields: [{ ref: 'field-12', source: 'option', profileKey: null, savedId: null, option: 'Canada', why: 'the only country named in the posting' }], page: 'done' };
+    const first = await executeRun(db, startRun(db, id).run.id, { openPage: offlineOpener(), dataDir, agentWaitMs: 200, agent: { client: () => new ReplayClient(pick), model: () => 'protected.Claude-Sonnet-5' } });
+    expect(first.fields.find((x) => x.key === 'field-12')).toMatchObject({ status: 'filled', source: 'agent', aiChosen: true, readBack: 'Canada' });
+    expect(db.select().from(llmCalls).all()).toHaveLength(1);
+
+    // A second job with the same form: the cached mapping answers it; a client that throws proves no call is made.
+    const second = db.insert(jobs).values({ source: 's', sourceListingId: '2', company: 'Exowatt', title: 'Another Intern', locations: [], terms: [], degrees: [], url: POSTING, atsType: 'lever', datePosted: 1, dateUpdated: 1, active: true }).returning().get().id;
+    const { impl } = fakeFetch({ [APPLY]: () => new Response(LEVER_HTML, { headers: { 'content-type': 'text/html' } }) });
+    await prepareApplication(db, second, { fetchImpl: impl });
+    const failing: LlmClient = { complete: async () => { throw new Error('the model must not be called'); } };
+    const done = await executeRun(db, startRun(db, second).run.id, { openPage: offlineOpener(), dataDir, agentWaitMs: 200, agent: { client: () => failing, model: () => 'protected.Claude-Sonnet-5' } });
+    expect(done.fields.find((x) => x.key === 'field-12')).toMatchObject({ status: 'filled', source: 'agent', aiChosen: true });
+    expect(db.select().from(llmCalls).all()).toHaveLength(1);
+    expect(done.steps.some((s) => /from the agent's cache/.test(s.message))).toBe(true);
   }, 90_000);
 
   it('hands a Lever form over in a window, outlines what is left, and records the submit on /thanks', async () => {
@@ -167,7 +189,7 @@ describe('the write guard', () => {
 
 const field = (over: Partial<FormField>): FormField => ({ key: 'k', label: 'Q', type: 'text', required: true, options: [], section: 'main', ...over });
 const ctx = {
-  profile: fakeProfile({ links: { github: 'https://github.com/example-testy', linkedin: '', portfolio: PORTFOLIO, other: [] } }),
+  profile: fakeProfile({ links: { github: 'https://github.com/example-testy', linkedin: '', portfolio: PORTFOLIO, twitter: '', other: [] } }),
   job: { company: 'Example Co', title: 'Intern' },
   resume: null,
   saved: { forLabel: () => null, byId: (n: number) => (n === 7 ? 'Spring 2027' : null), catalog: [{ id: 7, question: 'Which term are you applying for?' }] },

@@ -26,11 +26,12 @@ export default tseslint.config(
     rules: { 'no-restricted-imports': 'off' },
   },
   // Auto-apply: nothing in the server code may click, tap, check or press keys on a page except
-  // src/browser/safe-click.ts (field options only) and src/browser/keys.ts (typing without Enter).
-  // The dashboard (web/) is excluded: it's our own UI, not a job site.
+  // src/browser/safe-click.ts (field options only, and the checked submit button), src/browser/keys.ts (typing
+  // without Enter) and src/browser/human/ (person-like input: plans refuse newlines, clicks come after safeClick's
+  // checks). The dashboard (web/) is excluded: it's our own UI, not a job site.
   {
     files: ['src/**/*.ts', 'scripts/**/*.ts'],
-    ignores: ['src/browser/safe-click.ts', 'src/browser/keys.ts'],
+    ignores: ['src/browser/safe-click.ts', 'src/browser/keys.ts', 'src/browser/human/**'],
     rules: {
       'no-restricted-syntax': [
         'error',
@@ -44,5 +45,10 @@ export default tseslint.config(
         },
       ],
     },
+  },
+  // The UI check clicks and types in our own dashboard on localhost only (it blocks every other host).
+  {
+    files: ['scripts/ui-check.ts'],
+    rules: { 'no-restricted-syntax': 'off' },
   },
 );

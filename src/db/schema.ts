@@ -4,6 +4,7 @@ import type { MatchResult } from '../shared/match';
 import type { ResumeDraft } from '../profile/resume-draft';
 import type { FormatReport } from '../profile/resume-format';
 import type { SheetFormat } from '../shared/sheets';
+import type { WorkKind, WorkState } from '../shared/queue';
 import type { AnswerValue, AtsFormSource, FieldResult, FieldType, FormField, FormOption, PlannedField, PlanStatus, RunMode, RunState, RunStep } from '../shared/apply';
 
 // Every table has id, created_at, updated_at (epoch milliseconds).
@@ -86,6 +87,13 @@ export const jobs = sqliteTable(
       .notNull()
       .default('new'),
     notes: text('notes').notNull().default(''),
+    /**
+     * "Mark eligible anyway": your decision only, never a model's or a rule's. Covers the blocker rules listed in
+     * `eligibilityOverrideRules` (the ones blocking when you pressed it); a new blocker later isn't covered.
+     */
+    eligibilityOverride: integer('eligibility_override', { mode: 'boolean' }).notNull().default(false),
+    eligibilityOverrideAt: integer('eligibility_override_at'),
+    eligibilityOverrideRules: text('eligibility_override_rules', { mode: 'json' }).$type<string[]>().notNull().default([]),
   },
   (t) => [uniqueIndex('jobs_source_listing').on(t.source, t.sourceListingId), index('jobs_active').on(t.active)],
 );
@@ -224,4 +232,80 @@ export const spreadsheets = sqliteTable('spreadsheets', {
   format: text('format').$type<SheetFormat>().notNull(),
   managed: integer('managed', { mode: 'boolean' }).notNull().default(false),
   lastSavedAt: integer('last_saved_at'),
+});
+
+/**
+ * The work queue: jobs to score and applications to fill (src/queue/). Owned by the server, so it keeps going when
+ * you leave the page. Added only by your actions (Interested, Pull jobs, the queue buttons); after a restart pending
+ * items are paused until you press Resume.
+ */
+export const workItems = sqliteTable(
+  'work_items',
+  {
+    ...base,
+    jobId: integer('job_id')
+      .notNull()
+      .references(() => jobs.id, { onDelete: 'cascade' }),
+    kind: text('kind').$type<WorkKind>().notNull(),
+    state: text('state').$type<WorkState>().notNull(),
+    /** Lower runs first: 0 Interested, 1 matches your preferences, 2 the rest; 9 a retry at the end of the pass. */
+    priority: integer('priority').notNull(),
+    /** The job's posting date, newest first within a priority. */
+    sortKey: integer('sort_key').notNull(),
+    attempts: integer('attempts').notNull().default(0),
+    detail: text('detail'),
+    runId: integer('run_id'),
+    startedAt: integer('started_at'),
+    finishedAt: integer('finished_at'),
+    /** Fill items: when you confirmed the fill (the Ready to fill tray or a fill button). Automatic submit needs it. */
+    confirmedAt: integer('confirmed_at'),
+  },
+  (t) => [index('work_items_state').on(t.state, t.kind), index('work_items_job').on(t.jobId)],
+);
+
+// ---------- brief 05: profile answer system ----------
+
+/**
+ * Questions you dismissed on the Applying page ("not needed"). job_id 0: everywhere; otherwise for that job only.
+ * A dismissed question stays unanswered: the form still outlines it for you at takeover.
+ */
+export const applyDismissals = sqliteTable(
+  'apply_dismissals',
+  {
+    ...base,
+    /** The unique question: a catalog id or an Application answers key ("q:..."). */
+    groupKey: text('group_key').notNull(),
+    jobId: integer('job_id').notNull().default(0),
+  },
+  (t) => [uniqueIndex('apply_dismissals_key_job').on(t.groupKey, t.jobId)],
+);
+
+/**
+ * Contextual answers (brief 05, decision 10): the option a model chose for one question and its exact options, from
+ * a whitelist of non-sensitive facts, when you pressed Suggest. Keyed by the normalized question plus the options.
+ */
+export const applyContextAnswers = sqliteTable('apply_context_answers', {
+  ...base,
+  contextKey: text('context_key').notNull().unique(),
+  label: text('label').notNull(),
+  /** An option label, word for word, or null for "none of these applies". */
+  option: text('option'),
+  reason: text('reason').notNull(),
+  notAFit: integer('not_a_fit', { mode: 'boolean' }).notNull().default(false),
+  model: text('model').notNull(),
+  promptVersion: text('prompt_version').notNull(),
+});
+
+/**
+ * The apply agent's source mappings, cached per question (AG4): a hit skips the model call. Non-sensitive fields
+ * only; a catalog version change invalidates every row.
+ */
+export const applyMappings = sqliteTable('apply_mappings', {
+  ...base,
+  /** Normalized label + field type + options. */
+  mappingKey: text('mapping_key').notNull().unique(),
+  label: text('label').notNull(),
+  /** The model's answer for the field (source, profileKey, savedId, option, why), without the page ref. */
+  mapping: text('mapping', { mode: 'json' }).$type<{ source: 'profile' | 'saved' | 'option'; profileKey: string | null; savedId: number | null; option: string | null; why: string }>().notNull(),
+  catalogVersion: text('catalog_version').notNull(),
 });

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { api, ApiError, openBlob } from '../api';
 import { Badge, Button, EmptyState, Input, Select, cx } from '../components/ui';
+import { PageTitle } from '../components/PageTitle';
 import { Icon } from '../components/Icon';
 import { useToast } from '../components/toast';
 import { timeAgo } from '../format';
@@ -237,7 +238,7 @@ export function SheetsPage({ id }: { id?: number }) {
     <div className="sheets-page">
       <aside className="sheets-list" aria-label="Connected spreadsheets">
         <div className="eyebrow">SPREADSHEETS</div>
-        <h1 className="page-title text-[22px]">Your sheets</h1>
+        <PageTitle className="page-title text-[22px]" em="sheets">Your sheets</PageTitle>
         <p className="page-description text-xs">Open a tracker you already keep in Excel or CSV and edit it next to your job board. Files stay on this computer.</p>
         <ConnectPanel onConnected={(s) => { qc.invalidateQueries({ queryKey: ['sheets'] }); navigate(`/sheets/${s.id}`); }} />
         <ul className="mt-4 space-y-1">

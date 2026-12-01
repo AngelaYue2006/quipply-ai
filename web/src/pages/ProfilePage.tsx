@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, openBlob } from '../api';
 import { Badge, Button, Card, Input, Spinner } from '../components/ui';
+import { PageTitle } from '../components/PageTitle';
 import { useToast } from '../components/toast';
 import { navigate } from '../router';
 import { Icon } from '../components/Icon';
@@ -21,6 +22,7 @@ import {
   WritingSamplesSection,
   type StoredProfile,
 } from './profile/sections';
+import { ApplicationAnswersSection, CoverageCard } from './profile/answers';
 
 const SECTION_LABELS: Record<ProfileSection, string> = {
   identity: 'Identity',
@@ -34,6 +36,7 @@ const SECTION_LABELS: Record<ProfileSection, string> = {
   workAuth: 'Work authorization',
   standardAnswers: 'Standard answers',
   writingSamples: 'Writing samples',
+  answerBank: 'Application answers',
 };
 
 type ResumeRow = { id: number; originalName: string; label: string; isDefault: boolean; createdAt: number; textLength: number };
@@ -116,7 +119,7 @@ function ResumesCard() {
         <ul className="divide-y divide-slate-800">
           {resumes.data.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center gap-3 py-2.5">
-              <button className="min-w-0 truncate text-left text-sm font-medium text-indigo-200 hover:underline" onClick={() => openBlob(`/resumes/${r.id}/file`).catch(onError)}>
+              <button className="min-w-0 truncate py-1 text-left text-sm font-medium text-indigo-200 hover:underline" onClick={() => openBlob(`/resumes/${r.id}/file`).catch(onError)}>
                 {r.originalName}
               </button>
               {r.isDefault ? <Badge color="indigo">default</Badge> : (
@@ -185,7 +188,7 @@ export function ProfilePage() {
     <div className="content-page">
       <div className="content-container">
         <div className="page-heading">
-          <div><p className="eyebrow">THE PERSON BEHIND THE APPLICATION</p><h1>Your profile.</h1><p className="page-description">Your experience, skills, and preferences. A better picture makes a better match.</p></div>
+          <div><p className="eyebrow">THE PERSON BEHIND THE APPLICATION</p><PageTitle em="profile">Your profile.</PageTitle><p className="page-description">Your experience, skills, and preferences. A better picture makes a better match.</p></div>
           <div className="flex gap-2">
             <Button size="sm" onClick={() => openBlob('/profile/export', 'quipply-profile.json').catch((e) => toast(e.message, 'error'))}>
               Export JSON
@@ -215,6 +218,7 @@ export function ProfilePage() {
           </nav>
           <div className="profile-sections">
             <div id="profile-resumes"><ResumesCard /></div>
+            <div id="profile-coverage"><CoverageCard /></div>
             <div id="profile-identity"><IdentitySection p={p.data} /></div>
             <div id="profile-contact"><ContactSection p={p.data} /></div>
             <div id="profile-links"><LinksSection p={p.data} /></div>
@@ -225,6 +229,7 @@ export function ProfilePage() {
             <div id="profile-preferences"><PreferencesSection p={p.data} /></div>
             <div id="profile-workAuth"><WorkAuthSection p={p.data} /></div>
             <div id="profile-standardAnswers"><StandardAnswersSection p={p.data} /></div>
+            <div id="profile-answerBank"><ApplicationAnswersSection p={p.data} /></div>
             <div id="profile-writingSamples"><WritingSamplesSection p={p.data} /></div>
           </div>
         </div>

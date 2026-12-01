@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../api';
 import { Badge, Button, Card, EmptyState } from '../components/ui';
+import { PageTitle } from '../components/PageTitle';
 import { useToast } from '../components/toast';
 import { navigate } from '../router';
 
@@ -110,13 +111,13 @@ export function ResumeImportPage({ id }: { id: number }) {
     });
 
   return (
-    <div className="h-full overflow-y-auto">
+    <div className="relative h-full overflow-y-auto">
       <div className="content-container max-w-5xl space-y-6">
         <div className="flex flex-wrap items-center gap-3">
-          <a href="#/profile" className="text-sm text-slate-400 hover:text-slate-200">
+          <a href="#/profile" className="inline-block py-1.5 text-sm text-slate-400 hover:text-slate-200">
             ← Profile
           </a>
-          <h1 className="page-title">Review your resume.</h1>
+          <PageTitle className="page-title" em="resume">Review your resume.</PageTitle>
         </div>
         {r.status !== 'pending' ? (
           <EmptyState title={`This import was ${r.status}.`}>
@@ -135,12 +136,12 @@ export function ResumeImportPage({ id }: { id: number }) {
             {r.formatReport && <FormatChanges report={r.formatReport} />}
             {grouped.map(([section, items]) => (
               <Card key={section} title={SECTION_TITLE[section]}>
-                <div className="review-table"><table className="w-full text-sm">
+                <div className="review-table"><table className="w-full table-fixed text-sm">
                   <thead>
                     <tr className="text-left text-xs text-slate-400">
                       <th className="w-8 pb-2" />
                       <th className="w-44 pb-2 font-medium">Field</th>
-                      <th className="pb-2 font-medium">Current</th>
+                      <th className="w-[38%] pb-2 font-medium">Current</th>
                       <th className="pb-2 font-medium">From resume</th>
                     </tr>
                   </thead>
@@ -154,8 +155,8 @@ export function ResumeImportPage({ id }: { id: number }) {
                           <div className="font-medium text-slate-200">{i.label}</div>
                           <Badge color={i.kind === 'new' ? 'green' : 'amber'}>{i.kind}</Badge>
                         </td>
-                        <td className="py-2 pr-3 text-slate-400">{i.current || <span className="text-slate-500">empty</span>}</td>
-                        <td className="py-2 text-slate-100">{i.imported}</td>
+                        <td data-label="Current" className="py-2 pr-3 break-words text-slate-400">{i.current || <span className="text-slate-500">empty</span>}</td>
+                        <td data-label="From resume" className="py-2 break-words text-slate-100">{i.imported}</td>
                       </tr>
                     ))}
                   </tbody>

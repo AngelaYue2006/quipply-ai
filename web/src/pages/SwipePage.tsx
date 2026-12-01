@@ -1,147 +1,54 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../api';
-import { Badge, Button, EmptyState, Select, cx } from '../components/ui';
+import { Button, EmptyState, Select, cx } from '../components/ui';
+import { PageTitle } from '../components/PageTitle';
 import { Icon } from '../components/Icon';
 import { useToast } from '../components/toast';
-import { VERDICT_COLOR, shortDate } from '../format';
+import { ScoringBar } from '../components/ScoringBar';
 import type { JobDetail, JobRow, UserStatus } from '../../../src/shared/job';
-import { buildDeck, pipelineCounts, type SwipeDecision } from '../../../src/shared/swipe';
-import { autoScoreLabel, useAutoScore, useUpdateJobRow, type JobsResponse } from './jobs/useJobs';
+import { afterSwipe, afterUndo, deckSignature, deckView, pipelineCounts, type DeckEligibility, type DeckSort, type SwipeDecision } from '../../../src/shared/swipe';
+import { useUpdateJobRow, type JobsResponse } from './jobs/useJobs';
+import { latestByJob, queueLabel, useQueue, useQueueRefresh } from '../queue';
+import { makeSwipeGate } from './swipe-gate';
+import { useTheme } from '../theme';
+import { SwipeCard } from './swipe/SwipeCard';
+import { replaceSwipeHash, swipeHashId, useDeckState, useSwipeFilters } from './swipe-store';
 
 /** How far (px) a card must be dragged, or how fast it must be flicked, to count as a swipe. */
 const SWIPE_DISTANCE = 110;
 const FLICK_SPEED = 0.6; // px per ms
 const STACK = 3;
+/** The look-ahead sends the deck from the top card on; the server picks the first 5 that need an AI score. */
+const LOOKAHEAD_WINDOW = 20;
 
-type Decided = { id: number; decision: SwipeDecision; index: number };
+type FillModeSetting = 'confirm' | 'immediate' | 'off';
 type Exiting = { job: JobRow; dir: 1 | -1; x: number; y: number };
+type SwipeSettings = { autoScoreInterested: boolean; fillMode: FillModeSetting; scoreAhead?: boolean };
 
-const initials = (company: string) =>
-  company
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
-    .join('');
-
-type CardDetails = { detail: JobDetail | undefined; fetching: boolean; onFetch: () => void };
-
-/** Pay and key requirements, read from the description by code. Only the top card gets this. */
-function DetailsBlock({ detail, fetching, onFetch }: CardDetails) {
-  const stop = (e: ReactPointerEvent) => e.stopPropagation();
-  if (!detail) return <p className="swipe-details text-slate-500">Loading details…</p>;
-  const d = detail.description;
-  if (!d?.text) {
-    return (
-      <div className="swipe-details">
-        <p className="text-slate-400">
-          {fetching ? 'Getting the description…' : d?.error ? `Couldn't get the description: ${d.error.replace(/^\w+: /, '')}` : 'No description yet, so no pay or requirements.'}
-        </p>
-        {!fetching && (
-          <button type="button" className="swipe-mini-btn" onPointerDown={stop} onClick={onFetch}>{d?.error ? 'Try again' : 'Get details'}</button>
-        )}
-      </div>
-    );
-  }
-  const { requirements } = detail.details;
-  return (
-    <div className="swipe-details">
-      <p className="eyebrow">KEY REQUIREMENTS</p>
-      {requirements.length ? (
-        <ul className="swipe-reqs">{requirements.map((r, i) => <li key={i}>{r}</li>)}</ul>
-      ) : (
-        <p className="text-slate-500">No requirements section found in the description.</p>
-      )}
-    </div>
-  );
-}
-
-function SwipeCard({ job, style, className, stamp, details }: { job: JobRow; style?: CSSProperties; className?: string; stamp?: number; details?: CardDetails }) {
-  const m = job.match;
-  const blockers = job.eligibility.blockers;
-  const locations = job.locations.slice(0, 3);
-  return (
-    <article className={cx('swipe-card', className)} style={style} aria-label={`${job.title} at ${job.company}`}>
-      {stamp !== undefined && (
-        <>
-          <span className="swipe-stamp like" style={{ opacity: Math.max(0, Math.min(1, stamp)) }}>Interested</span>
-          <span className="swipe-stamp nope" style={{ opacity: Math.max(0, Math.min(1, -stamp)) }}>Skip</span>
-        </>
-      )}
-      <div className="flex items-center gap-3">
-        <span className="company-avatar swipe-avatar">{initials(job.company) || '?'}</span>
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-slate-100">{job.company}</p>
-          <p className="text-xs text-slate-400">Posted {shortDate(job.datePosted)}{job.isNew && <span className="new-dot"> · NEW</span>}</p>
-        </div>
-      </div>
-
-      <h2 className="mt-5 text-[22px] leading-snug font-semibold tracking-tight text-slate-100">{job.title}</h2>
-
-      <div className="mt-4 flex flex-wrap gap-1.5">
-        {locations.map((l) => <Badge key={l}>{l}</Badge>)}
-        {job.locations.length > locations.length && <Badge>+{job.locations.length - locations.length} more</Badge>}
-        {job.terms.map((t) => <Badge key={t} color="indigo">{t}</Badge>)}
-        {job.category && <Badge color="violet">{job.category}</Badge>}
-        {details?.detail?.details.salary && <Badge color="green">{details.detail.details.salary}</Badge>}
-      </div>
-
-      <div className="swipe-score">
-        {m?.score != null ? (
-          <>
-            <strong>{m.score}</strong>
-            <div>
-              {m.verdict && <Badge color={VERDICT_COLOR[m.verdict]}>{m.verdict}</Badge>}
-              <p className="mt-1 text-[11px] text-slate-400">match score{m.stale ? ' · profile changed since' : ''}</p>
-            </div>
-          </>
-        ) : (
-          <p className="text-xs text-slate-400">Not scored yet. Swipe right to score it.</p>
-        )}
-      </div>
-
-      <div className="mt-4 text-xs">
-        {blockers.length ? (
-          <ul className="space-y-1 text-red-200">
-            {blockers.slice(0, 3).map((b, i) => <li key={i}>✕ {b.detail}</li>)}
-          </ul>
-        ) : (
-          <p className="text-teal-200">✓ No eligibility blockers found{job.eligibility.unknown ? ` · ${job.eligibility.unknown} unknown` : ''}</p>
-        )}
-        {job.sponsorship && <p className="mt-1 text-slate-400">Sponsorship: {job.sponsorship}</p>}
-      </div>
-
-      {details && <DetailsBlock {...details} />}
-
-      <div className="flex-1" />
-      {/* A padded button-sized link: clicking anywhere on it opens the posting, and it can't start a drag. */}
-      <a href={job.url} target="_blank" rel="noopener noreferrer" draggable={false} className="swipe-link" onPointerDown={(e) => e.stopPropagation()}>
-        Open posting <Icon name="external" size={14} />
-      </a>
-    </article>
-  );
-}
-
-function ProgressSidebar({ total, done, liked, skipped, pipeline, practice, scoring }: {
+function ProgressSidebar({ jobs, total, done, liked, skipped, pipeline, practice, labels, readyToFill, fillMode }: {
+  jobs: JobRow[];
+  readyToFill: number;
+  fillMode: FillModeSetting;
   total: number;
   done: number;
   liked: JobRow[];
   skipped: number;
   pipeline: Record<UserStatus, number>;
   practice: boolean;
-  scoring: Record<number, string>;
+  labels: Record<number, string>;
 }) {
   const pct = total ? Math.round((done / total) * 100) : 0;
   const all = Object.values(pipeline).reduce((a, b) => a + b, 0) || 1;
   const rows: [UserStatus, string, string][] = [
-    ['new', 'To review', '#8790aa'],
-    ['interested', 'Interested', '#9be0c6'],
-    ['applied', 'Applied', '#b4a0ff'],
-    ['skipped', 'Skipped', '#e58f8f'],
+    ['new', 'To review', 'var(--c-text-3)'],
+    ['interested', 'Interested', 'var(--c-success)'],
+    ['applied', 'Applied', 'var(--c-accent)'],
+    ['skipped', 'Skipped', 'var(--c-danger-2)'],
   ];
   return (
     <aside className="swipe-progress" aria-label="Progress">
+      <ScoringBar jobs={jobs} className="is-sidebar" />
       <section>
         <h3 className="eyebrow">THIS DECK</h3>
         <p className="text-sm text-slate-200"><strong className="text-2xl font-semibold text-slate-100 tabular-nums">{done}</strong> of {total} reviewed</p>
@@ -153,6 +60,13 @@ function ProgressSidebar({ total, done, liked, skipped, pipeline, practice, scor
           <div className="stat-tile"><strong className="text-red-200">{skipped}</strong><span>skipped</span></div>
         </div>
         {practice && <p className="mt-3 text-[11px] text-amber-200">Practice mode: swipes aren't saved.</p>}
+        {fillMode !== 'off' && readyToFill > 0 && (
+          <div className="ready-row">
+            <span className="ready-dot" aria-hidden="true" />
+            <span className="text-xs text-slate-300"><strong className="tabular-nums text-slate-100">{readyToFill}</strong> ready to fill</span>
+            <a href="#/applying" className="pill-link">Review {readyToFill} ready to fill →</a>
+          </div>
+        )}
       </section>
 
       <section>
@@ -169,17 +83,17 @@ function ProgressSidebar({ total, done, liked, skipped, pipeline, practice, scor
       </section>
 
       <section className="min-h-0">
-        <h3 className="eyebrow">LIKED THIS SESSION</h3>
+        <h3 className="eyebrow">LIKED IN THIS DECK</h3>
         {liked.length === 0 ? (
           <p className="text-xs text-slate-500">Swipe right on a job and it shows up here.</p>
         ) : (
           <ul className="space-y-2">
             {liked.slice(0, 8).map((j) => (
               <li key={j.id} className="min-w-0">
-                <a href={j.url} target="_blank" rel="noopener noreferrer" className="block truncate text-xs font-medium text-slate-200 hover:text-accent">{j.title}</a>
+                <a href={`#/jobs/${j.id}`} className="block truncate py-1 text-xs font-medium text-slate-200 hover:text-accent">{j.title}</a>
                 <p className="truncate text-[11px] text-slate-400">
                   {j.company}
-                  {j.match?.score != null ? <span className="text-teal-200"> · {j.match.score}</span> : scoring[j.id] ? <span className="text-slate-500"> · {scoring[j.id]}</span> : null}
+                  {j.match?.score != null ? <span className="text-teal-200"> · {j.match.score}</span> : labels[j.id] ? <span className="text-slate-500"> · {labels[j.id]}</span> : null}
                 </p>
               </li>
             ))}
@@ -191,6 +105,7 @@ function ProgressSidebar({ total, done, liked, skipped, pipeline, practice, scor
       <section className="text-[11px] leading-6 text-slate-400">
         <h3 className="eyebrow">SHORTCUTS</h3>
         <p><kbd>←</kbd> skip · <kbd>→</kbd> interested · <kbd>Z</kbd> undo</p>
+        <p>{fillMode === 'immediate' ? 'Swipe right to score it and queue its application.' : fillMode === 'off' ? 'Swipe right to score it.' : 'Swipe right to score it. Fills start when you confirm.'}</p>
       </section>
     </aside>
   );
@@ -198,135 +113,178 @@ function ProgressSidebar({ total, done, liked, skipped, pipeline, practice, scor
 
 export function SwipePage() {
   const toast = useToast();
+  const qc = useQueryClient();
   const updateRow = useUpdateJobRow();
   const jobsQ = useQuery({ queryKey: ['jobs', false], queryFn: () => api<JobsResponse>('/jobs?includeClosed=0') });
   const jobs = jobsQ.data?.jobs;
+  const settingsQ = useQuery({ queryKey: ['settings'], queryFn: () => api<{ settings: SwipeSettings }>('/settings') });
+  const scoresOnSwipe = settingsQ.data?.settings.autoScoreInterested ?? true;
+  const scoreAhead = settingsQ.data?.settings.scoreAhead ?? false;
+  const fillMode = settingsQ.data?.settings.fillMode ?? 'confirm';
   const byId = useMemo(() => new Map((jobs ?? []).map((j) => [j.id, j])), [jobs]);
 
-  const [category, setCategory] = useState('');
-  const [hideIneligible, setHideIneligible] = useState(false);
-  const [practice, setPractice] = useState(false);
-  const [deckKey, setDeckKey] = useState(0);
+  // The deck's place lives outside this component (swipe-store), so leaving the page, a list reload or a page
+  // reload never restarts it. Each filter choice (and practice) is its own deck.
+  const [filters, setFilters] = useSwipeFilters();
+  const { category, eligibility, sort, practice } = filters;
+  const signature = deckSignature(filters);
+  const [deck, setDeck] = useDeckState(signature);
+  const opts = useMemo(() => ({ category, eligibility, sort }), [category, eligibility, sort]);
+  const view = useMemo(() => deckView(jobs ?? [], opts, deck), [jobs, opts, deck]);
+  const current = jobs ? view.current : null;
 
-  // The deck is a snapshot: it's built when the jobs load or the filters change, so cards don't reshuffle mid-swipe.
-  const [deck, setDeck] = useState<number[] | null>(null);
-  const [pos, setPos] = useState(0);
-  const [history, setHistory] = useState<Decided[]>([]);
-  const [liked, setLiked] = useState<number[]>([]);
-  const [skipped, setSkipped] = useState(0);
-  const jobsRef = useRef(jobs);
-  jobsRef.current = jobs;
-  const loaded = Boolean(jobs);
+  // A reload with #/swipe/<id> lands on that card even when storage is blocked.
+  const hashId = useRef(swipeHashId());
   useEffect(() => {
-    if (!jobsRef.current) return;
-    setDeck(buildDeck(jobsRef.current, { category, hideIneligible }).map((j) => j.id));
-    setPos(0);
-    setHistory([]);
-  }, [loaded, category, hideIneligible, deckKey]);
+    if (hashId.current !== null && deck.current === null) setDeck((s) => ({ ...s, current: hashId.current }));
+    hashId.current = null;
+  }, [deck.current, setDeck]);
+  // Pin the card on top: a score landing re-ranks what's below it, never the card you're looking at.
+  useEffect(() => {
+    if (!jobs) return;
+    const id = view.current?.id ?? null;
+    if (id !== null && deck.current !== id) setDeck((s) => ({ ...s, current: id }));
+    replaceSwipeHash(id);
+  }, [jobs, view.current, deck.current, setDeck]);
 
   const categories = useMemo(() => [...new Set((jobs ?? []).filter((j) => j.active && j.userStatus === 'new').map((j) => j.category))].filter(Boolean).sort(), [jobs]);
 
-  // Per-job note for the "liked" list while a right swipe is being scored (or why it wasn't).
-  const [scoring, setScoring] = useState<Record<number, string>>({});
-  const autoScore = useAutoScore();
-  const note = (id: number, text: string | null) =>
-    setScoring((s) => {
-      const next = { ...s };
-      if (text) next[id] = text;
-      else delete next[id];
-      return next;
-    });
-  const save = useMutation({
-    mutationFn: ({ id, status }: { id: number; status: UserStatus }) => api<JobDetail>(`/jobs/${id}`, { method: 'PATCH', body: { userStatus: status } }),
-    onSuccess: (detail, { status }) => {
-      updateRow(detail);
-      if (status !== 'interested') return;
-      note(detail.id, 'scoring…');
-      autoScore(detail.id).then(
-        (o) => note(detail.id, autoScoreLabel(o)),
-        (e) => note(detail.id, `not scored: ${(e as Error).message}`),
-      );
-    },
-    onError: (e) => toast(`Couldn't save that swipe: ${(e as Error).message}`, 'error'),
-  });
+  // Each job's state in the server's queue ("queued to score", "scoring…", "filled: ready for your review").
+  const queueQ = useQueue();
+  const refreshQueue = useQueueRefresh();
+  const byJob = useMemo(() => latestByJob(queueQ.data?.items), [queueQ.data]);
+  const readyToFill = queueQ.data?.counts.readyToFill ?? 0;
+  const labels = useMemo(() => {
+    const out: Record<number, string> = {};
+    for (const [jobId, list] of byJob) {
+      const label = queueLabel(list);
+      if (label) out[jobId] = label;
+    }
+    return out;
+  }, [byJob]);
 
-  const [autoDetails, setAutoDetails] = useState(() => {
-    try {
-      return localStorage.getItem('swipe.autoDetails') === '1';
-    } catch {
-      return false;
-    }
-  });
-  const toggleAutoDetails = (on: boolean) => {
-    setAutoDetails(on);
-    try {
-      localStorage.setItem('swipe.autoDetails', on ? '1' : '0');
-    } catch {
-      // private window: the choice just isn't remembered
-    }
-  };
-  const currentId = deck && pos < deck.length ? deck[pos]! : null;
-  const detailQ = useQuery({
-    queryKey: ['job', currentId],
-    queryFn: () => api<JobDetail>(`/jobs/${currentId}`),
-    enabled: currentId !== null,
-  });
-  const fetchDetails = useMutation({
-    mutationFn: (id: number) => api<{ job: JobDetail | null }>(`/jobs/${id}/description/fetch`, { body: {} }),
-    onSuccess: (r) => r.job && updateRow(r.job),
-    onError: (e) => toast(`Couldn't get details: ${(e as Error).message}`, 'error'),
-  });
-  // With "Fetch details for each card" on, the card on top gets its description once (never retried automatically).
-  const tried = useRef(new Set<number>());
+  // The look-ahead: reaching a card asks the server to AI-score the next 5 that need it (your action, not a timer).
+  const sentAhead = useRef('');
   useEffect(() => {
-    const d = detailQ.data;
-    if (!autoDetails || !d || d.id !== currentId || d.description || tried.current.has(d.id)) return;
-    tried.current.add(d.id);
-    fetchDetails.mutate(d.id);
-  }, [autoDetails, detailQ.data, currentId, fetchDetails]);
+    if (!scoreAhead || !current) return;
+    const ids = [current, ...view.upcoming].slice(0, LOOKAHEAD_WINDOW).map((j) => j.id);
+    const key = ids.join(',');
+    if (key === sentAhead.current) return;
+    sentAhead.current = key;
+    api<{ queued: number[] }>('/queue/lookahead', { body: { jobIds: ids } })
+      .then((r) => r.queued?.length && refreshQueue())
+      .catch(() => undefined); // an older server has no look-ahead; the deck works without it
+  }, [scoreAhead, current, view.upcoming, refreshQueue]);
+
+  // Swipes are saved one after another per job, so an Undo can never overtake the swipe it undoes.
+  const chains = useRef(new Map<number, Promise<unknown>>());
+  const save = useCallback(
+    (id: number, status: UserStatus) => {
+      const prev = chains.current.get(id) ?? Promise.resolve();
+      const next = prev.catch(() => undefined).then(() => api<JobDetail>(`/jobs/${id}`, { method: 'PATCH', body: { userStatus: status } }));
+      chains.current.set(id, next);
+      next
+        .then(
+          (detail) => {
+            updateRow(detail);
+            // The server scored (or, on undo, stopped) its work; show it.
+            refreshQueue();
+          },
+          (e: unknown) => toast(`Couldn't save that swipe: ${(e as Error).message}`, 'error'),
+        )
+        .finally(() => {
+          if (chains.current.get(id) === next) chains.current.delete(id);
+        });
+    },
+    [updateRow, refreshQueue, toast],
+  );
+
+  // Key protection: repeats ignored, 350 ms between key swipes, and a 3 s pause after 5 Interested in 10 s.
+  const gate = useRef(makeSwipeGate());
+  // 'burst': 5 Interested in 10 s (keys pause 3 s). 'held': a held or hammered key is being ignored.
+  const [slowDown, setSlowDown] = useState<{ kind: 'burst' | 'held'; at: number } | null>(null);
+  useEffect(() => {
+    if (!slowDown) return;
+    // UI only: hides the banner after the 3 s key pause. It sends no request.
+    const t = setTimeout(() => setSlowDown(null), 3000);
+    return () => clearTimeout(t);
+  }, [slowDown]);
+  const [lastLiked, setLastLiked] = useState<string | null>(null);
+  useEffect(() => {
+    if (!lastLiked) return;
+    // UI only: the note over the card fades after 4 s (the sidebar keeps the Ready to fill link). No request.
+    const t = setTimeout(() => setLastLiked(null), 4000);
+    return () => clearTimeout(t);
+  }, [lastLiked, deck.seen.length]);
+
+  // Older servers send no card data: then (only then) the top card's details are fetched.
+  const legacy = Boolean(current && current.card === undefined);
+  const detailQ = useQuery({ queryKey: ['job', current?.id], queryFn: () => api<JobDetail>(`/jobs/${current!.id}`), enabled: legacy });
+  const legacyDetails = legacy && detailQ.data?.id === current?.id ? { salary: detailQ.data!.details.salary, requirements: detailQ.data!.details.requirements, hasText: Boolean(detailQ.data!.description?.text) } : null;
+
+  const read = useMutation({
+    mutationFn: (id: number) => api('/queue/enqueue', { body: { kind: 'describe', jobIds: [id] } }),
+    onSuccess: () => refreshQueue(),
+    onError: (e) => toast(`Couldn't queue it: ${(e as Error).message}`, 'error'),
+  });
+  const override = useMutation({
+    mutationFn: (id: number) => api<JobDetail>(`/jobs/${id}/eligibility-override`, { body: { on: true } }),
+    onSuccess: (d) => {
+      updateRow(d);
+      toast('Marked eligible anyway. It stays on top now and ranks near the bottom of new decks.', 'success');
+    },
+    onError: (e) => toast((e as Error).message, 'error'),
+  });
 
   const [drag, setDrag] = useState({ x: 0, y: 0, dragging: false });
   const start = useRef<{ x: number; y: number; t: number } | null>(null);
   const [exiting, setExiting] = useState<Exiting | null>(null);
 
-  const current = deck && pos < deck.length ? byId.get(deck[pos]!) : undefined;
-
   const decide = useCallback(
-    (decision: SwipeDecision, from = { x: 0, y: 0 }) => {
-      if (!deck || pos >= deck.length) return;
-      const job = byId.get(deck[pos]!);
+    (decision: SwipeDecision, from = { x: 0, y: 0 }, fromKey = false) => {
+      const job = current;
       if (!job) return;
+      const at = Date.now();
+      if (gate.current.record(decision, at, fromKey)) setSlowDown({ kind: 'burst', at });
+      setLastLiked(decision === 'interested' ? job.company : null);
       setExiting({ job, dir: decision === 'interested' ? 1 : -1, x: from.x, y: from.y });
-      setHistory((h) => [...h, { id: job.id, decision, index: pos }]);
-      setPos((p) => p + 1);
+      setDeck((s) => afterSwipe(s, view, decision));
       setDrag({ x: 0, y: 0, dragging: false });
-      if (decision === 'interested') setLiked((l) => [job.id, ...l]);
-      else setSkipped((n) => n + 1);
-      if (!practice) save.mutate({ id: job.id, status: decision });
+      if (!practice) save(job.id, decision);
     },
-    [deck, pos, byId, practice, save],
+    [current, view, practice, save, setDeck],
   );
 
   const undo = useCallback(() => {
-    const last = history[history.length - 1];
-    if (!last) return;
-    setHistory((h) => h.slice(0, -1));
-    setPos(last.index);
+    const { state, undone } = afterUndo(deck);
+    if (!undone) return;
+    // Show it as undecided at once, so it's back on top before the server answers.
+    if (!practice) qc.setQueriesData<JobsResponse>({ queryKey: ['jobs'] }, (old) => (old ? { ...old, jobs: old.jobs.map((j) => (j.id === undone.id ? { ...j, userStatus: 'new' } : j)) } : old));
+    setDeck(state);
     setExiting(null);
-    if (last.decision === 'interested') setLiked((l) => l.filter((id) => id !== last.id));
-    else setSkipped((n) => Math.max(0, n - 1));
-    if (!practice) save.mutate({ id: last.id, status: 'new' });
-  }, [history, practice, save]);
+    setLastLiked(null);
+    if (!practice) save(undone.id, 'new');
+  }, [deck, practice, save, setDeck, qc]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
-      if (t.closest('input, select, textarea, [contenteditable]') || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === 'ArrowRight') decide('interested');
-      else if (e.key === 'ArrowLeft') decide('skipped');
-      else if (e.key === 'z' || e.key === 'Z' || e.key === 'Backspace') undo();
-      else return;
+      const t = e.target;
+      if ((t instanceof Element && t.closest('input, select, textarea, [contenteditable]')) || e.metaKey || e.ctrlKey || e.altKey) return;
+      const isUndo = e.key === 'z' || e.key === 'Z' || e.key === 'Backspace';
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && !isUndo) return;
       e.preventDefault();
+      const now = Date.now();
+      // Undo is never held back (only a held key's repeats are ignored): it is how you stop a swipe.
+      if (isUndo) {
+        if (gate.current.checkUndo(e) === 'ok') undo();
+        return;
+      }
+      // A held key, a key inside 350 ms of the last one, or the pause after a burst: dropped, not queued.
+      if (gate.current.checkKey(e, now) !== 'ok') {
+        if (gate.current.heldTooLong(now)) setSlowDown((s) => (s?.kind === 'burst' ? s : { kind: 'held', at: now }));
+        return;
+      }
+      decide(e.key === 'ArrowRight' ? 'interested' : 'skipped', undefined, true);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -352,10 +310,13 @@ export function SwipePage() {
     else setDrag({ x: 0, y: 0, dragging: false });
   };
 
-  const total = deck?.length ?? 0;
+  const theme = useTheme();
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const pipeline = useMemo(() => pipelineCounts(jobs ?? []), [jobs]);
-  const likedJobs = liked.map((id) => byId.get(id)).filter((j): j is JobRow => Boolean(j));
-  const behind = deck ? deck.slice(pos + 1, pos + STACK).map((id) => byId.get(id)).filter((j): j is JobRow => Boolean(j)) : [];
+  const liked = useMemo(() => [...deck.seen].reverse().filter((s) => s.decision === 'interested').map((s) => byId.get(s.id)).filter((j): j is JobRow => Boolean(j)), [deck.seen, byId]);
+  const skipped = deck.seen.filter((s) => s.decision === 'skipped').length;
+  const behind = view.upcoming.slice(0, STACK - 1);
+  const filterCount = [category, eligibility !== 'all', sort !== 'recommended', practice].filter(Boolean).length;
 
   return (
     <div className="swipe-page">
@@ -363,40 +324,57 @@ export function SwipePage() {
         <div className="page-heading">
           <div>
             <div className="eyebrow">QUICK REVIEW</div>
-            <h1>Swipe through new jobs</h1>
-            <p className="page-description">Right for interested, left to skip. Best matches come first, and every swipe updates the job board.</p>
+            <PageTitle em="new jobs">Swipe through new jobs</PageTitle>
+            <p className="page-description">Right for interested, left to skip. Best matches come first: AI-scored tiers, then keyword match. Your place is kept.</p>
+          </div>
+          <div className="swipe-heading-actions">
+            <button type="button" className="swipe-filters-toggle" aria-expanded={filtersOpen} aria-controls="swipe-controls" onClick={() => setFiltersOpen((o) => !o)}>
+              <Icon name="filter" size={14} /> Filters{filterCount ? ` · ${filterCount}` : ''}
+            </button>
+            <Button size="sm" variant="ghost" onClick={() => setDeck({ current: null, seen: [] })}><Icon name="refresh" size={14} /> New deck</Button>
           </div>
         </div>
 
-        <div className="swipe-controls">
+        <div id="swipe-controls" className={cx('swipe-controls', filtersOpen && 'is-open')}>
           <label className="filter-field">
             <span>Category</span>
-            <Select value={category} onChange={(e) => setCategory(e.target.value)}>
+            <Select value={category} onChange={(e) => setFilters({ category: e.target.value })}>
               <option value="">All categories</option>
               {categories.map((c) => <option key={c} value={c}>{c}</option>)}
             </Select>
           </label>
-          <label className="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" checked={hideIneligible} onChange={(e) => setHideIneligible(e.target.checked)} /> Hide jobs I'm not eligible for</label>
-          <label className="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" checked={practice} onChange={(e) => setPractice(e.target.checked)} /> Practice (don't save swipes)</label>
-          <label className="flex items-center gap-2 text-xs text-slate-300" title="Fetches each card's description from the job site when it reaches the top, for pay and requirements"><input type="checkbox" checked={autoDetails} onChange={(e) => toggleAutoDetails(e.target.checked)} /> Fetch details for each card</label>
-          <div className="flex-1" />
-          <Button size="sm" variant="ghost" onClick={() => setDeckKey((k) => k + 1)}><Icon name="refresh" size={14} /> New deck</Button>
+          <label className="filter-field">
+            <span>Show</span>
+            <Select value={eligibility} onChange={(e) => setFilters({ eligibility: e.target.value as DeckEligibility })}>
+              <option value="all" title="Ineligible jobs come last">All jobs</option>
+              <option value="eligible">Eligible only</option>
+              <option value="overridden">Overridden</option>
+            </Select>
+          </label>
+          <label className="filter-field">
+            <span>Order</span>
+            <Select value={sort} onChange={(e) => setFilters({ sort: e.target.value as DeckSort })}>
+              <option value="recommended">Recommended</option>
+              <option value="newest">Newest first</option>
+            </Select>
+          </label>
+          <label className="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" checked={practice} onChange={(e) => setFilters({ practice: e.target.checked })} /> Practice (don't save swipes)</label>
         </div>
 
         {jobsQ.isLoading && <p className="text-sm text-slate-400">Loading jobs…</p>}
         {jobsQ.isError && <p className="text-sm text-red-300">{(jobsQ.error as Error).message}</p>}
 
-        {deck && (
+        {jobs && (
           <div className="swipe-stage">
             <div className="swipe-stack">
               {!current && !exiting && (
-                <EmptyState title={total ? 'You reached the end of this deck' : 'No new jobs to review'}>
-                  {total ? 'Every card here has a decision. Find your picks on the job board\'s Interested tab.' : <>Pull the latest jobs from the <a className="text-accent underline" href="#/jobs">job board</a>, or change the filters above.</>}
+                <EmptyState title={view.total ? 'You reached the end of this deck' : 'No new jobs to review'}>
+                  {view.total ? 'Every card here has a decision. Find your picks on the job board\'s Interested tab.' : <>Pull the latest jobs from the <a className="text-accent underline" href="#/jobs">job board</a>, or change the filters above.</>}
                 </EmptyState>
               )}
               {[...behind].reverse().map((j, i, arr) => {
                 const depth = arr.length - i;
-                return <SwipeCard key={j.id} job={j} className="is-behind" style={{ transform: `translateY(${depth * 18}px) scale(${1 - depth * 0.04})`, filter: `brightness(${1 - depth * 0.2})` }} />;
+                return <SwipeCard key={j.id} job={j} className="is-behind" style={{ transform: `translateY(${depth * 12}px) scale(${1 - depth * 0.04})`, filter: `brightness(${1 - depth * 0.25})` }} />;
               })}
               {current && (
                 <div
@@ -411,10 +389,14 @@ export function SwipePage() {
                     key={current.id}
                     job={current}
                     stamp={drag.x / SWIPE_DISTANCE}
-                    details={{
-                      detail: detailQ.data?.id === current.id ? detailQ.data : undefined,
-                      fetching: fetchDetails.isPending && fetchDetails.variables === current.id,
-                      onFetch: () => fetchDetails.mutate(current.id),
+                    extras={{
+                      queueLabel: labels[current.id] ?? null,
+                      scoresOnSwipe,
+                      onRead: () => read.mutate(current.id),
+                      reading: read.isPending && read.variables === current.id,
+                      onOverride: () => override.mutate(current.id),
+                      overriding: override.isPending,
+                      legacy: legacy ? legacyDetails ?? { salary: null, requirements: [], hasText: false } : null,
                     }}
                   />
                 </div>
@@ -429,18 +411,32 @@ export function SwipePage() {
                   <SwipeCard job={exiting.job} stamp={exiting.dir * 1.2} />
                 </div>
               )}
+              {/* Notices sit over the top of the card, so a short window never pushes them below the fold. */}
+              <div className="swipe-notices">
+                {slowDown && (
+                  <p className="swipe-slow-down" role="status">
+                    {slowDown.kind === 'burst' ? "Slow down: that's 5 in 10 seconds. Arrow keys pause for 3 seconds." : 'Slow down: holding a key does nothing. Press it once per job.'}
+                  </p>
+                )}
+                {!practice && lastLiked && fillMode !== 'off' && (
+                  <p className="swipe-note" role="status">
+                    Marked Interested.{' '}
+                    {fillMode === 'confirm' ? <a href="#/applying" className="inline-block py-1.5 text-accent underline underline-offset-2">Ready to fill: {readyToFill}</a> : 'Its application is queued to fill.'}
+                  </p>
+                )}
+              </div>
             </div>
 
             <div className="swipe-actions">
               <button type="button" className="swipe-btn nope" aria-label="Skip" disabled={!current} onClick={() => decide('skipped')}><Icon name="close" size={26} /></button>
-              <button type="button" className="swipe-btn undo" aria-label="Undo last swipe" disabled={!history.length} onClick={undo}><Icon name="undo" size={18} /></button>
-              <button type="button" className="swipe-btn like" aria-label="Interested" disabled={!current} onClick={() => decide('interested')}><Icon name="heart" size={26} /></button>
+              <button type="button" className="swipe-btn undo" aria-label="Undo last swipe" disabled={!deck.seen.length} onClick={undo}><Icon name="undo" size={18} /></button>
+              <button type="button" className="swipe-btn like" aria-label="Interested" disabled={!current} onClick={() => decide('interested')}><Icon name={theme === 'observe' ? 'check' : 'heart'} size={26} /></button>
             </div>
           </div>
         )}
       </div>
 
-      <ProgressSidebar total={total} done={Math.min(pos, total)} liked={likedJobs} skipped={skipped} pipeline={pipeline} practice={practice} scoring={scoring} />
+      <ProgressSidebar jobs={jobs ?? []} total={view.total} done={view.done} liked={liked} skipped={skipped} pipeline={pipeline} practice={practice} labels={labels} readyToFill={readyToFill} fillMode={fillMode} />
     </div>
   );
 }

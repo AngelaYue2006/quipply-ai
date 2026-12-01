@@ -1,4 +1,5 @@
 import { chromium } from 'playwright';
+import { assertBrowserAllowed } from './kill-switch';
 
 /** A posting page after its JavaScript has run: the rendered HTML and where the browser ended up. */
 export type Rendered = { html: string; finalUrl: string };
@@ -17,6 +18,7 @@ export class BrowserMissingError extends Error {}
  * posting, and return the HTML. Images, fonts and media are skipped. Nothing is clicked or typed.
  */
 export const renderWithChromium: RenderPage = async (url) => {
+  assertBrowserAllowed(); // QUIPPLY_NO_BROWSER=1: scratch and QA servers never open a browser
   let browser;
   try {
     browser = await chromium.launch({ headless: true });

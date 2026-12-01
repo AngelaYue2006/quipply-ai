@@ -141,7 +141,7 @@ The profile is the single source of truth for matching now and for filling appli
 | Skills | languages, frameworks/libraries, tools/platforms, domains (e.g. ML, distributed systems), each with an optional level (familiar / proficient / expert) | Used heavily by matching |
 | Preferences | target roles/categories, terms (e.g. Summer 2027), locations, remote OK, willing to relocate (yes / no / some places), company exclusions, minimum pay (optional) | Drives job filters and the eligibility step |
 | Work authorization (you only) | authorized to work in the US, need sponsorship now, need sponsorship in the future, citizenship status, security clearance | Stored as explicit answers, never inferred |
-| Standard answers (you only for EEO) | over 18, earliest start date, available for full term, how you heard about us (default), gender, race/ethnicity, veteran, disability (each with "decline to answer" as a choice) | Feeds the V2 answer ladder |
+| Standard answers (you only for EEO) | over 18, earliest start date, available for full term, how you heard about us (default), gender, race/ethnicity, veteran, disability, transgender, sexual orientation, relocate, on-site, commute, internship dates, desired compensation, relatives employed, restrictive covenants (Dec 1, 2026) (each with "decline to answer" as a choice) | Feeds the V2 answer ladder |
 | Writing samples (list) | title, kind (essay / application answer / email / other), text | For voice matching later |
 | Resumes | uploaded PDFs with a label and a default | Managed on the same screen |
 
@@ -192,7 +192,7 @@ Jobs come from the public `listings.json` that powers the Simplify/Pitt CSC inte
 
 **Browsing:**
 
-- Default view: active jobs, newest first, with a "New" badge on jobs first seen in the latest pull.
+- Default view: active jobs in the **Recommended** order (decided and built Dec 1, 2026; see "Keyword match and the Recommended order" under Matching), with a header and count per tier, and a "New" badge on jobs first seen in the latest pull. A Sort menu switches to Newest or Match score; clicking a column header sorts by that column.
 - Filters: text search over company, title and fetched descriptions (SQLite FTS5), category, term, location (text + "remote"), ATS, posted within N days, degree, user status, and later match score. "Apply my preferences" sets filters from your profile preferences.
 - Row actions: open posting (new tab), mark interested / skipped / applied, add a note. Bulk actions on selected rows.
 - Job detail panel: all listing fields, description (with a **Fetch description** button), match panel, your notes.
@@ -385,7 +385,20 @@ User message: `<job title="…" company="…">{description}</job>` followed by `
 - **Score match** on the job panel and **Score selected** on the board. Score selected first shows the job count and an estimated cost (about 4 characters per token, prices from config) and asks to confirm; then it runs two jobs at a time with a progress bar and cancel.
 - Results are saved to `job_matches` and reused until the profile version or the matcher version changes; then the panel says "profile changed, rescore".
 - The match panel shows the eligibility checklist first (live code rules plus the model rows from the last score, failures first, unmentioned rules on one line), then the score, verdict, cap, strengths with evidence, gaps, skills checklist, summary and warnings. The board gets a sortable score column and a minimum-score filter.
-- The board shows "Ineligible" and the blocking rules for any job the live rules block, scored or not (sorted below unscored jobs), and a "Hide ineligible (N)" toggle.
+- The board shows "Ineligible" and the blocking rules for any job the live rules block, scored or not (sorted below unscored jobs), and an Eligibility filter (All, Eligible, Overridden, Ineligible; it replaced the "Hide ineligible (N)" toggle on Dec 1, 2026).
+
+### Keyword match and the Recommended order (decided and built Dec 1, 2026)
+
+**Decision (the user, Dec 1):** "have first 50 in deck scored based on initial latex and ATS keyword matching which should be automatic if we retrieve description. from here we can do a more in depth scoring when swiping." And: "the scoring should retain the same logic." So there are two signals, and only one of them is a score:
+
+- **Keyword match (code only, a ranking signal):** the posting's terms from a curated dictionary (`src/jobs/skills-dictionary.ts`: about 260 languages, frameworks, cloud and data tools, practices, degrees and majors, with aliases: JS = JavaScript, Postgres = PostgreSQL, k8s = Kubernetes; C++, C#, .NET kept whole) against your default resume's extracted text plus your profile skills, degrees and majors (`src/jobs/skills.ts`, `src/jobs/cards.ts`).
+  - Whole words only, by tokenizing once (no substring matches, no backtracking). Words that are also everyday words or letters (Go, R, C, Swift, Spark) count only with their exact capitalization and in a skills context.
+  - Terms under a Requirements-style heading weigh 3, under Nice to have (or marked "preferred" inline) 1, elsewhere 1. With one degree level you have ("BS or MS"), the others aren't counted missing.
+  - `JobRow.keyword = { pct, matched[], missing[], required: {matched,total}, preferred: {matched,total} }`, computed on load and cached per job by description and keyword-set key. Shown as **"Keyword match 72%"**, never as a fit score. It never feeds the AI score, the verdict, the tier or eligibility.
+- **The AI fit score is unchanged:** the same rules, matcher (`rubric@4`), prompt (`match-fit@2`), weights, caps, thresholds and quote check. A test pins `MATCHER_VERSION` and `SCORE_CONFIG`, and checks a scored job's result is identical with and without keyword data.
+- **Recommended order** (`src/shared/rank.ts`, used by the board and Swipe): tiers Strong (≥ 80), Good (65–79), Likely fit not scored (eligible, matches your role, term and location preferences), Stretch (50–64), Not scored, Weak (< 50), Eligible by your override, Ineligible. Tier membership comes only from the AI score and the code eligibility rules. Inside a tier: AI score, then keyword match, then your skills it names, fewer unknown checks, newest. Old scores keep their tier, marked "rescore".
+- **"Mark eligible anyway" (per job, your decision only):** `jobs.eligibility_override` plus the blocker rules it covers (migration `0008_eligibility_override`). `checkEligibility` moves covered blockers to `overridden`; a different blocker appearing later still blocks. An overridden job can be scored (one model call) and filled, ranks in its own tier near the bottom, and has a filter ("Overridden") on the board and in Swipe. The checklist shows the overridden rule struck through. No model or rule ever sets it; profile answers on forms don't change.
+- **Card details in the list:** every `JobRow` carries `card` (pay, the top 3 requirement bullets with eligibility boilerplate last, and, for AI-scored jobs, the required and preferred stack from the match checklist plus the description, with the ones you have), `keyword`, `estimate` and `rank`. Swipe and the board need no per-job request. Measured: about 540 B per job extra, 786 KB for 800 jobs that all have long descriptions; the first load after a restart builds the cache (under a second for 800), later loads take under 100 ms.
 
 **Demo and evaluation scripts:**
 
@@ -401,7 +414,7 @@ Three screens and a settings page, at `http://127.0.0.1:<port>`.
 | Profile | Section cards (see Profile), resumes, completeness meter (which sections are empty) | Edit and save per section; upload resume; Import from resume → review screen; export/import JSON |
 | Resume import review | Current vs. imported value per field | Check fields, Accept selected, Discard |
 | Jobs | Pull jobs button with last-pull time and counts; filterable, sortable job table; detail panel with description and match panel | Pull jobs; filter; mark status; add note; fetch descriptions; score match; score selected (with a cost estimate) |
-| Settings | Data folder, model IDs, API key status, listings source URL, pull window (default 7 days), cost so far (from `llm_calls`) | Save |
+| Settings | Data folder, model IDs, API key status, listings source URL, pull window (default 7 days), cost so far (from `llm_calls`), Appearance (theme) | Save; pick a theme (saved at once) |
 | Swipe | One job card at a time (company, title, locations, term, category, match score, eligibility blockers), with a progress sidebar: deck progress, this session's interested/skipped counts, pipeline counts and recently liked jobs | Swipe or press → for interested, ← to skip, Z to undo; category and eligibility filters; practice mode |
 | Applying | The run in progress (job, state, latest steps), questions waiting for your answer across every prepared job, and recent runs with what each left for you | Answer a question once for every job; open a job; cancel the run; view the run screenshot |
 | Spreadsheets | Connected .xlsx/.csv files and a grid editor for the chosen worksheet | Connect by path or upload a copy; edit cells; add rows and columns; delete rows; save to the file; reload; download; disconnect |
@@ -418,13 +431,36 @@ Three screens and a settings page, at `http://127.0.0.1:<port>`.
 - Settings accepts a custom default pull window (0?3650 days; 0 means all). The Jobs pull selector also displays a custom saved default.
 - Empty states explain the next action: before the first pull, show the empty board, the listing source, and a Pull jobs action; a filtered empty result offers Reset filters.
 
+### Themes and the design system (decided and built Dec 1, 2026)
+
+The visual source of truth is `.superdesign/design-system.md` ("Observe, for job hunting"). The look above (dark ink, lilac) is kept as the **classic** theme.
+- **Two themes**, chosen in **Settings › Appearance** and saved as `theme` in `<DATA_DIR>/settings.json`:
+  - `observe` (default): black and white, one emerald accent, liquid glass on floating chrome only (sidebar rail, header queue pill, job drawer, toasts, swipe card and buttons, phone tab bar), Instrument Serif page titles, pill buttons, chips and inputs, a score ring.
+  - `classic`: the look before Dec 1, 2026. Its colors, radii and fonts are byte-identical; `scripts/ui-compare.ts` checks computed styles and screenshots against a baseline taken before the restyle.
+  - An old settings file without `theme`, or with an unknown one, loads as `observe` (other settings are kept).
+- **How it applies:**
+  - `<html data-theme>` selects the theme. Every color is a CSS custom property in `web/src/tokens.css`, generated from `web/src/theme-tokens.ts` (the one JS-readable token table). Tailwind's `slate-*`, `accent` and `font-sans` names point at those tokens, so utility classes follow the theme. Observe-only rules live in `web/src/observe.css`, each scoped to `:root[data-theme='observe']`.
+  - Markup differs only where the design needs it, through `useTheme()` (`web/src/theme.ts`): the primary pill's nested icon circle (`Button trailingIcon`), `PageTitle` (serif with one italic word), `ScoreRing` (board, swipe card, job panel), the observe swipe card order, and the phone tab bar. Classic renders its old markup.
+  - **First paint:** the server (and Vite in dev) replaces `__QUIPPLY_THEME__` in `index.html` with the saved theme on each request; an inline script falls back to `localStorage['quipply.theme']`, then `observe`. The app mirrors the choice to localStorage (every access in try/catch), and when `GET /api/settings` disagrees, the server wins. So the theme survives reloads and restarts.
+  - **Saving:** Appearance applies the theme at once and saves it with `PATCH /api/settings` (`{ theme }`; merges into the saved settings). `PUT /api/settings` without `theme` keeps the saved one; an unknown theme is a 400.
+- **Fonts:** Inter (variable) and Instrument Serif (regular, italic) are self-hosted as `woff2` in `web/public/fonts/` with their OFL licenses, loaded only under observe under our own family names (`Quipply Inter`, `Quipply Instrument Serif`), so classic still falls back to system fonts as before. No Google Fonts request and no new external host.
+- **Layout rules kept in both themes:** the document never scrolls (each page scrolls in its own `position: relative` container); the floating rail sits in the flex row with margins, not `position: fixed`; the phone tab bar is fixed, and `main` reserves its height with padding.
+- **Phones (observe):** a bottom glass tab bar with five places (Board, Swipe, Applying, Profile, Settings). Spreadsheets is linked from the top of Settings.
+- **Glass fallbacks:** without `backdrop-filter`, or with `prefers-reduced-transparency: reduce`, glass becomes solid `--c-glass-solid` with a 1px border. Tables, forms, question lists and step logs are always solid.
+- **Motion:** route content fades in and rises 12px; newly scored board rows flash emerald once (600 ms). With `prefers-reduced-motion`, only opacity changes and the flash is a static tint. Classic keeps its old transitions.
+- **Accessibility:** observe text tokens meet 4.5:1 on their backgrounds (`tests/theme-tokens.test.ts`); the focus ring is 2px emerald with a 3px offset (classic keeps its 3px violet ring); primary actions are at least 40px tall (44px on phones); status always has a word or icon.
+- **Rule for new UI:** use the tokens (`var(--c-…)`) or the remapped Tailwind classes and the components in `web/src/components/ui.tsx`, never hex literals (a test fails on any hex color in `web/src` outside the token files), and check both themes with `scripts/ui-check.ts --theme classic|observe`.
+- **Revert:** Settings › Appearance › Classic, or the file snapshot of the old `web/` folder in `data/backups/ui-classic-2026-12-01/` (see its `RESTORE.md`).
+
 ### Swipe review and spreadsheets (added 2026-11-29)
 
 **Swipe** is a faster way to triage the job board. It adds no new state: swiping right sets the job's status to `interested`, swiping left sets `skipped`, and undo sets it back to `new`, all through `PATCH /api/jobs/:id`.
-- The deck holds open jobs with status `new`. Eligible jobs come first, then higher match scores (unscored last), then the newest postings (`buildDeck` in `src/shared/swipe.ts`).
-- The deck is a snapshot taken when the page loads or a filter changes, so cards don't reshuffle mid-swipe.
-- Practice mode swipes without saving.
-- **Card details (added 2026-11-29):** the top card shows the posted pay range and up to four key requirements, read from the stored description by code (`src/jobs/details.ts`, no model). Without a description, the card offers **Get details** (one fetch). The opt-in **Fetch details for each card** fetches the top card's description when it reaches the top, once, never retried automatically. The listings file has no pay or requirements, so neither is known at pull time. The posting link is a full-width button so a click can't turn into a drag.
+- The deck holds open jobs with status `new`, in the Recommended order (see Matching), or newest first. Filters: category, Show (all with ineligible last, eligible only, overridden), order, practice.
+- **The deck keeps its place (changed Dec 1, 2026):** cards you've swiped stay out and never reorder; the card on top is pinned (a score landing never swaps it); the cards below it follow the live order, so new scores and keyword matches re-rank only cards you haven't reached. The place (top card, swiped cards, undo history) is kept per filter choice outside the page (`web/src/pages/swipe-store.ts`), mirrored to localStorage, and the top card is in the URL (`#/swipe/<id>`), so leaving the page, a list reload or a page reload continue where you were. **New deck** starts over. (Brief 02's server-side deck table was not built; the local store covers navigation and reloads.)
+- Practice mode swipes without saving, in its own deck.
+- **Card details (changed Dec 1, 2026):** everything comes from the list payload, so no card makes its own request: the AI fit ring and tier badge (or "Keyword match 72%" with matched and missing keyword chips when there's no AI score), the pay chip, the stack chips (required solid, preferred outlined, an emerald dot on ones you have), up to 3 requirement bullets, and a linked title. A job without a description says "Description not fetched yet" with its queue state and a **Read it now** button. **Get details** and **Fetch details for each card** are gone.
+- **Look-ahead AI scoring (added Dec 1, 2026):** when the top card changes, the page sends the deck from that card on (`POST /api/queue/lookahead`, your action, not a timer); the server queues an AI score, first in line, for the first 5 of them that are eligible (or overridden), open, not skipped or applied, without a current score and whose description fetch didn't fail. Setting **AI-score the next 5 cards while I swipe** (`scoreAhead`, on).
+- **Key protection (added 2026-12-01):** held keys don't repeat swipes, keyboard swipes are at least 350 ms apart, and 5 Interested swipes in 10 seconds pause the arrow keys for 3 seconds. See "Spam and mass-change safety".
 - **Scoring on Interested (added 2026-11-29):** right after a job is marked Interested (a right swipe, or the Interested button in the job panel), the dashboard calls `POST /api/jobs/:id/auto-score`. The server fetches the description if there is none, then scores the match: one model call per job. It is skipped when the job already has a current score, when the job is no longer Interested by the time its turn comes (undo), or when **Score jobs when I mark them Interested** is off in Settings (on by default). Requests are queued and run one job at a time, and each one starts from your swipe or click. Bulk status changes on the board don't trigger it, and Practice mode saves nothing so it never scores.
 
 **Spreadsheets** open trackers you already keep, beside the board. Files never leave this computer and nothing is sent to any service.
@@ -525,24 +561,50 @@ The app applies to jobs for you, one at a time at first, without opening portals
 
 **Decisions:**
 
-- **Submit is a setting.** Off by default: a filled form waits for your approval in the dashboard, and the app makes the final click only when you approve that job. With auto-submit on, the app submits by itself only when all of these hold: every field came from your profile or saved answers, nothing waits for you, no model wrote any text, no CAPTCHA appeared, and the daily cap isn't reached. This replaces SPECv2 hard rule 1 ("never submit").
+- **Who presses Submit is a setting: Settings › Applying › `submitMode` (built Nov 30, 2026).** This replaces SPECv2 hard rule 1 ("never submit").
+  - **`manual` (default, strictest):** the app never presses an application's Submit button. You submit in the takeover window.
+  - **`dashboard`:** a fully filled form (ready for review, its window still open, nothing failed or unverified) shows **Submit…** in the job panel. It lists every answer, with sensitive answers and statements highlighted; the app presses Submit once only after you confirm.
+  - **`auto` (least strict):** after a background fill, the app submits by itself only when all of these hold:
+    - the site is Greenhouse or Lever;
+    - every answered field was filled and read back (none failed or unverified);
+    - no required question was left for you;
+    - every sensitive or attestation answer came from your profile or your own saved answer, never from the agent;
+    - fewer than `autoSubmitDailyCap` automatic submits today (default 15);
+    - no application to the same company in the last 30 days, counting unconfirmed and in-flight ones;
+    - at least 60 s since the last automatic submit (`AUTO_SUBMIT_GAP_MS`, added Dec 1, 2026);
+    - a fill the work queue started was confirmed by you (`work_items.confirmed_at`: the Ready to fill tray or a fill button; added Dec 1, 2026). `fillMode: 'immediate'` with `submitMode: 'auto'` is refused in Settings.
+
+    Anything else stops with the reason, and you submit yourself. Auto runs use an on-screen window, because an off-screen one is itself a bot signal.
+  - **Every press, in either mode** (`submitRun` in `src/apply/runs.ts`):
+    1. `submitting` is saved first. An app restart mid-submit records `submit_unconfirmed`, never a retry.
+    2. Every filled answer is read back once more (`src/apply/verify.ts`). A mismatch hands the window to you.
+    3. Playwright disconnects, so CDP Runtime is off.
+    4. The form's own button, checked by `submitButton()` (exactly one, inside the form, text "Submit application"), is pressed with plain mouse input from a Runtime-free client (`src/browser/submit.ts`).
+    5. Only a confirmation (`/confirmation`, `/thanks` or thank-you text with the form gone) counts as `submitted`. A send without one is `submit_unconfirmed`. A CAPTCHA, field errors, a refusal or no reaction hand the window to you.
+    6. Nothing is ever retried. The app never solves a CAPTCHA.
+  - **Settings text** warns that sites may detect automation (more CAPTCHAs, Greenhouse's emailed code, Lever's "error verifying your application", flagged applications) and that you're responsible for every answer.
 - **No portal in front of you.** Forms are read without a browser where possible: Greenhouse's Job Board API returns every question (`?questions=true`), and Lever's apply page is server-rendered HTML. Ashby renders its form with JavaScript, so it's read in the browser step. Submitting through Greenhouse's API needs the employer's key, so filling always happens in a browser.
 - **One at a time first.** Built idempotent and resumable so parallel runs can be added later.
 - **ATS scope:** Greenhouse, Lever and Ashby.
 - **CAPTCHAs are never bypassed.** Lever pages carry hCaptcha and Ashby pages reCAPTCHA (seen Nov 29), so auto-submit will often stop there and hand the job to you.
 
-**Hard rules kept from SPECv2:** work authorization, sponsorship, citizenship and EEO answers come only from your profile or from you, never from a default or a model. Attestations ("I certify…", consent, signatures) are answered only by an answer you saved for that exact question. Required fields are never left blank silently. Every field records its value, source and status.
+**Hard rules kept from SPECv2:** work authorization, sponsorship, citizenship and EEO answers come only from your profile or from you, never from a default or a model. Attestations ("I certify…", consents to background checks, texts or marketing, signatures, privacy and AI-use policies) are never answered or ticked by the app, not even from a saved answer: you answer them in the window (`ladder@3`, Nov 30, 2026). A field counts as sensitive or an attestation from its options too ("Please select one" with visa-sponsorship options is a work-authorization question). Required fields are never left blank silently. Every field records its value, source and status.
 
-**Answer ladder (code, no model):**
+**Answer ladder (code, no model; `ladder@4`, Dec 1, 2026, brief 05):**
 
-1. Profile rules by label:
-   - Identity and contact: name, contact details and links.
-   - Education: school, degree, major, GPA and graduation.
-   - Work authorization, with separate rules for "requires sponsorship" and "authorized without sponsorship". Citizenship is answered only for the plain question.
-   - Over 18, start date, how you heard, and EEO.
-2. Your saved answer for the exact normalized question, reused across every company. Normalizing lowercases the label, trims punctuation and replaces the company name with `{company}`.
-3. Option matching: exact, then case-insensitive, then synonyms (Yes/Y, Male/Man, decline variants), then a unique whole-word match. Anything else is no match, never a guess.
-4. Nothing answers it: required → "needs you", optional → blank. Written answers wait for you.
+1. **The canonical question catalog** (`src/apply/catalog.ts`): every question the app knows, once, with its sensitivity class, the profile field or standard answer that answers it, example phrasings and regex families. Which entry a label is gets decided by code in tiers, first hit wins, cached per normalized label:
+   1. exact: the normalized label equals one of the entry's phrasings;
+   2. regex families, specific entries first, with per-entry exclusions ("race if not Hispanic" is race; "Do you identify as transgender?" never reaches gender; a question naming the UK, Canada or another country never reaches the US work-authorization rules);
+   3. token-set similarity (threshold 0.75, margin 0.15 over the next entry, same polarity cues such as "without", "not", "future"), **non-sensitive entries only**.
+
+   Normalization v2 (`src/apply/normalize.ts`) lowercases, swaps the company name for `{company}`, drops "(optional)", required marks, punctuation and leading frames ("please", "do you", "what is your"), and unifies spellings (US / U.S. / United States, e-mail, ZIP). `normalizeLabel` (v1) stays the storage key of question rows.
+   The catalog covers identity, full address, links (Twitter, other URL), current employer, "worked here before" (derived from Experience), relatives employed, restrictive covenants, school, degree (by status: in progress when graduation is in the future), major, GPA, graduation, current student, work authorization (US, without sponsorship, sponsorship, citizen, citizen or green card, the job's country for US jobs only, clearance; F-1/J-1/CPT/OPT, sponsored statuses and export control as sensitive questions with no profile field), over 18, start and internship dates, full term, relocation, on-site, commute, desired compensation, how you heard, and EEO including transgender, sexual orientation and LGBTQ+.
+2. **Profile › Application answers** (`profile.answerBank`): your answer to a question the profile has no field for, keyed by the catalog id or by the normalized question, with every wording seen. It matches by catalog id, by exact wording, or (non-sensitive questions only) by close similarity.
+3. Your saved answer for the exact normalized question (answers saved before Dec 1, 2026).
+4. An AI-chosen option you asked for (contextual answers, below): non-sensitive questions with options only, marked "AI-chosen, review".
+5. Nothing answers it: required → "needs you", optional → blank. Written answers wait for you.
+
+Option matching: exact, case-insensitive, synonyms, a unique whole word, and **by meaning** (`src/apply/options.ts`): yes / no / decline wordings ("Yes, I am"), degree level and status, graduation-year ranges ("2027 or later", "2026-2027"), GPA buckets ("3.5 - 4.0"), country (United States of America / USA) and EEO meanings. Two candidates, or none, is no match: never a guess.
 
 Special cases:
 - Hidden fields are left to the page.
@@ -551,7 +613,17 @@ Special cases:
 
 **Idempotency:**
 - A job's form is read once and stored with a hash. "Re-read form" fetches it again and changes nothing if the hash is the same.
-- A plan is recomputed only when one of its inputs changes: form hash, profile version, saved answers, default resume or planner version. The recompute is local.
+- A plan is recomputed only when one of its inputs changes: form hash, profile version, Application answers, saved answers, AI-chosen answers, default resume or planner version. The recompute is local. Saving only Application answers doesn't bump the profile version, so it never makes match scores stale.
+
+**Needs your answers (Applying page, Dec 1, 2026):**
+- Lists questions only from jobs in play: Interested (the Ready to fill tray included), or with an active, needs-input or ready-for-review run. Skipped, applied, closed, and new jobs without such a run are left out.
+- One row per unique question (catalog id, Application answers key, or a close wording), with "N jobs · M wordings" and the wordings listed. One answer is saved to the profile: the catalog's profile field (Contact › city, Standard answers › relocate, an EEO answer) when it fits, otherwise Application answers. Attestations are never saved.
+- **Dismiss** hides a question everywhere; × on a job chip hides it for that job (`apply_dismissals`, migration `0009_answer_catalog`). **Show dismissed** restores them. A dismissed question stays unanswered, so the takeover still outlines it.
+- The Ready to fill tray has **Remove** per job (unmark Interested, back to New, with Undo) and **Clear tray** (confirmed); both use the job status routes, so pending queue items are cancelled as for any status change.
+
+**Profile:** new Standard answers (transgender, sexual orientation, relocate, on-site, commute, internship dates, desired compensation, relatives employed, restrictive covenants), Links › Twitter, a "Use United States" fill when the state is a US state or the phone starts with +1 (country is also derived at answer time, never overwriting yours), **Application answers** (edit, delete, wordings seen), and **What your profile can answer** (`GET /api/profile/coverage`): each empty field with the number of questions and jobs on the board that need it. Resume import fills city and state from a "City, ST" / "City, State" header line by code when the model leaves them empty; you still approve them in the review.
+
+**Contextual answers (Settings › Applying › AI suggestions, off by default):** for situational multiple-choice questions the catalog can't answer from your profile ("In which of the mentioned locations are you currently located?" with London / Amsterdam), a **Suggest with AI** click makes one structured call (`apply-context@1`, action `apply_context`, through `src/llm`). The model receives the questions, their options, and **only these whitelisted facts**: city, state and country; relocation; remote preference; graduation and earliest start dates; target terms; current-student status. It returns one of the field's options word for word, or "not applicable", with a reason and a not-a-fit flag. Code checks the option exists; the answer shows as "AI-chosen, review" in the plan, the run and the takeover (outlined), and automatic submit refuses it unless **Automatic submit may send AI-chosen answers** is on (off by default). Never for sensitive, attestation or free-text questions. The apply agent's own mappings are cached per question (`apply_mappings`), so a question it mapped once costs no second call; its picks of a form option are AI-chosen too.
 - A failed re-read keeps the earlier form.
 
 **Milestones** (stop for review after each):
@@ -611,11 +683,11 @@ Special cases:
     - or "needs you".
 
     Code resolves the value, checks it fits the field, fills it and reads it back.
-  - **What the model sees:** field labels and options, the names of the profile fields, the questions your saved answers were given to, and the form's accessibility outline. The outline is taken before anything is filled, with typed values and choices removed. The model never sees a profile value and never acts on the page.
+  - **What the model sees:** field labels and options, the names of the profile fields, the questions your saved answers were given to, and the form's accessibility outline. The outline is taken before anything is filled, with typed values and choices removed. The agent never sees a profile value and never acts on the page. The only profile values that reach a model in the apply path are the contextual-answer whitelist above (only the whitelisted facts, only after your click, only with the setting on).
   - **Sensitive questions never go to the model:** work authorization (including "right to work", H-1B, export control), sponsorship, citizenship, EEO, demographic and attestation questions, and fields whose options are acknowledgements ("I understand…", "I agree…"). Rules answer them from your profile, or they wait for you. The model can't name a sensitive rule, or the over-18 rule (a live run mapped "unrestricted right to work" to it). The planner is `ladder@2`, which recognizes the wider sensitive wording.
   - **Limits:** at most 12 model calls per job. This is a stop for a stuck loop, not a budget. Cost isn't capped, because users bring their own API keys.
   - **Model:** `APPLY_MODEL` on the Settings screen. Default: `protected.Claude-Sonnet-5` with TAMU (still in TAMU's live model list on Nov 30, 2026), `gemini-3.8-flash` with Gemini, otherwise `claude-sonnet-5-5`.
-  - **Never submits:**
+  - **The agent never submits** (only `submitRun` presses Submit, per `submitMode` above):
     - There is no submit action.
     - `safeClick` refuses buttons, links and anything whose text looks like submitting. A new `suggestion` mode allows clicking a typed box's suggestion, for example Lever's location list.
     - Background runs block every write request once the form has loaded, except for 10 seconds after the resume is attached (Lever posts it to `/parseResume`).
@@ -635,8 +707,118 @@ Special cases:
     4. A company-specific answer stays with that job only. It's offered as a draft to review on the next similar question, and never filled in automatically.
     5. Sensitive answers (EEO, work authorization) never go through this call; they already come from profile rules.
 - **A3, Ashby filling**, including reading Ashby's form in the page. Lever is filled by the apply agent (AG1, above).
-- **A4, the auto-submit setting** with the guards above. It detects the confirmation page, never submits a job twice, and enforces a daily cap.
+- **A4, the submit setting: built Nov 30, 2026** (`submitMode` above). It detects the confirmation page, never submits a job twice, and enforces a daily cap and one application per company per 30 days.
+- **Browser layer and human-like input (built Nov 30, 2026; `docs/research/anti-bot-detection.md`):**
+  - **Own launch** (`src/browser/session.ts`):
+    - The app starts your installed Chrome itself, with its own profile and only these switches: a local debugging port, `--disable-blink-features=AutomationControlled`, first-run suppression and the window position.
+    - None of Playwright's default switches, so no `--no-sandbox`.
+    - `navigator.webdriver` is false.
+    - Playwright connects over CDP only to fill. It disconnects before a takeover and before any Submit press, so a page's Runtime probe reads 0 (measured locally: 1 while attached, 0 after disconnecting).
+    - No stealth scripts, no fingerprint changes, no proxies, no CAPTCHA solving.
+  - **Write guard on a raw CDP `Fetch` session**, not `page.route()`, so there are no `no-cache` headers. Bot-check traffic always passes: hCaptcha, reCAPTCHA, Cloudflare challenges, DataDome.
+  - **Human-like input** (`src/browser/human/`, setting `humanInput`, on by default):
+    - Typing: log-normal key timing at about 80–95 WPM (up to 110), separate key holds with natural rollover, digraph effects, Shift handling, word and punctuation pauses, and typo-and-correct in free text only. A long text or URL is pasted with a real Ctrl+V and the clipboard is restored.
+    - Mouse: curved paths with Fitts timing and a bell-shaped speed, a hover, then press and release. Scrolling is by wheel. A field is focused only by a click.
+    - Native dropdowns: click, type the first letters, then Tab.
+    - Reading time before each question.
+    - Every field is read back, and retyped without typos on a mismatch.
+    - Residual signal: file inputs can't be set with trusted events.
+  - **Takeover handover:** the window is shown and Playwright disconnects. A detached watcher polls the page's URL and state without enabling Runtime. When the site refuses a submit and clears the form, the run shows **Refill** (your click only). **Finish in your own browser** lists every answer with copy buttons.
+  - **Applying page:** one row per job (older runs folded under it). **Remove** and **Clear finished** delete finished runs and their screenshots. Submitted and unconfirmed runs can't be removed, because they're the never-apply-twice guard. A stale run offers **Fill again**; **Take over** shows only while that run's window is open and current.
 - **A5, the multi-application queue** (decided Nov 30, 2026, above). It replaces "parallel runs (2–3 at once)": one form fills at a time, and up to 5 filled forms wait for you.
+
+### Work queue (built Dec 1, 2026)
+
+**Decision:** scoring and filling run on the server, so leaving a page or closing the tab loses nothing. Before this, a right swipe held a request open from the page, and its "scoring…" label was lost when you navigated away. Implements docs/recommended-jobs.md §3 and the multi-application queue decided Nov 30.
+
+- **Storage and worker:**
+  - Table `work_items` (migration `0006_work_queue`), processed in-process by `src/queue/`.
+  - No timer: work is added only by your actions, and the worker starts the next item when one finishes.
+  - After a restart, queued and running items become `paused`. **Resume queue** continues them; nothing resumes by itself.
+- **What adds work:**
+  - Marking a job Interested, in Swipe, the job panel or bulk: queues a score (setting **Score jobs I mark Interested**). Its fill depends on `fillMode` (Settings › Applying, changed Dec 1, 2026, see "Spam and mass-change safety" below): by default it waits in the **Ready to fill** tray until you confirm.
+  - **Pull jobs (changed Dec 1, 2026):** queues a `describe` item (no model) for every new active job that passes the eligibility rules (setting **Read descriptions of new jobs after a pull**, `describeAfterPull`, on), so its keyword match ranks it. **AI-score all new jobs after a pull** (`scoreAfterPull`) queues score items instead; it's now off by default.
+  - **Read descriptions** (Swipe and the board, for the backlog: eligible jobs with no description and no failed fetch) and **AI-score N eligible** (`/score-eligible`: eligible or overridden jobs with no current score, out-of-date ones included; failed fetches left out unless `retryFailed`), and **Start filling N applications** in the Ready to fill tray.
+  - The Swipe look-ahead (see "Swipe review"): the next 5 cards that need an AI score, first in line.
+- **Describe items (added Dec 1, 2026):** fetch the description through the existing retrieval (ATS API, JSON-LD, page text, then the browser), at most one request per site at a time, up to `queueConcurrency` at once; re-check eligibility with it; no model call. An HTTP 429 is retried once at the end of the pass.
+- **Progress:** `GET /api/queue` adds `describeBatch` and `scoreBatch` (`{ total, done, ok, ineligible, failed, running }` for the run in progress), shown as "Reading descriptions 120 of 516" and "AI scoring 3 of 5" in a bar on Swipe and the board, and in the header pill (also on phones).
+  - Undo and Skip cancel a job's pending items and stop its running fill.
+- **Score items:**
+  - Order: Interested first, then jobs matching your preferences, then newest.
+  - Up to `queueConcurrency` at once (setting, 1–5, default 3), with at most one description fetch per site at a time.
+  - Eligibility is re-checked with the description; an ineligible job is recorded without any model call.
+  - Then one model call. An HTTP 429 is retried once, at the end of the pass.
+- **Fill items** (Greenhouse and Lever, Interested, eligible, never applied to):
+  - Its score runs first. Then the application is prepared and filled in the background with Settings › Applying (`submitMode`, `humanInput`).
+  - One at a time, and never while a takeover or submit is open: the app's Chrome profile can only be open once.
+  - Never for a company with another job being filled, waiting for you or being submitted.
+  - Filling stops at 5 filled forms waiting for you (`WAITING_CAP`), and continues when one is submitted, removed or closed.
+  - Only the newest waiting form keeps its window open. Taking over an older one fills it again in a window. One window per job needs a shared-browser manager; that's not built.
+- **API:**
+  - `GET /api/queue`, `GET /api/queue/ready`, `GET /api/queue/score-eligible` (counts), `POST /api/queue/enqueue` (score, describe, or confirmed fills), `/confirm-fill`, `/score-eligible`, `/describe-eligible`, `/lookahead`, `/fill-interested`, `/items/:id/cancel`, `/pause`, `/resume`, `/clear-finished`. `POST /api/jobs/:id/eligibility-override { on }`.
+  - The dashboard reads `GET /api/queue` from this computer every 2 s, only while items are queued or running. It never polls a job site.
+  - `POST /jobs/:id/auto-score` and `src/match/auto.ts` are removed.
+- **UI:**
+  - **Every page:** a header indicator ("Scoring 1 of 3 · Filling 1 · 2 waiting for you").
+  - **Applying page:** a Queue section listing each item and its state, with Cancel, Pause/Resume and Clear finished.
+  - **Swipe:** liked cards show their queue state from the server.
+  - **Job board:** refreshes as scores land.
+
+### Spam and mass-change safety (decided and built Dec 1, 2026)
+
+**Decision:** one stray key-repeat, double click, Select-all or race must not start more than a handful of fills, and a fill never starts without a deliberate confirmation (docs/briefs/01-spam-and-mass-change-safety.md). There is still no server timer: the confirm tray is the delay.
+
+- **Settings › Applying:**
+  - `fillMode`: `'confirm'` (default), `'immediate'` or `'off'`. It replaces the boolean `fillInterested`; an old settings file maps `true` to `'confirm'` and `false` to `'off'` when it loads.
+    - **confirm:** marking Interested only scores. The job waits in **Ready to fill**; fills start when you confirm there.
+    - **immediate:** marking Interested also queues the fill, still under the cap and spacing. The page warns, and it can't be combined with `submitMode: 'auto'` (Settings returns 400).
+    - **off:** the queue never fills; the tray is hidden. A job's own Fill button still works.
+  - `dailyFillCap` (1–100, default 25): fill items started since local midnight (running, done or failed, plus cancelled ones that had opened a form). At the cap, fills stay queued with "Daily fill cap reached (25). Raise it in Settings, or continue tomorrow." Nothing wakes at midnight; the next action that kicks the queue continues.
+  - `fillSpacingSeconds` (0–600, default 45): before a fill prepares its form, it waits until this long after the previous fill that opened a form finished. It's an awaited wait inside the running item (detail `pacing: waiting Ns`), and **Cancel** or Undo ends it.
+- **Ready to fill** (derived, no table): Interested, open, eligible Greenhouse or Lever jobs with no pending fill, none finished in the last 24 hours, and no form waiting for you, being filled or sent. Best score first. `work_items.confirmed_at` (migration `0007_fill_safety`) records the confirmation.
+  - `GET /api/queue/ready`; `POST /api/queue/confirm-fill { jobIds }` queues at most 25 per call (`CONFIRM_FILL_CAP`), only jobs in the tray, scoring unscored ones first.
+  - `POST /api/queue/fill-interested` needs `{ confirm: true, expected: N }`, the count you saw; a different count returns 409.
+  - `POST /api/queue/enqueue` with `kind: 'fill'` is a button confirmation: at most 25 ids, tray jobs only.
+- **Never a duplicate fill:** `enqueue('fill')` refuses a job filled in the last 24 hours, or whose latest run is waiting for you or being filled, or that was ever sent. The reason is recorded as a skipped item.
+- **Idempotent status changes:** `PATCH /api/jobs/:id` and `POST /api/jobs/bulk-status` pass only jobs whose status really changed to the queue. Re-sending a status adds nothing. PATCH returns `statusChanged`; bulk returns `changed` and `changedIds`.
+- **Bulk:** at most 2,000 ids. Interested for more than 25 needs `confirm: true` (400 "Confirm marking N jobs Interested."). The board asks first for any bulk change to more than 3 jobs, naming the count and the effect.
+- **Undo stops work:** Undo or Skip cancels queued and paused items, ends a fill's spacing wait, and cancels a run that is still queued, opening or filling, through the job panel's Cancel path (`cancelRun`). A form being submitted or open in a takeover window is never interrupted. The fill rechecks Interested after its spacing wait and after reading the form, before it opens a browser.
+- **Swipe keys** (`web/src/pages/swipe-gate.ts`): key-repeat events are ignored, and keyboard swipes are at least 350 ms apart (a key inside the window is dropped, not queued). After 5 Interested swipes in 10 seconds, a "Slow down" banner shows and arrow keys pause for 3 seconds. A held key also shows the banner. Undo (Z, Backspace) is never held back except its repeats. Those are UI-only timers that send nothing. Swipe saves are chained per job, so an Undo can't overtake its swipe.
+- **Browser kill switch:** with `QUIPPLY_NO_BROWSER=1`, every browser opener throws before launching, and a queue fill fails with "Browser disabled (QUIPPLY_NO_BROWSER)" before it reads the form. Every scratch or QA server must use it. `GET /api/settings` reports `noBrowser`, and the UI check refuses a server without it.
+- **UI:** the Applying page's **Ready to fill** section has a checkbox per job (25 ticked at most), **Start filling N applications**, and a confirm box with the daily cap left. The header shows "N ready to fill". **Fill all Interested** is replaced by the tray. Settings › Applying has the fill mode, fills per day and seconds between fills.
+
+### Email codes (decided and built Nov 30, 2026)
+
+**Decision:** the app may read verification codes and verification links from your Gmail, so a run can finish an emailed-code step itself. Gmail over IMAP with an app password. Scope: codes and verification links.
+
+- **Connection** (`src/email/gmail.ts`, `imapflow` 2.12.1 and `mailparser` 3.14.5, pure JS, pinned):
+  - `imap.gmail.com:993` with implicit TLS, and `GMAIL_ADDRESS` / `GMAIL_APP_PASSWORD` from .env.
+  - Those settings are never logged, shown or sent to a model. Settings shows the address masked.
+- **Read-only by construction:**
+  - INBOX is opened read-only (EXAMINE), and bodies are fetched with `BODY.PEEK`, so nothing is marked read.
+  - Nothing is ever moved, flagged, deleted, stored or sent.
+- **Narrow search:**
+  - Only messages from the sender allowlist, matched exactly or as subdomains: `greenhouse.io`, `greenhouse-mail.io`, `lever.co`, `myworkday.com`, `myworkdayjobs.com`, `workday.com`, `icims.com`, `ashbyhq.com`, `smartrecruiters.com`, `oraclecloud.com`. `EMAIL_SENDER_DOMAINS` replaces the list. Greenhouse's senders are verified: `no-reply@greenhouse.io`, `no-reply@us.greenhouse-mail.io` and `eu.`.
+  - Only mail received since the run started waiting, with 2 minutes of clock skew allowed.
+  - Only mail that names the job's company, and when known, comes from the posting's site. A code for another company is never used.
+- **Codes and links are found by code, never a model:**
+  - A code is 4–8 letters and digits, next to words like code, verification or security.
+  - A link counts only when it is https, its host is on the allowlist, and its path or text says verify, confirm or activate.
+  - A link is opened only with GET, in a new tab of the app's own profile. Navigations to any other host are aborted.
+- **When it reads:**
+  - Only while a run you started is waiting for a code or link: after an approved or automatic Submit, or while you finish a takeover.
+  - It uses IMAP IDLE between looks, with a hard limit of 10 minutes. Then the window is handed to you with "No code arrived".
+  - No background polling.
+- **What happens with a code:**
+  - **Dashboard and automatic modes:** the code is typed with person-like keys into the page's code box. Then the first Submit, Verify, Confirm or Continue button after it in the same form is pressed once, and the confirmation watch goes on. On a detached window this is plain input from a Runtime-free client.
+  - **Manual mode:** the run log says "Code received: 12••56", and `GET /api/jobs/:id/application/email-code` gives the job panel the code for a copy button (`web/src/pages/jobs/EmailCodeNotice.tsx`).
+- **Audit:** each step goes in the run's log without any email content: sender domain, what was found (a code, a link, or why a message was ignored) and the masked code.
+- **Settings › Email** (`web/src/pages/settings/EmailConnection.tsx`):
+  - shows whether email is connected;
+  - **Test connection** logs in and counts allowlisted messages from the last 7 days, without showing content;
+  - shows the setup steps: 2-Step Verification, an app password, .env, restart.
+- **Not in scope:** creating Workday or iCIMS accounts. The reader (`waitForVerification`) is reusable for it.
+- **Not verified live:** the Greenhouse security-code page's exact layout. It's detected by a code-labelled input. Live IMAP needs your app password.
 
 **Design notes (not yet decided):**
 - `docs/auto-apply-reliability.md` covers failure modes, how bot flags work, and recommendations for A2–A5.

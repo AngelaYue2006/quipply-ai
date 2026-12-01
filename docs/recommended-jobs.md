@@ -1,6 +1,14 @@
 # Recommended order on the job board: design
 
-Status: draft, not built (Nov 30, 2026). Decided: every eligible job is scored after a pull. Still open: decisions 1 and 3 at the end, and whether scoring after a pull is on by default.
+Status (Dec 1, 2026): **built.** The Recommended order (§1, plus a tier for jobs you marked eligible anyway) is `src/shared/rank.ts`, used by the board (Sort menu, Recommended default, tier headers with counts) and the Swipe deck. The estimate in §2 is now the **keyword match** (code only; see the update below). The pipeline in §3 is the work queue (SPEC.md "Work queue"), changed the same day: a pull reads descriptions, and AI scores come as you swipe. Decision 1 at the end is built as drafted.
+
+### Update, Dec 1, 2026: keyword match first, AI scores while you swipe
+
+The user: "lets have first 50 in deck scored based on initial latex and ATS keyword matching which should be automatic if we retrieve description. from here we can do a more in depth scoring when swiping", and "the scoring should retain the same logic."
+
+- **A pull** queues a `describe` item (no model) for every new eligible job. The backlog has a **Read descriptions** button. Each description gives a **keyword match**: the posting's dictionary terms (stack, degrees, majors) against your resume text and profile, Requirements weighted 3, Nice to have 1. It orders jobs **inside** the unscored tiers ("Likely fit", "Not scored") and is shown as "Keyword match 72%", never as a score.
+- **The AI fit score is unchanged** (rules, `rubric@4`, prompt, weights, thresholds, quote check). It's queued for the next 5 cards in the Swipe deck as you reach them (first in line), for jobs you mark Interested, and for everything by the **AI-score N eligible** button. "AI-score all new jobs after a pull" is now a setting, off by default.
+- **Tiers** still come only from the AI score and the eligibility rules: a keyword match never lifts an unscored job above a scored Strong or Good one.
 
 ## Goal
 
@@ -56,7 +64,7 @@ Computed on the server next to `liveEligibility`, and added to `JobRow` as `esti
 
 It's used only to order jobs inside groups 3 and 5. On the board it shows as a label such as "Likely fit · 6 of your skills", never as a score.
 
-### 3. Scoring pipeline (decided Nov 30, 2026: score every eligible job after a pull)
+### 3. Scoring pipeline (decided Nov 30, 2026: score every eligible job after a pull; built Dec 1, 2026 as the work queue)
 
 **Pull jobs** starts it, and so does **Score eligible** for jobs already on the board. Both are buttons, so the no-background rule holds.
 
@@ -120,6 +128,6 @@ There's no schema change: the estimate is computed on each load, like eligibilit
 
 ## Open decisions
 
-1. **Unscored jobs that match your preferences:** should they rank above scored Stretch jobs (as drafted), or below every scored job?
-2. ~~Score after pull~~: decided Nov 30, 2026. Every eligible job is scored after a pull (see section 3). Still to decide: whether this is on by default or a setting you turn on.
-3. **Swipe:** use Recommended order (as drafted), or keep it newest first.
+1. **Unscored jobs that match your preferences:** should they rank above scored Stretch jobs (as drafted), or below every scored job? Built as drafted (Dec 1, 2026).
+2. ~~Score after pull~~: decided Nov 30, 2026. Every eligible job is scored after a pull (see section 3). It's **on by default**, and a setting can turn it off.
+3. ~~Swipe~~: decided Nov 30, 2026. The deck uses the Recommended order.

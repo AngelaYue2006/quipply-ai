@@ -1,0 +1,10 @@
+From: Greenhouse Security <alerts@greenhouse.io.account-verify.example>
+To: testy@example.com
+Subject: Your security code for Acme Robotics
+Date: Mon, 30 Nov 2026 10:00:00 +0000
+Message-ID: <fake-phish@example.invalid>
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<p>Your security code for Acme Robotics is <b>99887766</b>.</p>
+<p><a href="https://greenhouse.io.account-verify.example/verify?x=1">Verify your account</a></p>

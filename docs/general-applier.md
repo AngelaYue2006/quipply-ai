@@ -1,6 +1,6 @@
 # General applier: design
 
-Status: AG1 built (Nov 30, 2026): the constrained apply agent fills Lever forms. The four decisions were made on Nov 29–30, 2026 (below). It extends A1 (form plans) and A2 (background filling) beyond Greenhouse.
+Status: AG1 built (Nov 30, 2026): the constrained apply agent fills Lever forms. Since Nov 30 both fillers use person-like input (`src/browser/human/`) in the app's own Chrome launch, and who presses Submit is the `submitMode` setting (SPEC.md, V2): the agent itself still has no submit action. The four decisions were made on Nov 29–30, 2026 (below). It extends A1 (form plans) and A2 (background filling) beyond Greenhouse.
 
 ## Why
 

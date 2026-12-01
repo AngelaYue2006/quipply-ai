@@ -6,23 +6,85 @@ import { useToast } from '../../components/toast';
 import { timeAgo } from '../../format';
 import { ACTIVE_RUN_STATES, SUBMITTED_RUN_STATES, type ApplicationPlanView, type ApplicationView, type PlannedField, type RunState, type RunView } from '../../../../src/shared/apply';
 import type { JobDetail } from '../../../../src/shared/job';
+import { EmailCodeNotice } from './EmailCodeNotice';
 
-const SOURCE_LABEL = { profile: 'profile', memory: 'your answer', default: 'default', none: '' } as const;
-const SOURCE_COLOR = { profile: 'green', memory: 'blue', default: 'gray', none: 'gray' } as const;
+const SOURCE_LABEL = { profile: 'profile', memory: 'your answer', default: 'default', none: '', agent: 'AI-chosen, review' } as const;
+const SOURCE_COLOR = { profile: 'green', memory: 'blue', default: 'gray', none: 'gray', agent: 'violet' } as const;
 const SUPPORTED = new Set(['greenhouse', 'lever']);
 
 const show = (v: PlannedField['value']) => (v === null ? '' : Array.isArray(v) ? v.join(', ') : v);
 
+type SubmitMode = 'manual' | 'dashboard' | 'auto';
+const FILL_BADGE = { filled: 'green', failed: 'red', unverified: 'amber', skipped: 'gray' } as const;
+
+/** Before the app presses Submit: every answer it filled, sensitive ones and statements highlighted. */
+function SubmitConfirm({ run, onCancel, onConfirm, busy }: { run: RunView; onCancel: () => void; onConfirm: () => void; busy: boolean }) {
+  const filled = run.fields.filter((f) => f.status === 'filled');
+  return (
+    <div className="mt-3 rounded-md border border-amber-500/40 bg-amber-500/5 p-3" role="region" aria-label="Check before submitting">
+      <p className="text-sm font-medium text-amber-100">Check every answer before the app presses Submit</p>
+      <p className="mt-1 text-xs text-amber-100/80">
+        These are sent in your name. Highlighted rows are sensitive (work authorization, EEO) or statements. If a CAPTCHA or an error appears, the window opens
+        for you instead; nothing is retried.
+      </p>
+      <ul className="relative mt-2 max-h-72 divide-y divide-slate-800 overflow-y-auto rounded-md border border-slate-800">
+        {filled.map((f) => (
+          <li key={f.key} className={`flex items-start gap-2 px-3 py-1.5 text-xs ${f.sensitive || f.attestation ? 'bg-amber-500/10' : ''}`}>
+            <span className="min-w-0 flex-1 text-slate-300">
+              {f.label}
+              {(f.sensitive || f.attestation) && <span className="ml-1 text-amber-200">· {f.attestation ? 'statement' : 'sensitive'}</span>}
+            </span>
+            <span className="min-w-0 max-w-[50%] break-words text-slate-100">{f.readBack ?? '—'}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-3 flex flex-wrap justify-end gap-2">
+        <Button size="sm" variant="ghost" onClick={onCancel}>Not yet</Button>
+        <Button size="sm" variant="primary" loading={busy} onClick={onConfirm}>Submit application</Button>
+      </div>
+    </div>
+  );
+}
+
+/** Finish in your own browser: every planned answer with a copy button, and the posting's link. */
+function CopyAnswers({ job, plan }: { job: JobDetail; plan: ApplicationPlanView }) {
+  const toast = useToast();
+  const rows = plan.fields.filter((f) => f.status === 'answered' && f.type !== 'file' && f.type !== 'hidden');
+  const copy = (text: string) =>
+    navigator.clipboard.writeText(text).then(
+      () => toast('Copied.', 'success'),
+      () => toast("Couldn't copy; select the text instead.", 'error'),
+    );
+  return (
+    <div className="mt-3 rounded-md border border-slate-800 p-3">
+      <p className="text-xs text-slate-300">
+        Open the posting in your usual browser and paste your answers.{' '}
+        <a className="inline-block py-1 text-accent underline underline-offset-2" href={job.url} target="_blank" rel="noreferrer noopener">Open the posting</a>
+      </p>
+      <ul className="relative mt-2 max-h-72 divide-y divide-slate-800 overflow-y-auto rounded-md border border-slate-800">
+        {rows.map((f) => (
+          <li key={f.key} className="flex items-center gap-2 px-3 py-1.5 text-xs">
+            <span className="min-w-0 flex-1 text-slate-400">{f.label}</span>
+            <span className="min-w-0 max-w-[45%] truncate text-slate-100" title={show(f.value)}>{show(f.value)}</span>
+            <Button size="sm" variant="ghost" onClick={() => void copy(show(f.value))} aria-label={`Copy answer for ${f.label}`}>Copy</Button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 type Answerable = Pick<PlannedField, 'questionId' | 'type' | 'options' | 'label'>;
 
 /** One field waiting for you: pick an option or type an answer. Saved for every job that asks it. */
-export function AnswerBox({ f, onSaved }: { f: Answerable; onSaved: () => void }) {
+export function AnswerBox({ f, onSaved, wordings }: { f: Answerable; onSaved: () => void; wordings?: string[] }) {
   const toast = useToast();
   const [value, setValue] = useState('');
   const save = useMutation({
-    mutationFn: () => api(`/apply/questions/${f.questionId}/answer`, { method: 'PUT', body: { value: f.type === 'multiselect' ? [value] : value } }),
-    onSuccess: () => {
-      toast('Saved. Every job that asks this question now uses it.', 'success');
+    mutationFn: () =>
+      api<{ savedTo?: string }>(`/apply/questions/${f.questionId}/answer`, { method: 'PUT', body: { value: f.type === 'multiselect' ? [value] : value, ...(wordings?.length ? { wordings } : {}) } }),
+    onSuccess: (r) => {
+      toast(`Saved to your profile${r?.savedTo ? ` (${r.savedTo})` : ''}. Every job that asks this question, in any wording, uses it.`, 'success');
       onSaved();
     },
     onError: (e) => toast((e as Error).message, 'error'),
@@ -40,7 +102,7 @@ export function AnswerBox({ f, onSaved }: { f: Answerable; onSaved: () => void }
       ) : (
         <Input id={id} value={value} onChange={(e) => setValue(e.target.value)} className="min-w-0 flex-1" placeholder={f.type === 'textarea' ? 'Your answer' : ''} />
       )}
-      <Button size="sm" type="submit" loading={save.isPending} disabled={!value.trim()}>Save</Button>
+      <Button size="sm" type="submit" variant={value.trim() ? 'primary' : 'ghost'} loading={save.isPending} disabled={!value.trim()}>Save</Button>
     </form>
   );
 }
@@ -55,13 +117,14 @@ export const RUN_LABEL: Record<RunState, string> = {
   failed: 'failed',
   cancelled: 'cancelled',
   taking_over: 'your turn in the window',
+  submitting: 'submitting now',
   submitted: 'submitted',
   submit_unconfirmed: 'sent; no confirmation seen',
   abandoned: 'window closed; not submitted',
 };
 export const RUN_COLOR: Record<RunState, 'gray' | 'blue' | 'amber' | 'green' | 'red'> = {
   queued: 'blue', opening: 'blue', filling: 'blue', needs_input: 'amber', ready_for_review: 'green', failed: 'red', cancelled: 'gray',
-  taking_over: 'amber', submitted: 'green', submit_unconfirmed: 'amber', abandoned: 'gray',
+  taking_over: 'amber', submitting: 'blue', submitted: 'green', submit_unconfirmed: 'amber', abandoned: 'gray',
 };
 const ACTIVE = new Set<RunState>(ACTIVE_RUN_STATES);
 const SENT = new Set<RunState>(SUBMITTED_RUN_STATES);
@@ -107,6 +170,24 @@ function RunSection({ job, plan }: { job: JobDetail; plan: ApplicationPlanView }
     mutationFn: () => api<{ run: RunView | null }>(`/jobs/${job.id}/application/takeover/end`, { body: {} }),
     onSuccess: (r) => qc.setQueryData(key, r),
   });
+  const settingsQ = useQuery({ queryKey: ['settings'], queryFn: () => api<{ settings: { submitMode: SubmitMode } }>('/settings') });
+  const submitMode: SubmitMode = settingsQ.data?.settings.submitMode ?? 'manual';
+  const [confirming, setConfirming] = useState(false);
+  const [copying, setCopying] = useState(false);
+  const submit = useMutation({
+    mutationFn: () => api<{ run: RunView }>(`/jobs/${job.id}/application/submit`, { body: { confirm: true } }),
+    onSuccess: (r) => {
+      qc.setQueryData(key, { run: r.run });
+      setConfirming(false);
+      toast(r.run.state === 'submitted' ? 'Submitted. The job is marked Applied.' : RUN_LABEL[r.run.state], r.run.state === 'submitted' ? 'success' : 'info');
+    },
+    onError: (e) => toast((e as Error).message, 'error'),
+  });
+  const refill = useMutation({
+    mutationFn: () => api<{ run: RunView | null }>(`/jobs/${job.id}/application/refill`, { body: {} }),
+    onSuccess: (r) => qc.setQueryData(key, r),
+    onError: (e) => toast((e as Error).message, 'error'),
+  });
   const run = q.data?.run ?? null;
   const active = run ? ACTIVE.has(run.state) : false;
   const sent = run ? SENT.has(run.state) : false;
@@ -125,9 +206,19 @@ function RunSection({ job, plan }: { job: JobDetail; plan: ApplicationPlanView }
         <h4 className="text-sm font-medium text-slate-200">Fill the form</h4>
         {run && <Badge color={RUN_COLOR[run.state]}>{RUN_LABEL[run.state]}</Badge>}
         {run?.stale && !active && <Badge color="amber">plan changed since</Badge>}
-        <div className="flex-1" />
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
         {active && run?.state === 'taking_over' ? (
-          <Button size="sm" variant="ghost" loading={closeWindow.isPending} onClick={() => closeWindow.mutate()}>Close window</Button>
+          <>
+            {run.wiped && (
+              <Button size="sm" variant="primary" loading={refill.isPending} onClick={() => refill.mutate()} title="The site cleared the form after a refused submit: fill it again in the same window">
+                Refill
+              </Button>
+            )}
+            <Button size="sm" variant="ghost" loading={closeWindow.isPending} onClick={() => closeWindow.mutate()}>Close window</Button>
+          </>
+        ) : run?.state === 'submitting' ? (
+          <span className="text-xs text-slate-400">Pressing Submit; this can’t be cancelled.</span>
         ) : active ? (
           <Button size="sm" variant="ghost" loading={cancel.isPending} onClick={() => cancel.mutate()}>Cancel</Button>
         ) : (
@@ -140,16 +231,26 @@ function RunSection({ job, plan }: { job: JobDetail; plan: ApplicationPlanView }
                 Discard
               </Button>
             )}
-            <Button size="sm" variant="primary" loading={takeover.isPending} disabled={!canTakeOver} onClick={() => takeover.mutate()} title={waiting ? 'Bring the filled form onto your screen and finish it' : 'Open Chrome, fill the form while you watch, then you finish and submit'}>
+            <Button size="sm" variant={run?.submitReady && submitMode !== 'manual' ? 'ghost' : 'primary'} loading={takeover.isPending} disabled={!canTakeOver} onClick={() => takeover.mutate()} title={waiting ? 'Bring the filled form onto your screen and finish it' : 'Open Chrome, fill the form while you watch, then you finish and submit'}>
               {waiting ? 'Take over' : 'Fill in a window'}
             </Button>
+            {run?.submitReady && submitMode !== 'manual' && (
+              <Button size="sm" variant="primary" disabled={confirming} onClick={() => setConfirming(true)} title="Check every answer, then the app presses this form's Submit button once">
+                Submit…
+              </Button>
+            )}
           </>
         )}
       </div>
+      {confirming && run?.submitReady && <SubmitConfirm run={run} busy={submit.isPending} onCancel={() => setConfirming(false)} onConfirm={() => submit.mutate()} />}
+      {run?.wiped && run.state === 'taking_over' && (
+        <p className="mt-2 text-xs text-amber-200">The site refused the submit and cleared the form. Press <strong>Refill</strong> to put your answers back in the same window, then submit there yourself. Nothing is retried automatically.</p>
+      )}
       {waiting && (
         <p className="mt-2 text-xs text-teal-200">The filled form is waiting in a hidden Chrome window. <strong>Take over</strong> brings that same window onto your screen, with nothing refilled, so you finish the rest and click Submit.</p>
       )}
-      {note && <p className={`mt-2 text-xs ${note.color}`}>{note.text}</p>}
+      {note && !(run?.wiped && run.state === 'taking_over') && <p className={`mt-2 text-xs ${note.color}`}>{note.text}</p>}
+      {run && <EmailCodeNotice jobId={job.id} active={run.state === 'taking_over'} />}
       {!supported && <p className="mt-2 text-xs text-slate-400">Filling supports Greenhouse and Lever so far.</p>}
       {byAgent && (
         <p className="mt-2 text-xs text-slate-400">
@@ -163,12 +264,22 @@ function RunSection({ job, plan }: { job: JobDetail; plan: ApplicationPlanView }
         </label>
       )}
       <p className="mt-2 text-xs text-slate-500">
-        <strong className="text-slate-400">Fill in a window</strong> opens Chrome, fills the form while you watch, outlines anything left for you, and hands over: you finish and click Submit. <strong className="text-slate-400">Fill in background</strong> fills in a hidden browser and stops. The app never clicks Submit itself. Your default resume uploads to the company's site (Greenhouse or Lever) when it's attached, under its original file name.
+        <strong className="text-slate-400">Fill in a window</strong> opens Chrome, fills the form while you watch, outlines anything left for you, and hands over: you finish and click Submit. <strong className="text-slate-400">Fill in background</strong> fills in a hidden browser and stops.{' '}
+        {submitMode === 'manual'
+          ? 'The app never clicks Submit itself (Settings › Applying).'
+          : submitMode === 'dashboard'
+            ? 'When a form is fully filled, Submit… lets you approve every answer before the app presses Submit once.'
+            : 'Automatic mode is on: a fully verified Greenhouse or Lever form is submitted by itself (daily cap, one per company); anything uncertain stops for you.'}{' '}
+        Your default resume uploads to the company's site when it's attached, under its original file name.
       </p>
+      <Button size="sm" variant="ghost" className="mt-1 -ml-3" aria-expanded={copying} onClick={() => setCopying((c) => !c)} title="Every answer with a copy button, to paste into the posting in your usual browser">
+        {copying ? 'Hide answers' : 'Finish in your own browser'}
+      </Button>
+      {copying && <CopyAnswers job={job} plan={plan} />}
       {run && (
         <>
           <p className="mt-2 text-xs text-slate-400">
-            {run.counts.filled} filled · {run.counts.failed} failed · {run.counts.skipped} skipped · started {timeAgo(run.startedAt)}
+            {run.counts.filled} filled · {run.counts.failed} failed{run.counts.unverified ? ` · ${run.counts.unverified} unverified` : ''} · {run.counts.skipped} skipped · started {timeAgo(run.startedAt)}
             {run.captcha && <span className="text-amber-200"> · CAPTCHA on page: {run.captcha} (never touched)</span>}
           </p>
           {run.error && <p className="mt-1 text-xs text-red-300">{run.error}</p>}
@@ -187,13 +298,13 @@ function RunSection({ job, plan }: { job: JobDetail; plan: ApplicationPlanView }
                     <span className="min-w-0 flex-1 text-slate-300">
                       {f.label}
                       {f.source === 'agent' && f.status === 'filled' && (
-                        <span className="ml-1 text-teal-300" title={f.note}>
-                          · agent
+                        <span className={f.aiChosen ? 'ml-1 text-violet-200' : 'ml-1 text-teal-300'} title={f.note}>
+                          · {f.aiChosen ? 'AI-chosen, review' : 'agent'}
                         </span>
                       )}
                     </span>
                     <span className="min-w-0 max-w-[45%] truncate text-slate-100" title={f.readBack ?? ''}>{f.readBack ?? '—'}</span>
-                    <Badge color={f.status === 'filled' ? 'green' : 'red'}>{f.status === 'filled' ? 'filled' : 'failed'}</Badge>
+                    <Badge color={FILL_BADGE[f.status]}>{f.status === 'unverified' ? 'check it' : f.status}</Badge>
                   </li>
                 ))}
             </ul>
@@ -220,6 +331,21 @@ export function ApplicationPanel({ job }: { job: JobDetail }) {
   const refetchAll = () => qc.invalidateQueries({ queryKey: ['application'] });
   const v = q.data;
   const supported = SUPPORTED.has(job.atsType);
+  // AI suggestions (Settings › Applying): situational multiple-choice questions only, never sensitive ones.
+  const settingsQ = useQuery({ queryKey: ['settings'], queryFn: () => api<{ settings: { contextualAnswers?: boolean } }>('/settings') });
+  const suggestable =
+    v?.state === 'planned'
+      ? v.fields.filter((f) => !f.sensitive && !f.attestation && f.options.length > 0 && f.status === 'needs_input' && (!f.canonicalId || ['location', 'city', 'state', 'country'].includes(f.canonicalId))).length
+      : 0;
+  const suggest = useMutation({
+    mutationFn: () => api<{ asked: number; chosen: number; notApplicable: number; rejected: number }>(`/jobs/${job.id}/application/suggest`, { body: {} }),
+    onSuccess: (r) => {
+      void refetchAll();
+      void qc.invalidateQueries({ queryKey: ['apply-overview'] });
+      toast(`AI picked ${r.chosen} of ${r.asked}; ${r.notApplicable} had no fitting option${r.rejected ? `; ${r.rejected} refused (not an option)` : ''}. Each is marked “AI-chosen, review”.`, 'success');
+    },
+    onError: (e) => toast((e as Error).message, 'error'),
+  });
 
   return (
     <section aria-labelledby={`apply-${job.id}`}>
@@ -248,6 +374,12 @@ export function ApplicationPanel({ job }: { job: JobDetail }) {
             {v.counts.answered} answered · {v.counts.needs_input} need you · {v.counts.blank} left blank · form read {timeAgo(v.formFetchedAt)}
             {v.lastRefreshError && <span className="text-amber-200"> · last re-read failed: {v.lastRefreshError}</span>}
           </p>
+          {settingsQ.data?.settings.contextualAnswers && suggestable > 0 && (
+            <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-slate-400">
+              <Button size="sm" loading={suggest.isPending} onClick={() => suggest.mutate()}>Suggest with AI ({suggestable})</Button>
+              <span>One model call, from your location, relocation, date and term facts only. You review each pick.</span>
+            </div>
+          )}
           <ul className="divide-y divide-slate-800 rounded-md border border-slate-800">
             {[...v.fields]
               .filter((f) => f.status !== 'auto')
@@ -264,6 +396,8 @@ export function ApplicationPanel({ job }: { job: JobDetail }) {
                     {f.status === 'blank' && <Badge>blank</Badge>}
                   </div>
                   {f.status === 'answered' && <p className="mt-0.5 break-words text-slate-100">{show(f.value)}</p>}
+                  {f.status === 'answered' && f.aiChosen && <p className="mt-0.5 text-xs text-violet-200">{f.note}. Save your own answer below to replace it.</p>}
+                  {f.status === 'answered' && f.aiChosen && <AnswerBox f={f} onSaved={refetchAll} />}
                   {f.status !== 'answered' && <p className="mt-0.5 text-xs text-slate-500">{f.note}{f.sensitive ? ' · sensitive: only you or your profile answer this' : ''}</p>}
                   {f.status === 'needs_input' && <AnswerBox f={f} onSaved={refetchAll} />}
                 </li>

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { US_STATE_CODES, US_STATE_NAMES } from '../shared/us-states';
 import {
   Education,
   Experience,
@@ -328,4 +329,30 @@ export function applyDraftItems(profile: Profile, draft: ResumeDraft, selectedId
     }
   }
   return next;
+}
+
+/**
+ * Code fallback for the resume header (brief 05): when the model left city and state empty, a header line such as
+ * "College Station, TX" or "Springfield, Illinois" in the first 15 lines of the PDF text gives them, copied as written.
+ * Only US states (code or name) count, so a "Lastname, Firstname" line is never read as a place. Country is never
+ * read here; it's derived at answer time. You still approve every value in the import review.
+ */
+export function headerLocation(text: string): { city: string; state: string } | null {
+  const lines = text.split(/\r?\n/).slice(0, 15);
+  const re = /(?:^|[|•·,;]\s*|\s{2,})([A-Z][A-Za-z.'-]+(?: [A-Z][A-Za-z.'-]+){0,3}),\s*([A-Z]{2}|[A-Z][a-z]+(?: [A-Z][a-z]+)?)\b/g;
+  for (const line of lines) {
+    for (const m of line.matchAll(re)) {
+      const city = m[1]!.trim();
+      const state = m[2]!.trim();
+      const isState = state.length === 2 ? US_STATE_CODES.has(state) : US_STATE_NAMES.has(state.toLowerCase());
+      if (isState) return { city, state };
+    }
+  }
+  return null;
+}
+
+export function withHeaderLocation(d: ResumeDraft, text: string): ResumeDraft {
+  if (d.contact.city || d.contact.state) return d;
+  const loc = headerLocation(text);
+  return loc ? { ...d, contact: { ...d.contact, city: loc.city, state: loc.state } } : d;
 }
