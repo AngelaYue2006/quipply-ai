@@ -15,7 +15,7 @@ pnpm dev
 
 Then open **http://127.0.0.1:5173**.
 
-On first run `pnpm dev` creates `.env` (if missing) and adds a random `QUIPPLY_TOKEN`. Put your key in `GEMINI_API_KEY` (or `ANTHROPIC_API_KEY` for Claude models); resume import and Score match need it. The provider is picked from the model name on the Settings screen: `gemini-…` or `claude-…`.
+On first run `pnpm dev` creates `.env` (if missing) and adds a random `QUIPPLY_TOKEN`. Put your key in `GEMINI_API_KEY` (or `ANTHROPIC_API_KEY` for Claude models, or `TAMU_API_KEY` for Texas A&M's TAMU AI); resume import and Score match need it. The provider is picked from the model name on the Settings screen: `gemini-…`, `claude-…`, or `tamu:` followed by a TAMU model name such as `tamu:protected.gemini-3.5-flash`.
 
 Production-style: `pnpm build && pnpm start`, then open http://127.0.0.1:4317.
 

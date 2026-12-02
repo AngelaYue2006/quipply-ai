@@ -52,9 +52,11 @@ Use the plain Anthropic TypeScript SDK for anything that is one model call with 
 | Locator agent | V2 | Tool loop over a live browser | Claude Agent SDK + Playwright MCP, read-only tool allowlist | Needs MCP tools and multi-turn reasoning, which the Agent SDK provides |
 | Company research + short answers | Later | Web search, then a draft | Decide then: SDK with tool use, or the Agent SDK with a search tool | Depends on how many steps research takes |
 
-**One `llm` module.** Every model call goes through `src/llm/` with one function shape, roughly `structured({ schema, prompt, input, model, promptVersion })`. It handles retries, Zod validation (one repair retry on invalid JSON), logging to `llm_calls`, and cost. Prompts live as versioned files in `src/llm/prompts/`. If you ever want to swap providers, only this module changes.
+**One `llm` module.** Every model call goes through `src/llm/` with one function shape, roughly `structured({ schema, prompt, input, model, promptVersion })`. It handles retries, Zod validation (one repair retry on invalid JSON), logging to `llm_calls`, and cost. Network retries are kept low because each one spends quota: Gemini requests retry once, on 503 only, never on 429 (Dec 1, 2026: the SDK default of four silent retries used up a 20-requests-per-day free-tier quota in a few clicks). Prompts live as versioned files in `src/llm/prompts/`. If you ever want to swap providers, only this module changes.
 
 **Providers (decided Nov 1, 2026):** `src/llm/` supports both Gemini (`@google/genai`, Interactions API) and Claude (`@anthropic-ai/sdk`). The provider comes from the model ID: `gemini-…` uses `GEMINI_API_KEY`, `claude-…` uses `ANTHROPIC_API_KEY`. With a Gemini key set, the defaults are `gemini-3.5-flash-lite` for matching and `gemini-3.8-flash` for resume import; otherwise `claude-haiku-5-5` and `claude-opus-5-5`. Gemini gets the same JSON Schema (from Zod) as structured output, the resume PDF as an inline document, and `store: false` so requests aren't kept on Google's servers. On Gemini's free tier, Google may use prompts to improve its products; a paid key doesn't. Matching rules are unchanged: the model still only returns the checklist, and code computes eligibility, score and verdict.
+
+**TAMU AI (added Dec 1, 2026):** a third provider for Texas A&M's TAMU AI Chat API, chosen with a `tamu:` prefix on the model ID (`tamu:protected.Claude Sonnet 4.6`, `tamu:protected.gemini-3.5-flash`) and `TAMU_API_KEY` (optional `TAMU_API_BASE`, default `https://chat-api.tamu.ai/openai`). It is OpenAI-compatible chat completions called with plain `fetch` (`src/llm/tamu.ts`, no new dependency). The official docs need a NetID login, so everything was verified live with fake data: `GET /models` lists 42 models (Claude, Gemini, GPT); the PDF goes as a `file` content part; JSON comes back via `response_format: json_schema`; `stream: false` is required (otherwise it streams); Claude models need a large `max_tokens` because thinking is on; and Claude rejects the resume schema as "grammar too large", so the client resends once with the schema in the system prompt and relies on Zod validation plus the repair retry. Calls are logged with $0 cost because usage counts against TAMU's daily allowance instead of a price. Data sent this way goes to Texas A&M's service, which keeps chats for 90 days according to its docs; it is used only when a `tamu:` model is selected.
 
 **Considered and not recommended now:**
 
@@ -80,7 +82,7 @@ One TypeScript app: a local server that stores data and serves a React dashboard
 | Model calls | `@google/genai` and `@anthropic-ai/sdk` behind `src/llm/`, picked by model ID (see Frameworks) |
 | HTML extraction | `jsdom` + `@mozilla/readability` for descriptions without an API |
 | Tests | Vitest; saved JSON and HTML fixtures, no live network in tests |
-| Config | `.env`: `GEMINI_API_KEY` and/or `ANTHROPIC_API_KEY`, port, data folder, model IDs |
+| Config | `.env`: `GEMINI_API_KEY`, `ANTHROPIC_API_KEY` and/or `TAMU_API_KEY`, port, data folder, model IDs |
 
 ```text
 apply-engine/
@@ -143,32 +145,22 @@ The profile is the single source of truth for matching now and for filling appli
 | Writing samples (list) | title, kind (essay / application answer / email / other), text | For voice matching later |
 | Resumes | uploaded PDFs with a label and a default | Managed on the same screen |
 
-Add **Export** and **Import** buttons for the whole profile as a JSON file, so you have a backup and can edit in bulk.
+Add **Export** and **Import** buttons for the whole profile as a JSON file, so you have a backup and can edit in bulk. A **Clear profile** button (after a confirmation) empties every section so a different resume can be imported from scratch; uploaded resumes are kept and the version still goes up.
 
 ## Resume import
 
 Uploading a resume can pre-fill the profile, but only as a draft you approve. This is V1's only model call.
 
 1. You upload a PDF (stored under `data/resumes/`) and click **Import from resume**.
-2. The server sends the PDF to Claude as a document with a prompt asking for the profile sections that a resume can contain: identity, contact, links, education, experience, projects, skills. The response must match a Zod schema (a subset of `Profile`); invalid output gets one repair retry.
+2. The server sends the PDF to the import model (Settings) as a document with a prompt asking for the profile sections that a resume can contain: identity, contact, links, education, experience, projects, skills. The response must match a Zod schema (a subset of `Profile`); invalid output gets one repair retry.
 3. The draft is stored in `resume_imports` and shown as a side-by-side review: current profile value vs. imported value for each field, with a checkbox per field (new fields pre-checked, changed fields unchecked).
 4. **Accept selected** merges the checked fields into the profile and bumps its `version`. **Discard** drops the draft.
 
-Prompt rules: extract only what is written; never guess dates, GPA or contact details; leave a field empty rather than infer it; keep bullet text verbatim. Work authorization, standard answers and preferences are excluded from the schema entirely.
+Prompt rules (`resume-import@2`, Dec 1, 2026): extract only what is written; never guess dates, GPA or contact details; leave a field empty rather than infer it; copy text exactly, including punctuation such as colons in names, except that an all-caps person's name gets normal capitals. Every role goes into experience whatever its section heading (research, teaching, leadership, organizations, fellowships, volunteering). Non-bullet lines that belong to an entry, such as an advisor or a preprint, become that entry's bullets, word for word. A technology list after a project or role name goes into that entry's skills. Work authorization, standard answers and preferences are excluded from the schema entirely. Version 1 lost a LEADERSHIP section and an advisor/preprint line on a real resume, which led to these rules.
 
-**Formatting pass (added Nov 27, 2026).** Between steps 2 and 3, a second model call (`FORMAT_MODEL`, a fast model by default) reformats the draft by a rubric in `src/llm/prompts/resume-format@1.md`:
-- no bullet characters or trailing periods,
-- broken words rejoined,
-- straight quotes,
-- spaced en dash between a name and its subtitle,
-- capitalization of names kept.
+After the model call, `normalizeDraft` tidies the draft in code only: it collapses whitespace and line breaks, strips a leading bullet symbol, drops malformed dates and empty entries. It never rewrites words or punctuation.
 
-Code then keeps a change only if the field's content is identical: the same letters and digits in order, plus `% ~ + $ # & @` and decimal points, ignoring case, spacing, dashes, bullets, quotes, commas and periods. Other rules:
-- Bullets may be split or joined if the combined content matches.
-- Dates, URLs, email, phone, GPA, degree type, employment type and `current` are never taken from the model.
-- A section whose entry count changed is left as imported.
-
-Applied and rejected changes are stored in `resume_imports.format_report` and shown, with before and after, on the review screen. If the call fails, the unformatted draft is used and the error is shown there.
+**Formatting pass: removed Dec 1, 2026.** From Nov 27 a second model call reformatted the draft by a rubric, and code kept only changes that left the content identical. On a real resume it made a single change, and that change was wrong: its rubric's example made it turn a colon into an en dash in a project name. It also cost a second request per import against tight daily limits. The safe parts (whitespace, bullet symbols) moved into `normalizeDraft`. The `resume_imports.format_report` column stays, unused, so no migration is needed.
 
 Also store plain extracted text of the resume (with a PDF text library such as `pdf-parse`, no model) in `resumes.extracted_text`, for search and later matching.
 
@@ -271,15 +263,16 @@ export type FitChecklist = {
     category: 'skill' | 'experience' | 'education' | 'field_of_study' | 'other';
     met: 'yes' | 'partial' | 'no' | 'unclear';
     jobQuote: string;                              // exact words from the posting
-    profileEvidence: string | null;                // exact words from the profile
+    evidence: string[];                            // IDs of profile facts ("X1.b2", "S4"); code resolves them
   }[];                                             // at most 15
   hardRequirements: { text: string; jobQuote: string }[];  // citizenship, clearance, grad window, location
   summary: string;
 };
 
 export class RubricMatcher implements Matcher {
-  version = 'rubric@4';   // rubric@1 until Nov 1, 2026; @2 and @3 loosened the quote check (see Quote check);
-                          // @4 (Nov 27, 2026): eligibility checklist, two new rules, field of study, visible cap
+  version = 'rubric@5';   // rubric@1 until Nov 1, 2026; @2 and @3 loosened the quote check (see Evidence check);
+                          // @4 (Nov 27, 2026): eligibility checklist, two new rules, field of study, visible cap;
+                          // @5 (Dec 1, 2026): evidence cited by fact ID, "graduating by" deadlines
   async score(input: MatchInput): Promise<MatchResult> {
     if (!input.description) return notScored('No description yet; fetch it first.');
     const elig = checkEligibility(input);           // eligibility.ts, no model
@@ -299,7 +292,7 @@ export class RubricMatcher implements Matcher {
 | `citizenship` | The listing's `sponsorship` says citizenship is required, or the description matches phrases like "must be a U.S. citizen" / "U.S. citizenship is required", and you aren't a citizen | Description, work authorization |
 | `clearance` | The description requires an active security clearance and you don't have one | Description, work authorization |
 | `sponsorship` | The description says the company won't sponsor ("unable to sponsor", "will not provide sponsorship") and you need sponsorship now or later | Description, work authorization |
-| `grad_window` | The description gives a graduation range ("graduating between Dec 2026 and Jun 2027") and your expected graduation is outside it | Description, education |
+| `grad_window` | The description gives a graduation range ("graduating between Dec 2026 and Jun 2027") and your expected graduation is outside it, or a deadline ("graduating by August 2027", "no later than", "before") and you graduate later. A deadline offered as one option among others ("completed in 2026, or graduating by …", an "or" just before it) is only a warning | Description, education |
 | `student_status` | The description says you must be returning to school ("returning to school after the internship", "at least one semester remaining") and you graduate before the earliest wanted listing term ends. Without that statement, graduating before the term ends is only a warning | Description, listing `terms`, education |
 | `export_control` | The description clearly requires U.S. person status ("must be a U.S. person", "open only to U.S. persons") and you're on a visa. A bare ITAR or export-control mention, or citizenship "other" (refugees and asylees qualify), is a warning | Description, work authorization |
 
@@ -307,13 +300,16 @@ Location mismatches are a warning, not a blocker. Keep the phrase lists in one f
 
 *Added Nov 27, 2026 (`rubric@4`):* every rule records a checklist row (`checks`), including rules that passed or that the posting never mentions, with the text that triggered it. Rows that need a profile answer link to the profile. Field of study ("CS, CE or a related field") is too fuzzy for a phrase rule, so the model judges it as a `field_of_study` requirement. It counts toward the score like any other requirement and appears in the checklist marked "model", but it never makes a job ineligible; eligibility still never depends on the model. The rules also run live, with no model and no network, on every board and job load (`liveEligibility` in `src/jobs/queries.ts`, about 60 ms for 2,000 jobs), using the listing fields alone when there's no description. So there is no "check all" button: the board always shows current blockers and can hide ineligible jobs.
 
-**Step 2 — Fit check, one model call** (`llm-fit.ts`, prompt in `src/llm/prompts/match-fit@2.md`; `@1` is kept for history). The model gets the job title, company and description (truncated at 15,000 characters with a warning) and only the education, experience, projects and skills sections of the profile, as JSON. It never sees contact details, work authorization, EEO answers or writing samples. Use a small model from config (`MATCH_MODEL`) and compare it against a stronger one on the labeled set before settling.
+**Step 2 — Fit check, one model call** (`llm-fit.ts`, prompt in `src/llm/prompts/match-fit@3.md`; `@1` and `@2` are kept for history). The model gets the job title, company and description (truncated at 15,000 characters with a warning) and only the education, experience, projects and skills sections of the profile, as a numbered list of facts (`src/match/facts.ts`): `[E1]` a degree, `[E1.c2]` a course, `[X1]` a role, `[X1.b2]` one of its bullets, `[X1.s]` its skills, `[P1]`/`[P1.b1]`/`[P1.s]` projects, `[S4]` a skill. The fact text is built by code from profile values only. It never sees contact details, work authorization, EEO answers or writing samples. Use a small model from config (`MATCH_MODEL`) and compare it against a stronger one on the labeled set before settling.
 
-System prompt, version 2 (Nov 27, 2026; adds rule 3 on categories and field of study, asks for profile values instead of JSON in evidence, and lists export control and returning-to-school as hard requirements):
+System prompt, version 3 (Dec 1, 2026; evidence is a list of fact IDs instead of profile text, and graduation or class-year requirements are hard requirements; otherwise the same as version 2 of Nov 27, which added categories, field of study, export control and returning-to-school):
 
 ```text
 You compare one job posting with one candidate profile and return a requirements
 checklist as JSON. You do not score or rank; code does that.
+
+The profile is a numbered list of facts. Each line starts with an ID in square
+brackets, for example [X1.b2] (experience 1, bullet 2) or [S4] (a skill).
 
 Rules:
 1. List each distinct qualification the posting asks for, at most 15. Merge
@@ -340,23 +336,27 @@ Rules:
      coursework but no project).
    - "no" if the profile is specific enough to show it is missing.
    - "unclear" for soft skills or anything a profile cannot show.
-5. jobQuote: copy the exact words from the posting. profileEvidence: copy the
-   exact words of a profile value ("Computer Science", "SQL"), never JSON field
-   names, quotes or brackets; null when met is "no" or "unclear".
-6. Put citizenship, U.S. person or export-control (ITAR), security clearance,
-   sponsorship, graduation-date, returning-to-school or enrollment, and location
-   requirements in hardRequirements with an exact quote. Do not decide
-   eligibility, and do not also list them in requirements.
-7. Never invent experience, skills or numbers. If the posting lists no real
+5. jobQuote: copy the exact words from the posting.
+6. evidence: the IDs of the profile facts that show it, without brackets
+   (["X1.b2", "S4"]). Cite every fact you relied on, and only IDs that appear in
+   the profile. Never write sentences or profile text here. Use [] when met is
+   "no" or "unclear".
+7. Put citizenship, U.S. person or export-control (ITAR), security clearance,
+   sponsorship, graduation-date or class-year, returning-to-school or
+   enrollment, and location requirements in hardRequirements with an exact
+   quote. Do not decide eligibility, and do not also list them in requirements.
+8. Never invent experience, skills or numbers. If the posting lists no real
    qualifications, return an empty requirements list.
-8. summary: one or two plain sentences naming the biggest strength and the
+9. summary: one or two plain sentences naming the biggest strength and the
    biggest gap.
 Return only JSON matching the schema.
 ```
 
-User message: `<job title="…" company="…">{description}</job>` followed by `<profile>{profile subset as JSON}</profile>`.
+User message: `<job title="…" company="…">{description}</job>` followed by `<profile>` and one `[ID] text` line per fact.
 
-**Quote check (code).** For every requirement, `jobQuote` must appear in the description and `profileEvidence` must appear in the serialized profile, compared after normalizing whitespace and case. An item whose evidence isn't found is downgraded to `unclear` and counted in a warning, so invented evidence can't raise a score.
+**Evidence check (code, `quote-check.ts`).** For every requirement, `jobQuote` must appear in the description, compared after normalizing whitespace, case and curly quotes (parts between "…" are checked separately). Every `yes` or `partial` item must cite at least one fact ID that exists; unknown IDs next to valid ones are dropped. The cited IDs are replaced by the facts' own text, so the evidence you see is never the model's wording. An item that fails either check is downgraded to `unclear` and listed under "Not counted", so invented evidence can't raise a score.
+
+*Changed Dec 1, 2026 (`rubric@5`, `match-fit@3`):* until now the model had to quote the profile word for word, and the code accepted lists, entries stitched from one item's fields, and quoted JSON. On a real profile, `tamu:protected.Claude-Haiku-4.5` wrote summaries instead ("Python listed in skills; Machine Learning coursework"). All 9 failed, and the score was 0 based on 1 of 10 items. With cited IDs, a rerun of the same job and model scored 68 based on 13 of 14, with nothing thrown out. Citing IDs can't be paraphrased, and an ID either exists or it doesn't, so this is stricter against invention and far less fragile. The older quote-matching rules below are history.
 
 *Changed Nov 1, 2026 (`rubric@2`):* models often cite several profile entries at once ("Python, TypeScript, SQL", "BS in Computer Science", "Software Engineering Intern at Acme"), and the exact-quote rule rejected these, which left scores resting on one or two items. Evidence now also passes when it is a list (split on commas, semicolons, slashes, "and", "&") whose every part appears in the profile as whole words ("SQL" doesn't match inside "PostgreSQL"). Parts joined by "at" or "in" must all come from the same profile entry, so a title from one job can't be paired with another job's company. A part may also be built only from whole field values of one entry, plus that entry's field names and small connectors ("BS Computer Science", "graduation 2028-05", "Operating Systems coursework"). Paraphrases, partial values, wrong values and invented entries still fail. `jobQuote` is unchanged and must still be exact.
 
@@ -369,7 +369,7 @@ User message: `<job title="…" company="…">{description}</job>` followed by `
 - Two or more required items marked "no" cap the score at 59. When the cap actually lowers the score, the result records `cap` and the match panel says "Capped at 59: N required items are missing. It would be X otherwise."
 - Fewer than 3 judged items add the warning "low confidence".
 - The result records `basis` (judged items out of all listed). The match panel shows "Based on X of Y requirements" and the job table shows "X of Y judged", highlighted when fewer than 3, so a score resting on one or two items is visible.
-- The result also records `ignored`: each item the quote check rejected, with what the model claimed, its quotes and why it failed. The match panel lists them in a collapsed "Not counted" section. They never count toward the score and never appear as strengths.
+- The result also records `ignored`: each item the evidence check rejected, with what the model claimed, its posting quote, the IDs it cited and why it failed. The match panel lists them in a collapsed "Not counted" section. They never count toward the score and never appear as strengths.
 - Verdict: 80+ strong, 65–79 good, 50–64 stretch, below 50 weak; `ineligible` comes only from step 1. Keep the weights and thresholds in config and tune them on your labels.
 - Strengths = items met "yes" with their evidence; gaps = items met "no" or "partial", required first; the skills checklist = items in the skill category.
 - `hardRequirements` the model found that no step-1 rule handled become `modelChecks` rows ("Location: Onsite in Torrance, CA. No rule checks this; read it yourself."), never blockers. Before rubric@4 they were warnings.
@@ -393,10 +393,10 @@ Three screens and a settings page, at `http://127.0.0.1:<port>`.
 
 | Screen | Shows | Actions |
 | --- | --- | --- |
-| Profile | Section cards (see Profile), resumes, completeness meter (which sections are empty) | Edit and save per section; upload resume; Import from resume → review screen; export/import JSON |
+| Profile | Section cards (see Profile), resumes, completeness meter (which sections are empty) | Edit and save per section; upload resume; Import from resume → review screen; export/import JSON; clear profile |
 | Resume import review | Current vs. imported value per field | Check fields, Accept selected, Discard |
 | Jobs | Pull jobs button with last-pull time and counts; filterable, sortable job table; detail panel with description and match panel | Pull jobs; filter; mark status; add note; fetch descriptions; score match; score selected (with a cost estimate) |
-| Settings | Data folder, model IDs, API key status, listings source URL, pull window (default 7 days), cost so far (from `llm_calls`) | Save |
+| Settings | Data folder, model dropdowns (Gemini and Claude models from the price table, TAMU AI models from the saved list, "Other…" to type any ID), API key status, listings source URL, pull window (default 7 days), cost so far (from `llm_calls`) | Save; Load TAMU models (one `GET /models` to TAMU AI, saved to `<data>/tamu-models.json`) |
 
 ### V1 frontend design (2026-11-01)
 

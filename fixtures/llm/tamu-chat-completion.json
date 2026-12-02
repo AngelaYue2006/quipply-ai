@@ -1,0 +1,39 @@
+{
+  "id": "vIMPa87FGYeCsbQPvOaEOQ",
+  "created": 1796178876,
+  "model": "gemini-3.5-flash",
+  "object": "chat.completion",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\"answer\":\"Python\"}",
+        "role": "assistant",
+        "images": [],
+        "thinking_blocks": [],
+        "provider_specific_fields": {
+          "thought_signatures": [
+            "AY89a1/aoEtfCnFNJDf1HG8hS9P4YSdzIQ9GtmrInannrEDWHfMTFtebPx4wOh+Dwfuyah+/A59DXusDG1l+jRpTJXqJfggsDLnifNywgJJleRik7Llhg7tK3w/6oNqdxuuKiA/xzXWt4MtkVECkUSd+bx+OLHEukXOXFKsG4l5Kyti13tZ5dnyc3Ygk7YvFU0Jc9vxnhvLDWBdElMhst5MHcu8r3QvR3KnS1ED+OJhIL/cNb/k2/ev9xvYXH/Na+e47aw2ZmEqokMazmUZmpUjjqtyxQLveWYLGSZutdtMrpMO59TAYjDFU5RISQtI0z6Sv8OyNmSvQ2dfAMCPeXl9ZP6dCcCqfYuNrAuk2WMPsGmbx2fw1hUkSZsX8d7CaNsXy8lFodFPo13mKLzsV1tOBnGpH1v89SaGxkyOpU0OPrjoM8BRZzxLZnLLxTFZEtN9IqNes7ChcFULcYUuTJDCuJ/+pdhxk5oj1v7ksy9gacIROGRR0cPw00z7O5wx5f5t16ik2Gy3e9lf3PioLXHvOgjHXvn6wJROx+2wruuVGr7Zj30Jz+LRTsEvq07BIxZVLQo6CaIYddWg5OM9cMGOly08nl23q08/TOvY8/RgzGWwR1i6Xb93TUopTrvOadqmVvxxrX+x8s8e5Jw0Bs3eDDS0C05t4F3tssgS9liMrmGYuf16Ktu03NQ52lmXzZ8ojnew6mdyI8QHjR8M3GSRug5rSZ6OsIDQdhhkruprlh/MpI3GLjvvAa87ThB+qy+ZBt2AAgcF5U7Ydih+D5fCToNIOEcZtt981/2PJUKrSknR6vd2FEAi/cIyKvnWKSn4d8H2fsL8ghKedn5qy1xiCPNo857QZcw+5VK9ZMVsl8NDy2nqqqr8ymiNjPNXysypr9h1T+ut1OwCuL2+IBQIkM9mSQFb4Og2GPfBxCVTRZTbaq+Z0CsM1f/Ys5emM5D89SDD0RcxbSUbbEGbNxA=="
+          ]
+        }
+      }
+    }
+  ],
+  "usage": {
+    "completion_tokens": 171,
+    "prompt_tokens": 66,
+    "total_tokens": 237,
+    "completion_tokens_details": {
+      "reasoning_tokens": 166,
+      "text_tokens": 5
+    },
+    "prompt_tokens_details": {
+      "text_tokens": 66
+    }
+  },
+  "vertex_ai_grounding_metadata": [],
+  "vertex_ai_url_context_metadata": [],
+  "vertex_ai_safety_results": [],
+  "vertex_ai_citation_metadata": []
+}

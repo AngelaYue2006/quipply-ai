@@ -111,7 +111,7 @@ export class AnthropicLlmClient implements LlmClient {
 }
 
 /**
- * Sends each request to the provider its model ID names (claude-* or gemini-*).
+ * Sends each request to the provider its model ID names (claude-*, gemini-* or tamu:*).
  * Each real client is created on first use, so a missing key only fails calls that need it.
  */
 export class RoutingLlmClient implements LlmClient {
@@ -121,7 +121,7 @@ export class RoutingLlmClient implements LlmClient {
   complete(req: LlmRequest): Promise<LlmResponse> {
     const provider = providerFor(req.model);
     if (!provider) {
-      return Promise.reject(new LlmError(`Unknown model "${req.model}". Use a claude-… or gemini-… model ID.`, 'api_error'));
+      return Promise.reject(new LlmError(`Unknown model "${req.model}". Use a claude-…, gemini-… or tamu:… model ID.`, 'api_error'));
     }
     let client = this.clients.get(provider);
     if (!client) {

@@ -1,62 +1,80 @@
 {
   "requirements": [
     {
-      "text": "Pursuing a CS degree",
+      "text": "Currently pursuing a BS or MS in Computer Science or a related field",
       "kind": "required",
       "category": "education",
       "met": "yes",
       "jobQuote": "Currently pursuing a BS or MS in Computer Science or a related field",
-      "profileEvidence": "Computer Science"
+      "evidence": [
+        "E1"
+      ]
     },
     {
-      "text": "Python or Java",
+      "text": "Proficiency in Python or Java",
       "kind": "required",
       "category": "skill",
       "met": "yes",
       "jobQuote": "Proficiency in Python or Java",
-      "profileEvidence": "Python"
+      "evidence": [
+        "S1",
+        "S3"
+      ]
     },
     {
-      "text": "REST API experience",
+      "text": "Experience building REST APIs",
       "kind": "required",
       "category": "experience",
       "met": "yes",
       "jobQuote": "Experience building REST APIs",
-      "profileEvidence": "Built REST APIs in TypeScript and Node.js serving 2k requests per minute"
+      "evidence": [
+        "X1.b1"
+      ]
     },
     {
-      "text": "Kubernetes in production",
+      "text": "Experience with Kubernetes in production",
       "kind": "required",
-      "category": "skill",
-      "met": "yes",
+      "category": "experience",
+      "met": "no",
       "jobQuote": "Experience with Kubernetes in production",
-      "profileEvidence": "Ran Kubernetes clusters for three years"
+      "evidence": []
     },
     {
-      "text": "Go",
+      "text": "Experience with Go",
       "kind": "preferred",
       "category": "skill",
       "met": "no",
       "jobQuote": "Experience with Go",
-      "profileEvidence": null
+      "evidence": []
     },
     {
-      "text": "PostgreSQL",
+      "text": "Familiarity with PostgreSQL",
       "kind": "preferred",
       "category": "skill",
       "met": "yes",
       "jobQuote": "Familiarity with PostgreSQL",
-      "profileEvidence": "PostgreSQL"
+      "evidence": [
+        "S8"
+      ]
     },
     {
-      "text": "Communication skills",
+      "text": "Strong communication skills",
       "kind": "preferred",
       "category": "other",
       "met": "unclear",
       "jobQuote": "Strong communication skills",
-      "profileEvidence": null
+      "evidence": []
     }
   ],
-  "hardRequirements": [{ "text": "Based in Chicago", "jobQuote": "This role is based in Chicago, IL." }],
-  "summary": "Strong backend and Python background; no Go experience."
+  "hardRequirements": [
+    {
+      "text": "This role is based in Chicago, IL",
+      "jobQuote": "This role is based in Chicago, IL"
+    },
+    {
+      "text": "Visa sponsorship is available",
+      "jobQuote": "Visa sponsorship is available"
+    }
+  ],
+  "summary": "The candidate meets most core technical requirements, with Python proficiency, Java knowledge, and REST API experience demonstrated. The main gap is lack of production Kubernetes experience, which is a required qualification."
 }

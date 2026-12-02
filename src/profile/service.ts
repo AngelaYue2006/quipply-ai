@@ -30,6 +30,11 @@ export function saveSection(db: Db, section: ProfileSection, value: unknown): St
   return writeProfile(db, { ...current.data, [section]: parsed });
 }
 
+/** Empty every section (resumes are kept). The version still goes up, so earlier match scores show as stale. */
+export function clearProfile(db: Db): StoredProfile {
+  return writeProfile(db, emptyProfile());
+}
+
 /** Export format: the profile plus a marker so imports can be checked. */
 export function exportProfile(db: Db) {
   return { format: 'quipply-profile', formatVersion: 1, exportedAt: new Date().toISOString(), profile: getProfile(db).data };

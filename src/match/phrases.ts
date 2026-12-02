@@ -96,6 +96,9 @@ export const GRAD_RANGE = new RegExp(
   'i',
 );
 
+/** A graduation deadline: "graduating by August 2027", "graduate no later than 6/2027", "graduation before Spring 2028". */
+export const GRAD_BY = new RegExp(`graduat\\w*[^.\\n]{0,40}?\\b(by|before|no later than|prior to)\\s+(${DATE})`, 'i');
+
 /** "June 2027" / "Spring 2027" / "6/2027" → months since year 0, or null. */
 export function parseMonthYear(s: string): number | null {
   const t = s.toLowerCase().replace(/[.,]/g, ' ').trim();

@@ -5,26 +5,31 @@ import { z } from 'zod';
 
 loadDotenv({ quiet: true });
 
-export type LlmProvider = 'anthropic' | 'gemini';
+export type LlmProvider = 'anthropic' | 'gemini' | 'tamu';
 
-/** The provider is chosen from the model ID: claude-* goes to Anthropic, gemini-* to Google. */
+/** Prefix for models served by TAMU AI Chat's API, e.g. "tamu:protected.Claude Sonnet 4.6". */
+export const TAMU_PREFIX = 'tamu:';
+
+/**
+ * The provider is chosen from the model ID: claude-* goes to Anthropic, gemini-* to Google, and
+ * tamu:<TAMU model id> to Texas A&M's TAMU AI Chat API (which itself serves Claude, Gemini and GPT models).
+ */
 export function providerFor(model: string): LlmProvider | null {
   if (model.startsWith('claude-')) return 'anthropic';
   if (model.startsWith('gemini-')) return 'gemini';
+  if (model.startsWith(TAMU_PREFIX) && model.length > TAMU_PREFIX.length) return 'tamu';
   return null;
 }
 
 const ModelId = z
   .string()
   .min(1)
-  .refine((m) => providerFor(m) !== null, 'Use a model ID that starts with "claude-" or "gemini-".');
+  .refine((m) => providerFor(m) !== null, 'Use a model ID that starts with "claude-", "gemini-" or "tamu:".');
 
 /** Settings the owner can change on the Settings screen. Saved in <DATA_DIR>/settings.json, overriding .env. */
 export const EditableSettings = z.object({
   matchModel: ModelId,
   importModel: ModelId,
-  /** Cleans up the formatting of an imported resume draft; code rejects any change to content. */
-  formatModel: ModelId,
   listingsUrl: z.url(),
   /** 0 means "all". */
   pullWindowDays: z.number().int().min(0).max(3650),
@@ -32,9 +37,9 @@ export const EditableSettings = z.object({
 export type EditableSettings = z.infer<typeof EditableSettings>;
 
 /** Used when .env and settings.json don't name a model. Gemini wins when GEMINI_API_KEY is set. */
-export const DEFAULT_MODELS: Record<LlmProvider, { match: string; import: string; format: string }> = {
-  gemini: { match: 'gemini-3.5-flash-lite', import: 'gemini-3.8-flash', format: 'gemini-3.5-flash-lite' },
-  anthropic: { match: 'claude-haiku-5-5', import: 'claude-opus-5-5', format: 'claude-haiku-5-5' },
+export const DEFAULT_MODELS: Record<'gemini' | 'anthropic', { match: string; import: string }> = {
+  gemini: { match: 'gemini-3.5-flash-lite', import: 'gemini-3.8-flash' },
+  anthropic: { match: 'claude-haiku-5-5', import: 'claude-opus-5-5' },
 };
 
 /**
@@ -76,14 +81,18 @@ export type AppConfig = EditableSettings & {
   token: string;
   anthropicApiKey: string;
   geminiApiKey: string;
+  tamuApiKey: string;
+  /** OpenAI-compatible base URL of TAMU AI Chat's API (verified live 2026-12-01: GET <base>/models). */
+  tamuApiBase: string;
 };
+
+export const DEFAULT_TAMU_API_BASE = 'https://chat-api.tamu.ai/openai';
 
 function envDefaults(geminiApiKey: string): EditableSettings {
   const models = DEFAULT_MODELS[geminiApiKey ? 'gemini' : 'anthropic'];
   return {
     matchModel: process.env.MATCH_MODEL || models.match,
     importModel: process.env.IMPORT_MODEL || models.import,
-    formatModel: process.env.FORMAT_MODEL || models.format,
     listingsUrl:
       process.env.LISTINGS_URL ||
       'https://raw.githubusercontent.com/SimplifyJobs/Summer2027-Internships/dev/.github/scripts/listings.json',
@@ -115,11 +124,17 @@ export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     token: process.env.QUIPPLY_TOKEN ?? '',
     anthropicApiKey: process.env.ANTHROPIC_API_KEY ?? '',
     geminiApiKey,
+    tamuApiKey: (process.env.TAMU_API_KEY ?? '').trim(),
+    tamuApiBase: (process.env.TAMU_API_BASE ?? '').trim() || DEFAULT_TAMU_API_BASE,
     ...overrides,
   };
 }
 
-const KEY_NAME: Record<LlmProvider, 'ANTHROPIC_API_KEY' | 'GEMINI_API_KEY'> = { anthropic: 'ANTHROPIC_API_KEY', gemini: 'GEMINI_API_KEY' };
+const KEY_NAME: Record<LlmProvider, string> = { anthropic: 'ANTHROPIC_API_KEY', gemini: 'GEMINI_API_KEY', tamu: 'TAMU_API_KEY' };
+
+function keyFor(cfg: AppConfig, provider: LlmProvider): string {
+  return provider === 'gemini' ? cfg.geminiApiKey : provider === 'tamu' ? cfg.tamuApiKey : cfg.anthropicApiKey;
+}
 
 /** One message per configured model whose provider has no API key in .env. */
 export function missingKeys(cfg: AppConfig): string[] {
@@ -127,12 +142,10 @@ export function missingKeys(cfg: AppConfig): string[] {
   for (const [label, model] of [
     ['Score match', cfg.matchModel],
     ['Resume import', cfg.importModel],
-    ['Resume formatting', cfg.formatModel],
   ] as const) {
     const provider = providerFor(model);
     if (!provider) continue;
-    const key = provider === 'gemini' ? cfg.geminiApiKey : cfg.anthropicApiKey;
-    if (!key) out.push(`${label} uses ${model}, but ${KEY_NAME[provider]} is empty in .env.`);
+    if (!keyFor(cfg, provider)) out.push(`${label} uses ${model}, but ${KEY_NAME[provider]} is empty in .env.`);
   }
   return out;
 }

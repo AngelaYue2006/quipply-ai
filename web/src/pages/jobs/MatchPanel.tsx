@@ -156,10 +156,11 @@ export function MatchPanel({ job }: { job: JobDetail }) {
               {m.ignored && m.ignored.length > 0 && (
                 <details className="rounded-md border border-slate-800 bg-slate-950 px-3 py-2">
                   <summary className="cursor-pointer text-xs font-medium text-slate-300">
-                    Not counted ({m.ignored.length}): the model's quotes couldn't be found word for word
+                    Not counted ({m.ignored.length}): the model's evidence didn't check out
                   </summary>
                   <p className="mt-2 text-xs text-slate-400">
-                    These don't affect the score. If your profile does show one of these, adding the exact wording to your profile helps.
+                    These don't affect the score. Either the posting quote isn't in the posting, or the model didn't point to anything real in your
+                    profile. If your profile should show one of these, adding it to your profile helps.
                   </p>
                   <ul className="mt-2 space-y-3">
                     {m.ignored.map((g, i) => (
@@ -177,11 +178,11 @@ export function MatchPanel({ job }: { job: JobDetail }) {
                             <>
                               <br />
                               You: “{g.profileEvidence}”
-                              {g.reasons.includes('evidence_not_found') && <span className="text-amber-200"> — not in your profile</span>}
+                              {g.reasons.includes('evidence_not_found') && <span className="text-amber-200"> — doesn't point to anything in your profile</span>}
                             </>
                           )}
                           {g.profileEvidence === null && g.reasons.includes('evidence_not_found') && (
-                            <span className="text-amber-200"><br />No profile quote given</span>
+                            <span className="text-amber-200"><br />No profile evidence given</span>
                           )}
                         </p>
                       </li>

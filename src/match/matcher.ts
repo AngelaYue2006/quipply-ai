@@ -1,5 +1,4 @@
 import { emptyResult, MATCHER_VERSION, type MatchResult } from '../shared/match';
-import { matchProfileSubset } from '../shared/profile';
 import { checkEligibility, type Eligibility } from './eligibility';
 import type { FitCall } from './llm-fit';
 import { verifyQuotes } from './quote-check';
@@ -37,8 +36,8 @@ export class RubricMatcher implements Matcher {
     if (!input.description?.trim()) return notScored(NO_DESCRIPTION);
     const elig = checkEligibility(input);
     if (!elig.eligible) return ineligible(elig); // stops here, no model call
-    const { fit, truncated, description } = await this.llmFit(input);
-    const checked = verifyQuotes(fit, description, matchProfileSubset(input.profile));
+    const { fit, truncated, description, facts } = await this.llmFit(input);
+    const checked = verifyQuotes(fit, description, facts);
     return assemble(elig, checked.fit, { quoteFailures: checked.failed, truncated, ignored: checked.ignored });
   }
 }

@@ -160,7 +160,21 @@ export function ProfilePage() {
   const toast = useToast();
   const importRef = useRef<HTMLInputElement>(null);
   const [importing, setImporting] = useState(false);
+  // Bumped after a clear so every section form remounts, dropping unsaved edits along with the saved data.
+  const [formsKey, setFormsKey] = useState(0);
   const profile = useQuery({ queryKey: ['profile'], queryFn: () => api<StoredProfile>('/profile') });
+
+  const clear = useMutation({
+    mutationFn: () => api<StoredProfile>('/profile', { method: 'DELETE' }),
+    onSuccess: (saved) => {
+      qc.setQueryData(['profile'], saved);
+      qc.invalidateQueries({ queryKey: ['jobs'] });
+      qc.invalidateQueries({ queryKey: ['job'] });
+      setFormsKey((k) => k + 1);
+      toast('Profile cleared. Your resumes are still here.', 'success');
+    },
+    onError: (e) => toast((e as Error).message, 'error'),
+  });
 
   const importJson = async (file: File) => {
     setImporting(true);
@@ -204,6 +218,17 @@ export function ProfilePage() {
             <Button size="sm" loading={importing} onClick={() => importRef.current?.click()}>
               Import JSON
             </Button>
+            <Button
+              size="sm"
+              variant="danger"
+              loading={clear.isPending}
+              onClick={() =>
+                confirm('Clear every section of your profile? Uploaded resumes are kept. This cannot be undone, so use Export JSON first if you may want it back.') &&
+                clear.mutate()
+              }
+            >
+              Clear profile
+            </Button>
           </div>
         </div>
 
@@ -213,7 +238,7 @@ export function ProfilePage() {
             <button onClick={() => document.getElementById('profile-resumes')?.scrollIntoView({ block: 'start' })}>Resumes <Icon name="file" size={13} /></button>
             {PROFILE_SECTION_NAMES.map(section => <button key={section} onClick={() => document.getElementById(`profile-${section}`)?.scrollIntoView({ block: 'start' })}>{SECTION_LABELS[section]}{!isSectionEmpty(p.data[section]) && <span className="section-complete" aria-label="Has saved information"><Icon name="check" size={12} /></span>}</button>)}
           </nav>
-          <div className="profile-sections">
+          <div className="profile-sections" key={formsKey}>
             <div id="profile-resumes"><ResumesCard /></div>
             <div id="profile-identity"><IdentitySection p={p.data} /></div>
             <div id="profile-contact"><ContactSection p={p.data} /></div>

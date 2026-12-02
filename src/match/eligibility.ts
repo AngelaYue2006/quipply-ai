@@ -6,6 +6,7 @@ import {
   CLEARANCE_MENTION,
   CLEARANCE_REQUIRED,
   EXPORT_CONTROL_MENTION,
+  GRAD_BY,
   GRAD_RANGE,
   NO_SPONSORSHIP,
   RETURNING_TO_SCHOOL,
@@ -103,8 +104,9 @@ export function checkEligibility(input: MatchInput): Eligibility {
   else
     check('student_status', 'warn', `You graduate ${current!.graduation}, before the ${term.label} term ends; most internships expect you to still be enrolled.`);
 
-  // grad_window
+  // grad_window: a range ("graduating between May 2026 and June 2027") or a deadline ("graduating by August 2027")
   const range = GRAD_RANGE.exec(text);
+  const deadline = range ? null : GRAD_BY.exec(text);
   if (range) {
     handled.add('grad_window');
     const from = parseMonthYear(range[1]!);
@@ -114,7 +116,20 @@ export function checkEligibility(input: MatchInput): Eligibility {
     else if (grad < Math.min(from, to) || grad > Math.max(from, to))
       check('grad_window', 'fail', `Posting wants graduation between ${range[1]} and ${range[2]}; yours is ${current!.graduation}.`, range[0]);
     else check('grad_window', 'pass', `Posting wants graduation between ${range[1]} and ${range[2]}; yours is ${current!.graduation}.`, range[0]);
-  } else check('grad_window', 'not_mentioned', 'No graduation range in the posting.');
+  } else if (deadline) {
+    handled.add('grad_window');
+    const [quote, word, date] = [deadline[0], deadline[1]!, deadline[2]!];
+    const by = parseMonthYear(date);
+    // "completed in 2026, or graduating by August 2027": one option among others, so missing it only warns.
+    const alternative = /\bor\b/i.test(text.slice(Math.max(0, deadline.index - 80), deadline.index));
+    const wants = `Posting wants graduation ${word.toLowerCase()} ${date}`;
+    if (grad === null) check('grad_window', 'unknown', `${wants}; add your expected graduation date.`, quote);
+    else if (by === null) check('grad_window', 'warn', `Posting gives a graduation deadline that couldn't be read: "${quote}".`, quote);
+    else if (/before|prior/i.test(word) ? grad < by : grad <= by) check('grad_window', 'pass', `${wants}; yours is ${current!.graduation}.`, quote);
+    else if (alternative)
+      check('grad_window', 'warn', `${wants}; yours is ${current!.graduation}, later. The posting offers other options, so read it to see whether one fits you.`, quote);
+    else check('grad_window', 'fail', `${wants}; yours is ${current!.graduation}, later.`, quote);
+  } else check('grad_window', 'not_mentioned', 'No graduation range or deadline in the posting.');
 
   // citizenship
   const listingRequiresCitizen = /citizenship is required/i.test(job.sponsorship);

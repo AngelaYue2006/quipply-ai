@@ -3,7 +3,7 @@ import { createReadStream } from 'node:fs';
 import { z } from 'zod';
 import type { AppContext } from '../app';
 import { PROFILE_SECTION_NAMES, type ProfileSection } from '../../shared/profile';
-import { exportProfile, getProfile, importProfile, saveSection } from '../../profile/service';
+import { clearProfile, exportProfile, getProfile, importProfile, saveSection } from '../../profile/service';
 import {
   UserError,
   acceptImport,
@@ -25,6 +25,8 @@ export const profileRoutes =
     const { db, cfg } = ctx;
 
     app.get('/profile', async () => getProfile(db));
+
+    app.delete('/profile', async () => clearProfile(db));
 
     app.put('/profile/sections/:section', async (req) => {
       const { section } = req.params as { section: string };

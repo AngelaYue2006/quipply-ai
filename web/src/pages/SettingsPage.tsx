@@ -1,21 +1,78 @@
-import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { useEffect, useState } from 'react';
+import { useForm, type UseFormReturn } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../api';
-import { Badge, Button, Card, Input, Label } from '../components/ui';
+import { Badge, Button, Card, Input, Label, Select } from '../components/ui';
 import { useToast } from '../components/toast';
-import { usd } from '../format';
+import { timeAgo, usd } from '../format';
 
-type Settings = { matchModel: string; importModel: string; formatModel: string; listingsUrl: string; pullWindowDays: number };
+type Settings = { matchModel: string; importModel: string; listingsUrl: string; pullWindowDays: number };
 type SettingsView = {
   settings: Settings;
   dataDir: string;
   apiKeySet: boolean;
-  keys: { anthropic: boolean; gemini: boolean };
+  keys: { anthropic: boolean; gemini: boolean; tamu: boolean };
   missingKeys: string[];
   costs: { action: string; calls: number; costUsd: number; inputTokens: number; outputTokens: number }[];
   totalCostUsd: number;
 };
+
+type ModelCatalog = {
+  groups: { provider: string; label: string; keyName: string; keySet: boolean; models: { id: string; label: string }[] }[];
+  tamuFetchedAt: number | null;
+};
+
+const OTHER = '__other__';
+
+/** A dropdown of known models, grouped by provider; "Other…" switches to a text box for any model ID. */
+function ModelField({ form, name, id, label, catalog }: { form: UseFormReturn<Settings>; name: 'matchModel' | 'importModel'; id: string; label: string; catalog?: ModelCatalog }) {
+  const value = form.watch(name) ?? '';
+  const known = catalog?.groups.some((g) => g.models.some((m) => m.id === value)) ?? true;
+  const [typing, setTyping] = useState(false);
+
+  return (
+    <div>
+      <Label htmlFor={id}>{label}</Label>
+      {typing ? (
+        <div className="flex gap-2">
+          <Input id={id} placeholder="e.g. gemini-3.5-flash-lite or tamu:protected.gpt-5.4" {...form.register(name, { required: true })} />
+          <Button type="button" size="sm" variant="ghost" onClick={() => setTyping(false)}>
+            List
+          </Button>
+        </div>
+      ) : (
+        <Select
+          id={id}
+          value={value}
+          onChange={(e) => {
+            if (e.target.value === OTHER) {
+              setTyping(true);
+              return;
+            }
+            form.setValue(name, e.target.value, { shouldDirty: true });
+          }}
+        >
+          {!known && value && <option value={value}>{value} (current)</option>}
+          {catalog?.groups.map((g) => (
+            <optgroup key={g.provider} label={g.keySet ? g.label : `${g.label} (${g.keyName} not set)`}>
+              {g.models.length === 0 && (
+                <option disabled value="">
+                  {g.provider === 'tamu' ? 'Click "Load TAMU models" below' : 'No models'}
+                </option>
+              )}
+              {g.models.map((m) => (
+                <option key={m.id} value={m.id} disabled={!g.keySet && m.id !== value}>
+                  {m.label}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+          <option value={OTHER}>Other… (type a model ID)</option>
+        </Select>
+      )}
+    </div>
+  );
+}
 
 export const WINDOW_OPTIONS = [
   [3, '3 days'],
@@ -29,6 +86,16 @@ export function SettingsPage() {
   const qc = useQueryClient();
   const toast = useToast();
   const q = useQuery({ queryKey: ['settings'], queryFn: () => api<SettingsView>('/settings') });
+  const models = useQuery({ queryKey: ['settings', 'models'], queryFn: () => api<ModelCatalog>('/settings/models') });
+  const loadTamu = useMutation({
+    mutationFn: () => api<ModelCatalog>('/settings/models/tamu', { method: 'POST' }),
+    onSuccess: (c) => {
+      qc.setQueryData(['settings', 'models'], c);
+      const n = c.groups.find((g) => g.provider === 'tamu')?.models.length ?? 0;
+      toast(`Loaded ${n} TAMU AI models.`, 'success');
+    },
+    onError: (e) => toast((e as Error).message, 'error'),
+  });
   const form = useForm<Settings>();
   useEffect(() => {
     if (q.data) form.reset(q.data.settings);
@@ -60,21 +127,20 @@ export function SettingsPage() {
             }
           >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <Label htmlFor="match-model">Match model</Label>
-                <Input id="match-model" {...form.register('matchModel', { required: true })} />
+              <ModelField form={form} name="matchModel" id="match-model" label="Match model" catalog={models.data} />
+              <ModelField form={form} name="importModel" id="import-model" label="Resume import model" catalog={models.data} />              <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400 sm:col-span-2">
+                <Button type="button" size="sm" loading={loadTamu.isPending} disabled={!v.keys.tamu} onClick={() => loadTamu.mutate()}>
+                  {models.data?.tamuFetchedAt ? 'Refresh TAMU models' : 'Load TAMU models'}
+                </Button>
+                <span>
+                  {v.keys.tamu
+                    ? models.data?.tamuFetchedAt
+                      ? `TAMU list loaded ${timeAgo(models.data.tamuFetchedAt)}.`
+                      : 'Asks TAMU AI once which models your key can use.'
+                    : 'Set TAMU_API_KEY in .env to use TAMU AI models.'}{' '}
+                  TAMU AI calls show $0 cost here; they count against your TAMU daily allowance instead.
+                </span>
               </div>
-              <div>
-                <Label htmlFor="import-model">Resume import model</Label>
-                <Input id="import-model" {...form.register('importModel', { required: true })} />
-              </div>
-              <div>
-                <Label htmlFor="format-model">Resume formatting model</Label>
-                <Input id="format-model" {...form.register('formatModel', { required: true })} />
-              </div>
-              <p className="text-xs text-slate-400 sm:col-span-2">
-                Models starting with <code>gemini-</code> use Google; <code>claude-</code> uses Anthropic. Examples: gemini-3.5-flash-lite, gemini-3.8-flash, claude-haiku-5-5.
-              </p>
               <div className="sm:col-span-2">
                 <Label htmlFor="listings-url" hint="the repo name changes each recruiting season">Listings source URL</Label>
                 <Input id="listings-url" type="url" {...form.register('listingsUrl', { required: true })} />
@@ -94,6 +160,8 @@ export function SettingsPage() {
             <dd>{v.keys.gemini ? <Badge color="green">set</Badge> : <Badge>not set</Badge>}</dd>
             <dt className="text-slate-400">Anthropic API key</dt>
             <dd>{v.keys.anthropic ? <Badge color="green">set</Badge> : <Badge>not set</Badge>}</dd>
+            <dt className="text-slate-400">TAMU AI key</dt>
+            <dd>{v.keys.tamu ? <Badge color="green">set</Badge> : <Badge>not set</Badge>}</dd>
             {v.missingKeys.map((m) => (
               <dd key={m} className="col-span-2 text-amber-200">{m}</dd>
             ))}

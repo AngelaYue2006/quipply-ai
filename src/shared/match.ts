@@ -76,11 +76,13 @@ export type MatchResult = z.infer<typeof MatchResult>;
  * rubric@2: the quote check also accepts evidence that lists exact profile entries.
  * rubric@3: ...and parts built from whole field values of one entry ("BS Computer Science").
  * rubric@4: eligibility checklist, export-control and student-status rules, field of study judged by the model, visible cap.
+ * rubric@5: the model cites profile facts by ID instead of quoting text; "graduating by <date>" rule.
  */
-export const MATCHER_VERSION = 'rubric@4';
+export const MATCHER_VERSION = 'rubric@5';
 
 /**
- * What the model returns. The model never returns a score.
+ * What the model returns (match-fit@3). The model never returns a score.
+ * evidence holds IDs of profile facts ("X1.b2", "S4"; see src/match/facts.ts), never free text.
  * Written without numeric/length constraints so it maps cleanly onto structured outputs.
  */
 export const FitChecklist = z.object({
@@ -91,7 +93,7 @@ export const FitChecklist = z.object({
       category: z.enum(['skill', 'experience', 'education', 'field_of_study', 'other']),
       met: z.enum(['yes', 'partial', 'no', 'unclear']),
       jobQuote: z.string(),
-      profileEvidence: z.string().nullable(),
+      evidence: z.array(z.string()),
     }),
   ),
   hardRequirements: z.array(z.object({ text: z.string(), jobQuote: z.string() })),
@@ -99,6 +101,10 @@ export const FitChecklist = z.object({
 });
 export type FitChecklist = z.infer<typeof FitChecklist>;
 export type FitRequirement = FitChecklist['requirements'][number];
+
+/** A requirement after code checked it: cited IDs resolved to the profile's own text. */
+export type CheckedRequirement = Omit<FitRequirement, 'evidence'> & { evidenceIds: string[]; profileEvidence: string | null };
+export type CheckedFit = Omit<FitChecklist, 'requirements'> & { requirements: CheckedRequirement[] };
 
 export function emptyResult(status: MatchResult['status'], warnings: string[] = []): MatchResult {
   return {

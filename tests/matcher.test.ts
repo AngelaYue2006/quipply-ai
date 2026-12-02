@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { jobDescriptions, jobs, llmCalls } from '../src/db/schema';
 import { FakeLlmClient, LlmError } from '../src/llm/client';
+import { buildFacts } from '../src/match/facts';
 import { buildFitMessages, makeLlmFit } from '../src/match/llm-fit';
 import { NO_DESCRIPTION, NotScoredMatcher, RubricMatcher } from '../src/match/matcher';
-import { unwrapJsonEvidence, verifyQuotes } from '../src/match/quote-check';
+import { verifyQuotes } from '../src/match/quote-check';
 import { scoreJob } from '../src/match/service';
 import { getJobDetail, listJobs } from '../src/jobs/queries';
 import { saveSection, writeProfile } from '../src/profile/service';
@@ -13,7 +14,9 @@ import type { MatchJob } from '../src/match/types';
 import { fakeProfile, fixture, testDb } from './helpers';
 
 const DESCRIPTION = fixture('match/description.txt');
+// Recorded 2026-12-01: match-fit@3 via tamu:protected.Claude-Haiku-4.5 for the fake profile and fake posting.
 const RECORDED = fixture('match/recorded-fit.json');
+const FACTS = buildFacts(matchProfileSubset(fakeProfile()));
 const JOB: MatchJob = { company: 'Example Logistics', title: 'Software Engineering Intern', locations: ['Chicago, IL'], terms: ['Summer 2027'], degrees: ["Bachelor's"], sponsorship: 'Other' };
 
 function seed(description: string | null = DESCRIPTION) {
@@ -28,98 +31,80 @@ function seed(description: string | null = DESCRIPTION) {
   return { db, jobId: job.id };
 }
 
-describe('quote check', () => {
-  it('downgrades items whose evidence is not in the profile or whose quote is not in the posting', () => {
-    const fit = FitChecklist.parse(JSON.parse(RECORDED));
-    const invented = { ...fit, requirements: [...fit.requirements, { ...fit.requirements[0]!, jobQuote: 'Ten years of Fortran' }] };
-    const { fit: checked, failed } = verifyQuotes(invented, DESCRIPTION, matchProfileSubset(fakeProfile()));
-    expect(failed).toBe(2); // the invented Kubernetes evidence + the invented job quote
-    const k8s = checked.requirements.find((r) => r.text === 'Kubernetes in production')!;
-    expect(k8s).toMatchObject({ met: 'unclear', profileEvidence: null });
-    expect(checked.requirements.find((r) => r.text === 'Python or Java')!.met).toBe('yes');
+describe('profile facts', () => {
+  it('numbers every education, experience, project and skill item, using only profile values', () => {
+    const byId = Object.fromEntries(FACTS.map((f) => [f.id, f.text]));
+    expect(byId.E1).toBe('BS in Computer Science, at Example State University, graduation 2027-05, GPA 3.70/4.0');
+    expect(byId['E1.c2']).toBe('Coursework: Operating Systems');
+    expect(byId.X1).toBe('Software Engineering Intern at Acme Widgets, internship, 2025-06 – 2025-08');
+    expect(byId['X1.b2']).toBe('Wrote Python scripts to clean sensor data');
+    expect(byId['P1.s']).toBe('Skills used in Tiny Compiler: Rust');
+    expect(byId.S8).toBe('Skill (tool): PostgreSQL');
+    expect(FACTS.map((f) => f.text).join('\n')).not.toMatch(/testy@example\.com|555-0100|Testy/);
   });
+});
 
-  it('reports each rejected item with what the model claimed and why it was rejected', () => {
-    const fit = FitChecklist.parse(JSON.parse(RECORDED));
-    const invented = { ...fit, requirements: [...fit.requirements, { ...fit.requirements[1]!, text: 'Fortran', jobQuote: 'Ten years of Fortran' }] };
-    const { ignored } = verifyQuotes(invented, DESCRIPTION, matchProfileSubset(fakeProfile()));
-    expect(ignored).toEqual([
-      {
-        point: 'Kubernetes in production',
-        kind: 'required',
-        claimed: 'yes',
-        jobQuote: 'Experience with Kubernetes in production',
-        profileEvidence: 'Ran Kubernetes clusters for three years',
-        reasons: ['evidence_not_found'],
-      },
-      { point: 'Fortran', kind: 'required', claimed: 'yes', jobQuote: 'Ten years of Fortran', profileEvidence: 'Python', reasons: ['job_quote_not_found'] },
-    ]);
-  });
-
-  it('ignores case, whitespace and curly quotes, and accepts quotes with ellipses', () => {
-    const fit = FitChecklist.parse({
-      requirements: [
-        { text: 'x', kind: 'required', category: 'skill', met: 'yes', jobQuote: 'proficiency   in PYTHON', profileEvidence: 'Built REST APIs … 2k requests per minute' },
-      ],
+describe('evidence check', () => {
+  const recorded = () => FitChecklist.parse(JSON.parse(RECORDED));
+  const one = (r: Partial<FitChecklist['requirements'][number]>) =>
+    FitChecklist.parse({
+      requirements: [{ text: 'x', kind: 'required', category: 'skill', met: 'yes', jobQuote: 'Proficiency in Python or Java', evidence: ['S1'], ...r }],
       hardRequirements: [],
       summary: '',
     });
-    expect(verifyQuotes(fit, DESCRIPTION, matchProfileSubset(fakeProfile())).failed).toBe(0);
+
+  it('accepts the recorded response as is and shows the profile’s own text as evidence', () => {
+    const { fit, failed } = verifyQuotes(recorded(), DESCRIPTION, FACTS);
+    expect(failed).toBe(0);
+    const python = fit.requirements.find((r) => r.text === 'Proficiency in Python or Java')!;
+    expect(python).toMatchObject({ met: 'yes', evidenceIds: ['S1', 'S3'], profileEvidence: 'Skill (language): Python · Skill (language): Java' });
   });
 
-  const evidenceCheck = (profileEvidence: string) =>
-    verifyQuotes(
+  it('downgrades an item that cites no real fact, and one whose posting quote is invented', () => {
+    const fit = recorded();
+    fit.requirements.push(
+      { ...fit.requirements[1]!, text: 'Kubernetes', jobQuote: 'Experience with Kubernetes in production', evidence: ['X9.b1', 'S99'] },
+      { ...fit.requirements[1]!, text: 'Fortran', jobQuote: 'Ten years of Fortran', evidence: ['S1'] },
+    );
+    const { fit: checked, failed, ignored } = verifyQuotes(fit, DESCRIPTION, FACTS);
+    expect(failed).toBe(2);
+    expect(checked.requirements.find((r) => r.text === 'Kubernetes')).toMatchObject({ met: 'unclear', profileEvidence: null, evidenceIds: [] });
+    expect(ignored).toEqual([
+      { point: 'Kubernetes', kind: 'required', claimed: 'yes', jobQuote: 'Experience with Kubernetes in production', profileEvidence: 'cited X9.b1, S99', reasons: ['evidence_not_found'] },
+      { point: 'Fortran', kind: 'required', claimed: 'yes', jobQuote: 'Ten years of Fortran', profileEvidence: 'cited S1', reasons: ['job_quote_not_found'] },
+    ]);
+  });
+
+  it('rejects prose in place of IDs: the failure that scored a real profile 0 (Dec 1, 2026)', () => {
+    const r = verifyQuotes(one({ evidence: ['Python listed in skills; Machine Learning coursework'] }), DESCRIPTION, FACTS);
+    expect(r.failed).toBe(1);
+  });
+
+  it('keeps valid IDs next to unknown ones, and tolerates brackets and case', () => {
+    const r = verifyQuotes(one({ evidence: ['[s1]', 'S99', 'x1.B1'] }), DESCRIPTION, FACTS);
+    expect(r.failed).toBe(0);
+    expect(r.fit.requirements[0]!.evidenceIds).toEqual(['S1', 'X1.b1']);
+  });
+
+  it('needs no evidence for "no", and drops any given for "unclear"', () => {
+    const r = verifyQuotes(
       FitChecklist.parse({
-        requirements: [{ text: 'x', kind: 'required', category: 'skill', met: 'yes', jobQuote: 'proficiency in Python', profileEvidence }],
+        requirements: [
+          { text: 'a', kind: 'required', category: 'skill', met: 'no', jobQuote: 'Experience with Go', evidence: [] },
+          { text: 'b', kind: 'preferred', category: 'other', met: 'unclear', jobQuote: 'nonsense', evidence: ['S1'] },
+        ],
         hardRequirements: [],
         summary: '',
       }),
       DESCRIPTION,
-      matchProfileSubset(fakeProfile()),
-    ).failed === 0;
-
-  it('accepts evidence that lists exact profile entries', () => {
-    expect(evidenceCheck('Python, TypeScript, Rust')).toBe(true);
-    expect(evidenceCheck('Git; Docker and PostgreSQL')).toBe(true);
-    expect(evidenceCheck('BS in Computer Science')).toBe(true);
-    expect(evidenceCheck('Software Engineering Intern at Acme Widgets')).toBe(true);
-    expect(evidenceCheck('Tiny Compiler, Rust')).toBe(true);
+      FACTS,
+    );
+    expect(r.failed).toBe(0);
+    expect(r.fit.requirements.map((x) => x.profileEvidence)).toEqual([null, null]);
   });
 
-  it('accepts evidence stitched from whole fields of one entry, with field names', () => {
-    // Real case: the model joined school, degree type, major and graduation from one education entry.
-    expect(evidenceCheck('Example State University, BS Computer Science, graduation 2027-05')).toBe(true);
-    expect(evidenceCheck('BS Computer Science')).toBe(true);
-    expect(evidenceCheck('GPA: 3.70')).toBe(true);
-    expect(evidenceCheck('Operating Systems coursework')).toBe(true);
-    expect(evidenceCheck('Software Engineering Intern, Acme Widgets (2025-06 - 2025-08)')).toBe(true);
-  });
-
-  it('accepts evidence quoted as profile JSON, but still checks every value', () => {
-    // Real case (gemini-3.8-flash): the model quoted the JSON it was given.
-    expect(evidenceCheck('"majors": [\n        "Computer Science"\n      ]')).toBe(true);
-    expect(evidenceCheck('"name": "Python"')).toBe(true);
-    expect(evidenceCheck('"degreeType": "BS"')).toBe(true);
-    expect(evidenceCheck('"majors": ["Data Science"]')).toBe(false); // wrong value
-    expect(evidenceCheck('"name": "Kubernetes"')).toBe(false); // not in the profile
-    expect(unwrapJsonEvidence('"majors": [\n "Computer Science"\n ]')).toBe('majors: Computer Science');
-    expect(unwrapJsonEvidence('Python, TypeScript')).toBe('Python, TypeScript');
-  });
-
-  it('rejects stitched evidence with a wrong value, a partial value or fields from different entries', () => {
-    expect(evidenceCheck('BS Data Science')).toBe(false); // wrong major
-    expect(evidenceCheck('Example State University, graduation 2026-05')).toBe(false); // wrong date
-    expect(evidenceCheck('Acme Widgets Computer Science')).toBe(false); // a job and a school
-    expect(evidenceCheck('graduation')).toBe(false); // a field name with no value
-    expect(evidenceCheck('Built Python APIs')).toBe(false); // words from bullets, not a whole value
-  });
-
-  it('still rejects lists with an invented or partial entry, and entries stitched across jobs or schools', () => {
-    expect(evidenceCheck('Python, Kubernetes')).toBe(false); // Kubernetes isn't in the profile
-    expect(evidenceCheck('PostgreSQL, SQL')).toBe(false); // SQL only appears inside "PostgreSQL"
-    expect(evidenceCheck('Software Engineering Intern at Example State University')).toBe(false); // job + school
-    expect(evidenceCheck('Built APIs and wrote scripts')).toBe(false); // paraphrase
-    expect(evidenceCheck('Machine Learning coursework')).toBe(false); // not in this profile's coursework
+  it('matches posting quotes ignoring case, whitespace and curly quotes, with ellipses', () => {
+    expect(verifyQuotes(one({ jobQuote: 'proficiency   in PYTHON … java' }), DESCRIPTION, FACTS).failed).toBe(0);
   });
 });
 
@@ -131,20 +116,25 @@ describe('RubricMatcher', () => {
     const result = MatchResult.parse(
       await matcher.score({ profile: fakeProfile(), profileVersion: 1, job: JOB, description: DESCRIPTION }),
     );
-    // Judged after the quote check: req yes ×3 (9), pref no (0), pref yes (1) → 10 / 11
-    expect(result.score).toBe(Math.round((100 * 10) / 11));
-    expect(result.verdict).toBe('strong');
-    expect(result.strengths.map((s) => s.point)).not.toContain('Kubernetes in production');
-    expect(result.warnings.join('\n')).toMatch(/1 item\(s\) quoted text/);
+    // req yes ×3 (9) + req no (0 of 3) + pref no (0 of 1) + pref yes (1); unclear left out → 10 / 14
+    expect(result.score).toBe(Math.round((100 * 10) / 14));
+    expect(result.verdict).toBe('good');
+    expect(result.basis).toEqual({ judged: 6, total: 7 });
+    expect(result.ignored).toEqual([]);
+    expect(result.strengths.find((s) => s.point === 'Experience building REST APIs')!.evidence.profile).toBe(
+      'Built REST APIs in TypeScript and Node.js serving 2k requests per minute',
+    );
+    expect(result.gaps.map((g) => g.point)).toContain('Experience with Kubernetes in production');
     expect(result.eligibility).toMatchObject({ eligible: true, blockers: [] });
     expect(result.eligibility.checks!.length).toBeGreaterThan(0);
     expect(result.cap).toBeNull();
-    expect(db.select().from(llmCalls).get()).toMatchObject({ action: 'match_fit', promptVersion: 'match-fit@2', ok: true });
+    expect(db.select().from(llmCalls).get()).toMatchObject({ action: 'match_fit', promptVersion: 'match-fit@3', ok: true });
   });
 
   it('sends only education, experience, projects and skills to the model', () => {
     const msg = buildFitMessages({ profile: fakeProfile(), profileVersion: 1, job: JOB, description: DESCRIPTION });
     expect(msg.user).toContain('<job title="Software Engineering Intern" company="Example Logistics">');
+    expect(msg.user).toContain('[X1.b1] Built REST APIs in TypeScript and Node.js serving 2k requests per minute');
     expect(msg.user).not.toContain('testy@example.com');
     expect(msg.user).not.toContain('555-0100');
     expect(msg.user).not.toMatch(/citizenship|sponsorship(Now|Future)|workAuth|standardAnswers|writingSamples/);
@@ -179,7 +169,7 @@ describe('stored matches', () => {
     const matcher = new RubricMatcher(makeLlmFit({ db, client: new FakeLlmClient([RECORDED]), model: 'claude-haiku-5-5' }));
     await scoreJob(db, matcher, jobId);
     expect(getJobDetail(db, jobId)!.matchResult).toMatchObject({ status: 'scored', stale: false });
-    expect(listJobs(db)[0]!.match).toMatchObject({ verdict: 'strong', stale: false });
+    expect(listJobs(db)[0]!.match).toMatchObject({ verdict: 'good', stale: false });
 
     saveSection(db, 'skills', { languages: [{ name: 'Go' }] });
     expect(getJobDetail(db, jobId)!.matchResult!.stale).toBe(true);

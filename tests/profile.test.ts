@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Profile, emptyProfile, isSectionEmpty, PROFILE_SECTION_NAMES } from '../src/shared/profile';
-import { exportProfile, getProfile, importProfile, saveSection, writeProfile } from '../src/profile/service';
+import { clearProfile, exportProfile, getProfile, importProfile, saveSection, writeProfile } from '../src/profile/service';
 import { fakeProfile, testDb } from './helpers';
 
 describe('Profile schema', () => {
@@ -67,6 +67,15 @@ describe('profile service', () => {
     const other = testDb();
     importProfile(other, exported);
     expect(getProfile(other).data).toEqual(getProfile(db).data);
+  });
+
+  it('clears every section and bumps the version', () => {
+    const db = testDb();
+    const before = writeProfile(db, fakeProfile());
+    const cleared = clearProfile(db);
+    expect(cleared.version).toBe(before.version + 1);
+    expect(getProfile(db).data).toEqual(emptyProfile());
+    for (const s of PROFILE_SECTION_NAMES) expect(isSectionEmpty(cleared.data[s])).toBe(true);
   });
 
   it('rejects an import that is not a valid profile', () => {

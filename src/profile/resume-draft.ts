@@ -81,12 +81,19 @@ export type ResumeDraft = z.infer<typeof ResumeDraft>;
 
 const YM = /^\d{4}-(0[1-9]|1[0-2])$/;
 const ym = (v: string) => (YM.test(v.trim()) ? v.trim() : '');
-const clean = (xs: string[]) => xs.map((x) => x.trim()).filter(Boolean);
+/** Collapse runs of whitespace (including line breaks from the PDF) to one space. Never changes words. */
+const tidy = (s: string) => s.replace(/\s+/g, ' ').trim();
+/** A bullet symbol the model copied along with the text, e.g. "● Built…" or "- Wrote…". */
+const BULLET_MARK = /^(?:[•●▪◦‣∙·*]|[-–—](?=\s))\s*/;
+const clean = (xs: string[]) => xs.map((x) => tidy(tidy(x).replace(BULLET_MARK, ''))).filter(Boolean);
 
-/** Trim strings, drop malformed dates and empty entries so the draft always fits the Profile schema. */
+/**
+ * Tidy strings (whitespace and stray bullet symbols only), drop malformed dates and empty entries so the
+ * draft always fits the Profile schema. Deterministic: no model, and no word or punctuation is rewritten.
+ */
 export function normalizeDraft(d: ResumeDraft): ResumeDraft {
   const t = <T extends Record<string, string>>(o: T): T =>
-    Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.trim()])) as T;
+    Object.fromEntries(Object.entries(o).map(([k, v]) => [k, tidy(v)])) as T;
   return {
     identity: t(d.identity),
     contact: t(d.contact),
@@ -99,7 +106,7 @@ export function normalizeDraft(d: ResumeDraft): ResumeDraft {
     education: d.education
       .map((e) => ({
         ...e,
-        school: e.school.trim(),
+        school: tidy(e.school),
         gpa: e.gpa.trim(),
         gpaScale: e.gpaScale.trim(),
         start: ym(e.start),
@@ -113,9 +120,9 @@ export function normalizeDraft(d: ResumeDraft): ResumeDraft {
     experience: d.experience
       .map((e) => ({
         ...e,
-        company: e.company.trim(),
-        title: e.title.trim(),
-        location: e.location.trim(),
+        company: tidy(e.company),
+        title: tidy(e.title),
+        location: tidy(e.location),
         start: ym(e.start),
         end: e.current ? '' : ym(e.end),
         bullets: clean(e.bullets),
@@ -125,8 +132,8 @@ export function normalizeDraft(d: ResumeDraft): ResumeDraft {
     projects: d.projects
       .map((p) => ({
         ...p,
-        name: p.name.trim(),
-        role: p.role.trim(),
+        name: tidy(p.name),
+        role: tidy(p.role),
         link: p.link.trim(),
         start: ym(p.start),
         end: ym(p.end),

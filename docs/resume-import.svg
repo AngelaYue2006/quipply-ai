@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="880" viewBox="0 0 1600 880" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8a93a8"/>
+    </marker>
+    <marker id="arrowV" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7c4ddb"/>
+    </marker>
+    <style>
+      .group { fill: #f6f7fb; stroke: #e2e5ee; stroke-width: 1.5; }
+      .box { fill: #ffffff; stroke: #cfd5e3; stroke-width: 1.5; }
+      .boxModel { fill: #ffffff; stroke: #b9a3ec; stroke-width: 1.5; }
+      .boxNote { fill: #ffffff; stroke: #cfd5e3; stroke-width: 1.5; stroke-dasharray: 5 4; }
+      .label { font-size: 15px; font-weight: 700; letter-spacing: 1.5px; fill: #5b6478; }
+      .labelSub { font-size: 14px; fill: #5b6478; }
+      .title { font-size: 18px; font-weight: 700; fill: #1b2033; }
+      .sub { font-size: 14.5px; fill: #5b6478; }
+      .flow { stroke: #8a93a8; stroke-width: 2; fill: none; }
+      .flowV { stroke: #7c4ddb; stroke-width: 2; fill: none; stroke-dasharray: 6 5; }
+      .tagText { font-size: 12px; font-weight: 700; letter-spacing: 1px; }
+      .note { font-size: 13px; fill: #5b6478; }
+      .num { font-size: 14px; font-weight: 700; fill: #ffffff; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="880" fill="#ffffff"/>
+
+  <!-- Phase labels -->
+  <text x="40" y="96" class="label">1 · UPLOAD</text>
+  <text x="420" y="96" class="label">2 · IMPORT</text>
+  <text x="535" y="96" class="labelSub">the loading spinner: starts with "Import from resume", about 1–2 minutes</text>
+  <text x="1160" y="96" class="label">3 · REVIEW</text>
+
+  <!-- ===== Upload ===== -->
+  <rect x="40" y="110" width="340" height="640" rx="16" class="group"/>
+
+  <rect x="60" y="150" width="300" height="100" rx="12" class="box"/>
+  <text x="80" y="188" class="title">Upload PDF</text>
+  <text x="80" y="216" class="sub">button on the Profile page</text>
+
+  <rect x="60" y="290" width="300" height="130" rx="12" class="box"/>
+  <text x="80" y="328" class="title">Check and store</text>
+  <text x="80" y="356" class="sub">10 MB or less, and really a PDF</text>
+  <text x="80" y="378" class="sub">file kept on your laptop in</text>
+  <text x="80" y="400" class="sub">data/resumes/</text>
+  <rect x="288" y="306" width="52" height="24" rx="12" fill="#e8f0fd"/>
+  <text x="314" y="322.5" text-anchor="middle" class="tagText" fill="#2f6fdd">CODE</text>
+
+  <rect x="60" y="460" width="300" height="130" rx="12" class="box"/>
+  <text x="80" y="498" class="title">Read text layer</text>
+  <text x="80" y="526" class="sub">local PDF parser, no model</text>
+  <text x="80" y="548" class="sub">flags scanned resumes that</text>
+  <text x="80" y="570" class="sub">have no text</text>
+  <rect x="288" y="476" width="52" height="24" rx="12" fill="#e8f0fd"/>
+  <text x="314" y="492.5" text-anchor="middle" class="tagText" fill="#2f6fdd">CODE</text>
+
+  <path d="M210,250 V288" class="flow" marker-end="url(#arrow)"/>
+  <path d="M210,420 V458" class="flow" marker-end="url(#arrow)"/>
+
+  <!-- ===== Import ===== -->
+  <rect x="420" y="110" width="700" height="640" rx="16" class="group"/>
+
+  <!-- Step 1 -->
+  <rect x="440" y="150" width="400" height="80" rx="10" class="boxModel"/>
+  <circle cx="468" cy="178" r="14" fill="#7c4ddb"/>
+  <text x="468" y="183" text-anchor="middle" class="num">1</text>
+  <text x="494" y="184" class="title">Extract</text>
+  <text x="460" y="214" class="sub">the model reads the PDF and fills a fixed form</text>
+  <rect x="761" y="166" width="59" height="24" rx="12" fill="#f1ebfd"/>
+  <text x="790.5" y="182.5" text-anchor="middle" class="tagText" fill="#7c4ddb">MODEL</text>
+
+  <!-- Step 2 -->
+  <rect x="440" y="250" width="400" height="80" rx="10" class="box"/>
+  <circle cx="468" cy="278" r="14" fill="#2f6fdd"/>
+  <text x="468" y="283" text-anchor="middle" class="num">2</text>
+  <text x="494" y="284" class="title">Validate</text>
+  <text x="460" y="314" class="sub">schema check; one retry if the JSON is invalid</text>
+  <rect x="768" y="266" width="52" height="24" rx="12" fill="#e8f0fd"/>
+  <text x="794" y="282.5" text-anchor="middle" class="tagText" fill="#2f6fdd">CODE</text>
+
+  <!-- Step 3 -->
+  <rect x="440" y="350" width="400" height="80" rx="10" class="box"/>
+  <circle cx="468" cy="378" r="14" fill="#2f6fdd"/>
+  <text x="468" y="383" text-anchor="middle" class="num">3</text>
+  <text x="494" y="384" class="title">Clean up</text>
+  <text x="460" y="414" class="sub">trim text, drop bad dates and empty entries</text>
+  <rect x="768" y="366" width="52" height="24" rx="12" fill="#e8f0fd"/>
+  <text x="794" y="382.5" text-anchor="middle" class="tagText" fill="#2f6fdd">CODE</text>
+
+  <!-- Step 4 -->
+  <rect x="440" y="450" width="400" height="80" rx="10" class="boxModel"/>
+  <circle cx="468" cy="478" r="14" fill="#7c4ddb"/>
+  <text x="468" y="483" text-anchor="middle" class="num">4</text>
+  <text x="494" y="484" class="title">Polish formatting</text>
+  <text x="460" y="514" class="sub">a second model tidies case, spacing, bullets</text>
+  <rect x="761" y="466" width="59" height="24" rx="12" fill="#f1ebfd"/>
+  <text x="790.5" y="482.5" text-anchor="middle" class="tagText" fill="#7c4ddb">MODEL</text>
+
+  <!-- Step 5 -->
+  <rect x="440" y="550" width="400" height="80" rx="10" class="box"/>
+  <circle cx="468" cy="578" r="14" fill="#2f6fdd"/>
+  <text x="468" y="583" text-anchor="middle" class="num">5</text>
+  <text x="494" y="584" class="title">Content guard</text>
+  <text x="460" y="614" class="sub">keeps a change only if the words are unchanged</text>
+  <rect x="768" y="566" width="52" height="24" rx="12" fill="#e8f0fd"/>
+  <text x="794" y="582.5" text-anchor="middle" class="tagText" fill="#2f6fdd">CODE</text>
+
+  <!-- Step 6 -->
+  <rect x="440" y="650" width="400" height="80" rx="10" class="box"/>
+  <circle cx="468" cy="678" r="14" fill="#2f6fdd"/>
+  <text x="468" y="683" text-anchor="middle" class="num">6</text>
+  <text x="494" y="684" class="title">Save draft</text>
+  <text x="460" y="714" class="sub">stored as pending; your profile is untouched</text>
+  <rect x="768" y="666" width="52" height="24" rx="12" fill="#e8f0fd"/>
+  <text x="794" y="682.5" text-anchor="middle" class="tagText" fill="#2f6fdd">CODE</text>
+
+  <path d="M640,230 V248" class="flow" marker-end="url(#arrow)"/>
+  <path d="M640,330 V348" class="flow" marker-end="url(#arrow)"/>
+  <path d="M640,430 V448" class="flow" marker-end="url(#arrow)"/>
+  <path d="M640,530 V548" class="flow" marker-end="url(#arrow)"/>
+  <path d="M640,630 V648" class="flow" marker-end="url(#arrow)"/>
+
+  <!-- Models and notes -->
+  <rect x="880" y="150" width="220" height="80" rx="10" class="boxModel"/>
+  <text x="898" y="182" class="title" style="font-size:16px">Import model</text>
+  <text x="898" y="208" class="sub">gemini-3.8-flash</text>
+
+  <rect x="880" y="262" width="220" height="142" rx="10" class="boxNote"/>
+  <text x="898" y="292" class="sub" style="font-weight:600;fill:#1b2033">Rules in the prompt</text>
+  <text x="898" y="318" class="sub">copy what's written,</text>
+  <text x="898" y="340" class="sub">never guess; bullets</text>
+  <text x="898" y="362" class="sub">verbatim; dates as</text>
+  <text x="898" y="384" class="sub">YYYY-MM or blank</text>
+
+  <rect x="880" y="450" width="220" height="80" rx="10" class="boxModel"/>
+  <text x="898" y="482" class="title" style="font-size:16px">Format model</text>
+  <text x="898" y="508" class="sub">gemini-3.5-flash-lite</text>
+
+  <rect x="880" y="562" width="220" height="68" rx="10" class="boxNote"/>
+  <text x="898" y="590" class="sub">If this pass fails, the</text>
+  <text x="898" y="612" class="sub">unpolished draft is kept</text>
+
+  <path d="M840,190 H878" class="flowV" marker-end="url(#arrowV)"/>
+  <path d="M840,490 H878" class="flowV" marker-end="url(#arrowV)"/>
+
+  <!-- ===== Review ===== -->
+  <rect x="1160" y="110" width="400" height="640" rx="16" class="group"/>
+
+  <rect x="1180" y="150" width="360" height="120" rx="12" class="box"/>
+  <text x="1200" y="188" class="title">Compare with profile</text>
+  <text x="1200" y="216" class="sub">every field marked new or changed;</text>
+  <text x="1200" y="238" class="sub">jobs, schools, projects matched by name</text>
+  <rect x="1468" y="166" width="52" height="24" rx="12" fill="#e8f0fd"/>
+  <text x="1494" y="182.5" text-anchor="middle" class="tagText" fill="#2f6fdd">CODE</text>
+
+  <rect x="1180" y="310" width="360" height="140" rx="12" class="box"/>
+  <text x="1200" y="348" class="title">You choose</text>
+  <text x="1200" y="376" class="sub">new items start checked</text>
+  <text x="1200" y="398" class="sub">changed items start unchecked</text>
+  <text x="1200" y="420" class="sub">formatting edits and rejects are listed</text>
+  <rect x="1476" y="326" width="44" height="24" rx="12" fill="#e9f7ef"/>
+  <text x="1498" y="342.5" text-anchor="middle" class="tagText" fill="#1f8a4c">YOU</text>
+
+  <rect x="1180" y="490" width="360" height="120" rx="12" class="box"/>
+  <text x="1200" y="528" class="title">Accept</text>
+  <text x="1200" y="556" class="sub">applies only the checked items;</text>
+  <text x="1200" y="578" class="sub">profile version +1, scores go stale</text>
+  <rect x="1468" y="506" width="52" height="24" rx="12" fill="#e8f0fd"/>
+  <text x="1494" y="522.5" text-anchor="middle" class="tagText" fill="#2f6fdd">CODE</text>
+
+  <rect x="1180" y="642" width="360" height="88" rx="12" class="boxNote"/>
+  <text x="1200" y="672" class="sub" style="font-weight:600;fill:#1b2033">Never imported from a resume</text>
+  <text x="1200" y="696" class="sub">work authorization, preferences,</text>
+  <text x="1200" y="718" class="sub">standard answers, writing samples</text>
+
+  <path d="M1360,270 V308" class="flow" marker-end="url(#arrow)"/>
+  <path d="M1360,450 V488" class="flow" marker-end="url(#arrow)"/>
+
+  <!-- Between phases -->
+  <path d="M360,355 H400 V190 H438" class="flow" marker-end="url(#arrow)"/>
+  <path d="M840,690 H1140 V210 H1178" class="flow" marker-end="url(#arrow)"/>
+
+  <!-- Legend and footnote -->
+  <line x1="40" y1="810" x2="80" y2="810" class="flow"/>
+  <text x="90" y="815" class="note">data flow</text>
+  <line x1="180" y1="810" x2="220" y2="810" class="flowV"/>
+  <text x="230" y="815" class="note">model call (logged with tokens and cost)</text>
+  <text x="1560" y="815" text-anchor="end" class="note">Nothing reaches your profile until you click Accept.</text>
+</svg>

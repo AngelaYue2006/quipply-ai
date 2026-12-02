@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { llmCalls } from '../src/db/schema';
 import { FakeLlmClient, LlmError, RoutingLlmClient } from '../src/llm/client';
 import { createLlmClient } from '../src/llm/create';
-import { buildGeminiParams } from '../src/llm/gemini';
+import { GEMINI_REQUEST_OPTIONS, buildGeminiParams, toLlmError } from '../src/llm/gemini';
 import { costUsd, loadPrompt, structured } from '../src/llm/structured';
 import { testDb } from './helpers';
 
@@ -47,13 +47,15 @@ describe('structured()', () => {
 });
 
 describe('provider routing', () => {
-  it('sends gemini-* and claude-* models to their own clients', async () => {
+  it('sends gemini-*, claude-* and tamu:* models to their own clients', async () => {
     const gemini = new FakeLlmClient(['{"answer":"g"}']);
     const anthropic = new FakeLlmClient(['{"answer":"a"}']);
-    const router = new RoutingLlmClient({ gemini: () => gemini, anthropic: () => anthropic });
+    const tamu = new FakeLlmClient(['{"answer":"t"}']);
+    const router = new RoutingLlmClient({ gemini: () => gemini, anthropic: () => anthropic, tamu: () => tamu });
     const req = { system: 's', userText: 'u', schema: Schema, maxTokens: 100 };
     expect((await router.complete({ ...req, model: 'gemini-3.5-flash-lite' })).text).toContain('"g"');
     expect((await router.complete({ ...req, model: 'claude-haiku-5-5' })).text).toContain('"a"');
+    expect((await router.complete({ ...req, model: 'tamu:protected.Claude Sonnet 4.6' })).text).toContain('"t"');
     await expect(router.complete({ ...req, model: 'gpt-5' })).rejects.toThrow(/Unknown model/);
   });
 
@@ -112,5 +114,32 @@ describe('prompts', () => {
     const p = loadPrompt('match-fit@1');
     expect(p.startsWith('You compare one job posting with one candidate profile')).toBe(true);
     expect(p).toContain('You do not score or rank; code does that.');
+  });
+});
+
+describe('Gemini errors and retries', () => {
+  const apiError = (status: number, message: string) => Object.assign(new Error(message), { status });
+
+  it('keeps Google\'s text for a daily 429 and says when it resets', () => {
+    // Message shape recorded from a live free-tier response on 2026-12-01.
+    const err = toLlmError(
+      apiError(429, '429 Rate limit exceeded for model gemini-3.8-flash (limit: 20 requests per day on Free Tier). Please retry in 5h34m52s or upgrade your tier at https://ai.dev/rate-limit.'),
+    );
+    expect(err).toBeInstanceOf(LlmError);
+    expect(err.message).toContain('daily quota');
+    expect(err.message).toContain('midnight Pacific');
+    expect(err.message).toContain('limit: 20 requests per day');
+  });
+
+  it('treats other 429s as per-minute limits', () => {
+    const err = toLlmError(apiError(429, '429 Rate limit exceeded: 5 requests per minute.'));
+    expect(err.message).toContain('Wait a minute');
+    expect(err.message).not.toContain('midnight');
+  });
+
+  it('retries once, on 503 only, so a click cannot burn through the quota', () => {
+    expect(GEMINI_REQUEST_OPTIONS.retries.maxRetries).toBe(1);
+    expect(GEMINI_REQUEST_OPTIONS.retries.retryConnectionErrors).toBe(false);
+    expect(GEMINI_REQUEST_OPTIONS.retry_codes).toEqual(['503']);
   });
 });

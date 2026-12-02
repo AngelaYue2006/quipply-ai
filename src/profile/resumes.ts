@@ -9,11 +9,10 @@ import type { AppConfig } from '../config';
 import type { LlmClient } from '../llm/client';
 import { loadPrompt, structured } from '../llm/structured';
 import { ResumeDraft, applyDraftItems, buildDraftItems, normalizeDraft } from './resume-draft';
-import { formatDraft } from './resume-format';
 import { getProfile, writeProfile } from './service';
 
 export const MAX_RESUME_BYTES = 10 * 1024 * 1024;
-export const IMPORT_PROMPT_VERSION = 'resume-import@1';
+export const IMPORT_PROMPT_VERSION = 'resume-import@2';
 
 export class UserError extends Error {
   constructor(
@@ -113,11 +112,11 @@ export async function importFromResume(db: Db, cfg: AppConfig, client: LlmClient
     documents: [{ kind: 'pdf', base64 }],
     schema: ResumeDraft,
   });
-  // Second pass: clean up formatting only. Code rejects any change to content; failures keep the raw draft.
-  const formatted = await formatDraft(db, cfg, client, normalizeDraft(result.data));
+  // One model call only. A second "formatting" model pass ran here from Nov 27 to Dec 1, 2026; it added
+  // little and made a wrong change on a real resume, so the safe cleanups now live in normalizeDraft.
   return db
     .insert(resumeImports)
-    .values({ resumeId, draft: formatted.draft, status: 'pending', llmCallId: result.callId, formatReport: formatted.report })
+    .values({ resumeId, draft: normalizeDraft(result.data), status: 'pending', llmCallId: result.callId })
     .returning({ id: resumeImports.id })
     .get();
 }
@@ -138,7 +137,6 @@ export function getImportReview(db: Db, id: number) {
     status: row.status,
     createdAt: row.createdAt,
     items: items.map(({ op: _op, ...rest }) => rest),
-    formatReport: row.formatReport ?? null,
   };
 }
 

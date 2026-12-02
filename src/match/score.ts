@@ -1,5 +1,5 @@
 import { SCORE_CONFIG } from '../config';
-import type { EligibilityCheck, FitChecklist, MatchResult, Verdict } from '../shared/match';
+import type { CheckedFit, EligibilityCheck, MatchResult, Verdict } from '../shared/match';
 import { hardKind, RULE_LABELS, type Eligibility } from './eligibility';
 
 type ScoreConfig = typeof SCORE_CONFIG;
@@ -17,7 +17,7 @@ type Cap = NonNullable<MatchResult['cap']>;
  * Weighted share of met requirements, 0-100. Unclear items are left out. Null when nothing could be judged.
  * cap is set only when the required-items cap actually lowered the score.
  */
-export function computeScore(fit: FitChecklist, cfg: ScoreConfig = SCORE_CONFIG): { score: number | null; judged: number; cap: Cap | null } {
+export function computeScore(fit: CheckedFit, cfg: ScoreConfig = SCORE_CONFIG): { score: number | null; judged: number; cap: Cap | null } {
   const judged = fit.requirements.filter((r) => r.met !== 'unclear');
   if (judged.length === 0) return { score: null, judged: 0, cap: null };
   let earned = 0;
@@ -35,7 +35,7 @@ export function computeScore(fit: FitChecklist, cfg: ScoreConfig = SCORE_CONFIG)
   return { score: uncapped, judged: judged.length, cap: null };
 }
 
-const skillChip = (r: FitChecklist['requirements'][number]) =>
+const skillChip = (r: CheckedFit['requirements'][number]) =>
   r.met === 'partial' ? { skill: r.text, have: false, partial: true } : { skill: r.text, have: r.met === 'yes' };
 
 const modelCheck = (rule: string, status: EligibilityCheck['status'], detail: string, quote: string | null, label = RULE_LABELS[rule] ?? rule): EligibilityCheck => ({
@@ -52,7 +52,7 @@ const modelCheck = (rule: string, status: EligibilityCheck['status'], detail: st
  * counts toward the score like any requirement, but it never makes a job ineligible. Hard requirements the
  * model found that no code rule handled are listed for you to check yourself.
  */
-export function modelChecks(elig: Eligibility, fit: FitChecklist): EligibilityCheck[] {
+export function modelChecks(elig: Eligibility, fit: CheckedFit): EligibilityCheck[] {
   const out: EligibilityCheck[] = [];
   const fields = fit.requirements.filter((r) => r.category === 'field_of_study');
   if (!fields.length) out.push(modelCheck('field_of_study', 'not_mentioned', 'The posting doesn’t name a field of study.', null));
@@ -74,7 +74,7 @@ export function modelChecks(elig: Eligibility, fit: FitChecklist): EligibilityCh
 /** Turn eligibility + a quote-checked checklist into the result the dashboard shows. */
 export function assemble(
   elig: Eligibility,
-  fit: FitChecklist,
+  fit: CheckedFit,
   extra: { quoteFailures: number; truncated: boolean; ignored?: MatchResult['ignored'] },
   cfg: ScoreConfig = SCORE_CONFIG,
 ): MatchResult {
@@ -83,7 +83,7 @@ export function assemble(
   const warnings: string[] = [];
   if (extra.truncated) warnings.push(`Description was longer than ${cfg.descriptionCharLimit.toLocaleString()} characters and was cut.`);
   if (extra.quoteFailures > 0)
-    warnings.push(`${extra.quoteFailures} item(s) quoted text that isn't in the posting or your profile, so they were ignored.`);
+    warnings.push(`${extra.quoteFailures} item(s) had a posting quote that isn't in the posting, or cited nothing real from your profile, so they were ignored.`);
   if (judged < cfg.lowConfidenceBelow) warnings.push('low confidence');
 
   const order = { required: 0, preferred: 1 } as const;

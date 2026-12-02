@@ -26,6 +26,19 @@ describe('resume draft schema', () => {
     expect(d.experience[0]!.bullets[2]).toBe('Added integration tests');
     expect(d.experience[1]!.end).toBe('');
   });
+
+  it('tidies only whitespace and stray bullet symbols, never words or punctuation', () => {
+    const d = draft();
+    d.experience[0]!.bullets = ['● Built REST APIs in\nTypeScript', '- Wrote Python   scripts', '–  Cut p95 latency ~40%', 'Kept 1-3 retries'];
+    d.experience[0]!.title = '  Software  Engineering Intern ';
+    d.projects = [{ name: 'Widget Lab: Inventory Tracker', role: '', start: '', end: '', bullets: ['Added a pre-filter'], skills: ['C++ '], link: '' }];
+    const n = normalizeDraft(d);
+    expect(n.experience[0]!.bullets).toEqual(['Built REST APIs in TypeScript', 'Wrote Python scripts', 'Cut p95 latency ~40%', 'Kept 1-3 retries']);
+    expect(n.experience[0]!.title).toBe('Software Engineering Intern');
+    expect(n.projects[0]!.name).toBe('Widget Lab: Inventory Tracker'); // the colon stays
+    expect(n.projects[0]!.bullets).toEqual(['Added a pre-filter']);
+    expect(n.projects[0]!.skills).toEqual(['C++']);
+  });
 });
 
 describe('draft review items', () => {
@@ -68,8 +81,10 @@ describe('importFromResume end to end (recorded model response)', () => {
     expect(client.requests[0]!.documents?.[0]?.kind).toBe('pdf');
     expect(client.requests[0]!.model).toBe(cfg.importModel);
 
-    const call = db.select().from(llmCalls).get()!;
-    expect(call).toMatchObject({ action: 'resume_import', promptVersion: 'resume-import@1', ok: true });
+    const calls = db.select().from(llmCalls).all();
+    expect(calls).toHaveLength(1); // one model call per import; no separate formatting pass
+    const call = calls[0]!;
+    expect(call).toMatchObject({ action: 'resume_import', promptVersion: 'resume-import@2', ok: true });
     expect(call.costUsd).toBeGreaterThan(0);
 
     const review = getImportReview(db, id);

@@ -1,5 +1,48 @@
 # Changelog
 
+## Matching: cite profile facts by ID, graduation deadlines (`rubric@5`, `match-fit@3`) (2026-12-01)
+
+- **Problem:** a real job scored 0/100 "weak" based on 1 of 10 requirements. The match model (`tamu:protected.Claude-Haiku-4.5`) wrote summaries as evidence ("Python listed in skills; Machine Learning coursework…") instead of word-for-word profile quotes. The quote check rejected all 9 of those items, leaving only "healthcare data: no".
+- **Fix:** the profile now goes to the model as numbered facts (`src/match/facts.ts`: `E1`, `E1.c2`, `X1`, `X1.b2`, `X1.s`, `P1.b1`, `S4` …, with text built by code from profile values). The model returns `evidence: string[]` of those IDs (`FitChecklist` schema, prompt `match-fit@3`). `verifyQuotes` keeps the exact posting-quote check, requires at least one real ID for yes/partial, and shows the facts' own text as evidence. Removed: list matching, stitched-field matching and the JSON unwrap for profile quotes, which are no longer needed. The "Not counted" panel and warning text are reworded.
+- **`grad_window`:** now also reads deadlines ("graduating by August 2027", "no later than 6/2027", "before May 2027"). Graduating later blocks, unless an "or" just before the deadline makes it one option among others; then it warns. The same posting had gone unflagged ("No graduation range").
+- **Verified live:** the fake profile and posting via `tamu:protected.Claude-Haiku-4.5` scored 71, 6 of 7 judged, 0 rejected; that response is now `fixtures/match/recorded-fit.json`. The real job from the report, rescored with the same model (nothing saved): **68 "good", 13 of 14 judged, 0 rejected**, and graduation shown as a warning (by Aug 2027 vs 2028-05, with another option offered).
+- Existing scores show as stale (`rubric@5`); rescore to update them.
+- Tests: 172 pass (quote-matching tests replaced by fact and evidence tests; new graduation-deadline cases).
+
+## Resume import: one model call, prompt v2 (2026-12-01)
+
+- **Formatting pass removed.** On a real resume (`tamu:protected.Claude-Haiku-4.5`) it made one change, and that change was wrong: "AggieMatch: Roommate Matching Website" became "AggieMatch – …". Its prompt's dash rule used that exact name as the example, and the prompt also contained other real resume details. Removed: `src/profile/resume-format.ts`, `resume-format@1.md`, the `formatModel` setting and `FORMAT_MODEL`, the review-screen section and `tests/resume-format.test.ts`. The `resume_imports.format_report` column stays, unused, so no migration is needed. An old `formatModel` in `settings.json` is ignored.
+- **Code-only cleanup instead** (`normalizeDraft`): collapse whitespace and line breaks, strip a leading bullet symbol (●, •, "- " …). Words and punctuation are never changed.
+- **`resume-import@2`:** every role goes into experience whatever the heading (leadership, research, teaching, fellowships, volunteering). Non-bullet lines under an entry (advisor, preprint) become its bullets, word for word. A tech list after a name goes into that entry's skills. Text is copied exactly, colons included. An all-caps person's name gets normal capitals. Only fake examples in the prompt. v1 dropped a LEADERSHIP section (2 roles) and a research role's advisor/preprint line on a real resume.
+- **Verified live** with a fake resume of the same layout via `tamu:protected.Claude-Haiku-4.5` (5.2 s): leadership roles kept as current experience, advisor and preprint lines kept as bullets, colon kept, project skills filled. Limitation: "MCTESTFACE" becomes "Mctestface"; fix it on the review screen.
+- Tests: 172 pass (9 formatting-pass tests removed; new: cleanup keeps words and punctuation, one model call per import).
+
+## Settings: model dropdowns (2026-12-01)
+
+- The three model fields are now dropdowns grouped by provider. Gemini and Claude list the models in the price table, with prices. TAMU AI lists the models your key can use. A provider whose key isn't set is labelled and its models are disabled. "Other…" switches to a text box for any model ID, and a current value that isn't listed stays selectable.
+- **Load TAMU models** button: one `GET <TAMU_API_BASE>/models` (the endpoint verified live earlier today). Image and embedding models are dropped and the list is saved to `<data>/tamu-models.json`, so it survives restarts with no automatic network call. Routes: `GET /api/settings/models` (local only), `POST /api/settings/models/tamu`.
+- Tests: new `tests/model-catalog.test.ts` (4). 180 pass. Checked `GET /api/settings/models` on a temporary server (port 4399): Gemini 5, Claude 4, TAMU 0 before loading.
+
+## TAMU AI as a third model provider (2026-12-01)
+
+- **New provider:** model IDs starting with `tamu:` go to Texas A&M's TAMU AI Chat API with `TAMU_API_KEY`, e.g. `tamu:protected.gemini-3.5-flash` or `tamu:protected.Claude Sonnet 4.6`. Plain `fetch` to its OpenAI-compatible chat completions (`src/llm/tamu.ts`); no new dependency. Settings shows whether the key is set; TAMU calls are logged at $0 because they use TAMU's daily allowance.
+- **Verified live (fake data only; official docs need a NetID login):** base URL `https://chat-api.tamu.ai/openai`; `GET /models` returned 42 models for this key; a PDF sent as a `file` content part was read; `response_format: json_schema` returned matching JSON; `stream: false` is needed (without it the reply streamed); Claude via Bedrock rejects `max_tokens` 300 ("must be greater than thinking.budget_tokens") but accepts 16,000.
+- **Full resume import, fake resume:** `protected.gemini-3.5-flash` extracted everything in about 10 s and the formatting pass took about 11 s. `protected.Claude Sonnet 4.6` first failed with "The compiled grammar is too large", so the client now resends once with the schema in the system prompt (no `response_format`) and Zod validation plus the repair retry check the result; then it worked in 4.4 s.
+- One recorded response fixture: `fixtures/llm/tamu-chat-completion.json` (fake prompt).
+- Tests: new `tests/tamu.test.ts` (8) plus routing in `tests/llm.test.ts`. 176 pass.
+
+## Gemini: fewer hidden retries, clearer rate-limit errors (2026-12-01)
+
+- **Cause:** `@google/genai` 2.32.0 retries `interactions.create()` up to 4 times by default on 408/409/429/5xx and dropped connections. During a spell of 503 "high demand" errors, each Import click sent up to 5 requests, each with the PDF attached, and the free-tier quota for gemini-3.8-flash ran out. Verified live (one small request): "limit: 20 requests per day on Free Tier", retry in about 5.5 h, which is midnight Pacific. gemini-3.5-flash-lite has its own quota and still answered.
+- **Fix:** Gemini requests now retry once, on 503 only (`GEMINI_REQUEST_OPTIONS` in `src/llm/gemini.ts`, option names from the SDK's `GoogleGenAIRequestOptions` type). No retries on 429 or on dropped connections; the latter showed up as "TypeError: unusable".
+- **Errors:** a 429 now keeps Google's own message, which names the quota and the wait. A daily limit says it resets at midnight Pacific and suggests picking another model in Settings.
+- Tests: 3 new in `tests/llm.test.ts` (daily vs per-minute 429 message, retry options). 168 pass.
+
+## Profile: Clear profile button (2026-12-01)
+
+- **Clear profile** on the Profile page (next to Export and Import JSON) empties every section after a confirmation, so another resume can be imported from scratch. Uploaded resumes are kept. Server: `DELETE /profile` → `clearProfile`, which writes an empty profile through `writeProfile`, so the version goes up and existing match scores show as stale. Section forms remount after a clear, so unsaved edits are dropped too.
+- Tests: new `clears every section and bumps the version` in `tests/profile.test.ts`.
+
 ## Job descriptions: Workday, Oracle (JPMorgan Chase), JSON-LD, timeouts and clear errors (2026-11-29)
 
 - **Root causes (from the code; live sites could not be reached from the build sandbox, see below):** (1) `fetch` had no timeout, so one stalled site held the one-at-a-time queue and every later fetch. (2) Node's `fetch` throws a bare "fetch failed" with the real reason (DNS, reset, TLS) on `cause`, and it was passed to the UI unchanged; a 404 and a network failure also looked alike. (3) Workday and Oracle postings, including JPMorgan Chase's (`*.fa.oraclecloud.com`), are JavaScript pages with no text in the HTML, so Readability returned nothing. (4) A failed refresh overwrote `fetched_at`, so old text looked newer than it was.

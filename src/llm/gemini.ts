@@ -36,6 +36,23 @@ export function buildGeminiParams(req: LlmRequest) {
   };
 }
 
+/**
+ * The SDK's default for interactions.create() is up to 4 silent retries on 408/409/429/5xx and on dropped
+ * connections. With a PDF attached, every retry is another full request against the free-tier quota, so a
+ * few clicks during a 503 "high demand" spell ran the quota out (Dec 1, 2026). Retry once, on 503 only;
+ * never on 429 (it only spends more quota) or on dropped connections (the SDK reported those as
+ * "TypeError: unusable"). Option names from @google/genai 2.32.0's GoogleGenAIRequestOptions.
+ */
+export const GEMINI_REQUEST_OPTIONS = {
+  retries: {
+    strategy: 'attempt-count-backoff' as const,
+    maxRetries: 1,
+    backoff: { initialInterval: 3000, maxInterval: 10_000, exponent: 2 },
+    retryConnectionErrors: false,
+  },
+  retry_codes: ['503'],
+};
+
 /** Real Gemini client. Thinking tokens are billed as output, so they're counted as output here. */
 export class GeminiLlmClient implements LlmClient {
   private client: GoogleGenAI;
@@ -47,7 +64,7 @@ export class GeminiLlmClient implements LlmClient {
   async complete(req: LlmRequest): Promise<LlmResponse> {
     let interaction;
     try {
-      interaction = await this.client.interactions.create(buildGeminiParams(req));
+      interaction = await this.client.interactions.create(buildGeminiParams(req), GEMINI_REQUEST_OPTIONS);
     } catch (err) {
       throw toLlmError(err);
     }
@@ -64,13 +81,21 @@ export class GeminiLlmClient implements LlmClient {
   }
 }
 
-function toLlmError(err: unknown): Error {
+export function toLlmError(err: unknown): Error {
   if (err instanceof LlmError) return err;
   const status = (err as { status?: number }).status;
   const message = err instanceof Error ? err.message : String(err);
   // A bad key comes back as 400 "API key not valid" as well as 401/403.
   if (status === 401 || status === 403 || /api key/i.test(message)) return new LlmError('The Gemini API key was rejected.', 'api_error');
-  if (status === 429) return new LlmError('Rate limited by the Gemini API (free-tier limits are low). Try again shortly.', 'api_error');
+  if (status === 429) {
+    // Keep Google's own text: it names the quota that ran out (per minute or per day) and when to retry.
+    const detail = message.replace(/\s+/g, ' ').trim().slice(0, 400);
+    const daily = /per ?day|PerDay|daily/i.test(message);
+    const hint = daily
+      ? 'This is the daily quota for this model; it resets at midnight Pacific time. Pick another model in Settings to keep going today.'
+      : 'Wait a minute and try again, or pick another model in Settings.';
+    return new LlmError(`Gemini rate limit (HTTP 429). ${hint} Google said: ${detail}`, 'api_error');
+  }
   if (typeof status === 'number') return new LlmError(`Gemini API error ${status}: ${message}`, 'api_error');
   return err instanceof Error ? err : new Error(message);
 }

@@ -2,7 +2,6 @@ import { sqliteTable, integer, text, real, uniqueIndex, index } from 'drizzle-or
 import type { Profile } from '../shared/profile';
 import type { MatchResult } from '../shared/match';
 import type { ResumeDraft } from '../profile/resume-draft';
-import type { FormatReport } from '../profile/resume-format';
 
 // Every table has id, created_at, updated_at (epoch milliseconds).
 const base = {
@@ -38,8 +37,11 @@ export const resumeImports = sqliteTable('resume_imports', {
   draft: text('draft', { mode: 'json' }).$type<ResumeDraft>().notNull(),
   status: text('status', { enum: ['pending', 'accepted', 'discarded'] }).notNull().default('pending'),
   llmCallId: integer('llm_call_id').references(() => llmCalls.id),
-  /** What the formatting pass changed or rejected; null for imports made before it existed. */
-  formatReport: text('format_report', { mode: 'json' }).$type<FormatReport>(),
+  /**
+   * Legacy: report of the formatting model pass, which ran from Nov 27 to Dec 1, 2026 and was then removed.
+   * No longer written or read; the column stays so older databases need no migration.
+   */
+  formatReport: text('format_report', { mode: 'json' }).$type<unknown>(),
 });
 
 export const jobPulls = sqliteTable('job_pulls', {

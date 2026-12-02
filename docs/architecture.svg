@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="840" viewBox="0 0 1600 840" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8a93a8"/>
+    </marker>
+    <marker id="arrowV" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7c4ddb"/>
+    </marker>
+    <style>
+      .group { fill: #f6f7fb; stroke: #e2e5ee; stroke-width: 1.5; }
+      .box { fill: #ffffff; stroke: #cfd5e3; stroke-width: 1.5; }
+      .label { font-size: 15px; font-weight: 700; letter-spacing: 1.5px; fill: #5b6478; }
+      .title { font-size: 19px; font-weight: 700; fill: #1b2033; }
+      .sub { font-size: 14.5px; fill: #5b6478; }
+      .flow { stroke: #8a93a8; stroke-width: 2; fill: none; }
+      .flowV { stroke: #7c4ddb; stroke-width: 2; fill: none; stroke-dasharray: 6 5; }
+      .tagCode { fill: #e8f0fd; }
+      .tagModel { fill: #f1ebfd; }
+      .tagText { font-size: 12px; font-weight: 700; letter-spacing: 1px; }
+      .note { font-size: 13px; fill: #5b6478; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="840" fill="#ffffff"/>
+
+  <!-- Group labels -->
+  <text x="40" y="96" class="label">INPUTS</text>
+  <text x="400" y="96" class="label">QUIPPLY SERVER · RUNS ON YOUR LAPTOP · NODE + TYPESCRIPT</text>
+  <text x="1290" y="96" class="label">YOU</text>
+
+  <!-- Inputs -->
+  <rect x="40" y="110" width="300" height="490" rx="16" class="group"/>
+  <rect x="60" y="150" width="260" height="110" rx="12" class="box"/>
+  <text x="80" y="190" class="title">Internship listings</text>
+  <text x="80" y="218" class="sub">SimplifyJobs JSON on GitHub</text>
+  <text x="80" y="240" class="sub">~2,000 postings</text>
+
+  <rect x="60" y="300" width="260" height="130" rx="12" class="box"/>
+  <text x="80" y="340" class="title">Company career sites</text>
+  <text x="80" y="368" class="sub">Greenhouse · Lever · Ashby</text>
+  <text x="80" y="390" class="sub">Workday · Oracle · any page</text>
+
+  <rect x="60" y="470" width="260" height="110" rx="12" class="box"/>
+  <text x="80" y="510" class="title">Your resume</text>
+  <text x="80" y="538" class="sub">PDF upload</text>
+
+  <!-- Server group -->
+  <rect x="400" y="110" width="820" height="640" rx="16" class="group"/>
+
+  <!-- Left modules -->
+  <rect x="425" y="150" width="250" height="110" rx="12" class="box"/>
+  <text x="445" y="190" class="title">Job pull</text>
+  <text x="445" y="218" class="sub">"Pull jobs" button: adds,</text>
+  <text x="445" y="240" class="sub">updates and closes listings</text>
+
+  <rect x="425" y="300" width="250" height="130" rx="12" class="box"/>
+  <text x="445" y="340" class="title">Description retrieval</text>
+  <text x="445" y="368" class="sub">ATS APIs → JSON-LD →</text>
+  <text x="445" y="390" class="sub">page text → paste box</text>
+
+  <rect x="425" y="470" width="250" height="110" rx="12" class="box"/>
+  <text x="445" y="510" class="title">Resume import</text>
+  <text x="445" y="538" class="sub">Model drafts the profile;</text>
+  <text x="445" y="560" class="sub">you approve every field</text>
+
+  <!-- Matching pipeline band -->
+  <rect x="710" y="150" width="485" height="430" rx="14" fill="#f3f6fe" stroke="#2f6fdd" stroke-width="1.5"/>
+  <text x="732" y="184" class="title" fill="#2f6fdd" style="fill:#2f6fdd">Matching pipeline</text>
+  <text x="905" y="184" class="sub">one job at a time</text>
+
+  <!-- Step 1 -->
+  <rect x="730" y="205" width="445" height="72" rx="10" class="box"/>
+  <circle cx="760" cy="241" r="15" fill="#2f6fdd"/>
+  <text x="760" y="246.5" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">1</text>
+  <text x="788" y="235" class="title" style="font-size:17px">Eligibility rules</text>
+  <text x="788" y="259" class="sub">degree, term, citizenship, ITAR, location</text>
+  <rect x="1110" y="229" width="52" height="24" rx="12" class="tagCode"/>
+  <text x="1136" y="245.5" text-anchor="middle" class="tagText" fill="#2f6fdd">CODE</text>
+
+  <!-- Step 2 -->
+  <rect x="730" y="299" width="445" height="72" rx="10" class="box" style="stroke:#b9a3ec"/>
+  <circle cx="760" cy="335" r="15" fill="#7c4ddb"/>
+  <text x="760" y="340.5" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">2</text>
+  <text x="788" y="329" class="title" style="font-size:17px">Fit checklist</text>
+  <text x="788" y="353" class="sub">each requirement: met / partial / missing</text>
+  <rect x="1103" y="323" width="59" height="24" rx="12" class="tagModel"/>
+  <text x="1132.5" y="339.5" text-anchor="middle" class="tagText" fill="#7c4ddb">MODEL</text>
+
+  <!-- Step 3 -->
+  <rect x="730" y="393" width="445" height="72" rx="10" class="box"/>
+  <circle cx="760" cy="429" r="15" fill="#2f6fdd"/>
+  <text x="760" y="434.5" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">3</text>
+  <text x="788" y="423" class="title" style="font-size:17px">Quote check</text>
+  <text x="788" y="447" class="sub">claims without a real quote are dropped</text>
+  <rect x="1110" y="417" width="52" height="24" rx="12" class="tagCode"/>
+  <text x="1136" y="433.5" text-anchor="middle" class="tagText" fill="#2f6fdd">CODE</text>
+
+  <!-- Step 4 -->
+  <rect x="730" y="487" width="445" height="72" rx="10" class="box"/>
+  <circle cx="760" cy="523" r="15" fill="#2f6fdd"/>
+  <text x="760" y="528.5" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">4</text>
+  <text x="788" y="517" class="title" style="font-size:17px">Score + verdict</text>
+  <text x="788" y="541" class="sub">weights and caps; the model never scores</text>
+  <rect x="1110" y="511" width="52" height="24" rx="12" class="tagCode"/>
+  <text x="1136" y="527.5" text-anchor="middle" class="tagText" fill="#2f6fdd">CODE</text>
+
+  <!-- Step arrows -->
+  <path d="M952,277 V297" class="flow" marker-end="url(#arrow)"/>
+  <path d="M952,371 V391" class="flow" marker-end="url(#arrow)"/>
+  <path d="M952,465 V485" class="flow" marker-end="url(#arrow)"/>
+
+  <!-- Bottom row -->
+  <rect x="425" y="620" width="360" height="105" rx="12" class="box"/>
+  <text x="445" y="660" class="title">SQLite database</text>
+  <text x="445" y="688" class="sub">jobs · descriptions · profile</text>
+  <text x="445" y="710" class="sub">scores · log of every model call</text>
+
+  <rect x="815" y="620" width="380" height="105" rx="12" class="box" style="stroke:#b9a3ec"/>
+  <text x="835" y="660" class="title">LLM gateway</text>
+  <text x="835" y="688" class="sub">used by matching and resume import</text>
+  <text x="835" y="710" class="sub">records tokens and cost per call</text>
+
+  <!-- You column -->
+  <rect x="1290" y="150" width="270" height="220" rx="12" class="box"/>
+  <text x="1310" y="190" class="title">Dashboard (React)</text>
+  <text x="1310" y="222" class="sub">Jobs board + filters</text>
+  <text x="1310" y="246" class="sub">Match panel with score,</text>
+  <text x="1310" y="268" class="sub">checklist and quotes</text>
+  <text x="1310" y="292" class="sub">Eligibility for every job,</text>
+  <text x="1310" y="314" class="sub">instantly, no model needed</text>
+  <text x="1310" y="338" class="sub">Profile + resume review</text>
+
+  <rect x="1290" y="620" width="270" height="105" rx="12" class="box" style="stroke:#b9a3ec"/>
+  <text x="1310" y="660" class="title">Model APIs</text>
+  <text x="1310" y="688" class="sub">Gemini (default) or Claude,</text>
+  <text x="1310" y="710" class="sub">chosen in Settings</text>
+
+  <!-- Inputs to modules -->
+  <path d="M320,205 H423" class="flow" marker-end="url(#arrow)"/>
+  <path d="M320,365 H423" class="flow" marker-end="url(#arrow)"/>
+  <path d="M320,525 H423" class="flow" marker-end="url(#arrow)"/>
+
+  <!-- Description feeds matching -->
+  <path d="M675,365 H708" class="flow" marker-end="url(#arrow)"/>
+  <!-- Modules save to the database -->
+  <path d="M550,580 V618" class="flow" marker-end="url(#arrow)"/>
+  <!-- Matching reads and writes the database -->
+  <path d="M740,580 V618" class="flow" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <!-- Fit checklist and resume import go through the gateway -->
+  <path d="M1175,335 H1206 V600 H1150 V618" class="flowV" marker-end="url(#arrowV)"/>
+  <!-- Gateway to model APIs -->
+  <path d="M1195,672 H1288" class="flowV" marker-end="url(#arrowV)"/>
+  <!-- Dashboard and server -->
+  <path d="M1222,275 H1288" class="flow" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="1255" y="262" text-anchor="middle" class="note">HTTP</text>
+
+  <!-- Legend and footnote -->
+  <line x1="40" y1="800" x2="80" y2="800" class="flow"/>
+  <text x="90" y="805" class="note">data flow</text>
+  <line x1="180" y1="800" x2="220" y2="800" class="flowV"/>
+  <text x="230" y="805" class="note">model call</text>
+  <text x="1560" y="805" text-anchor="end" class="note">No background jobs: every request to a job site or a model starts with a button press.</text>
+</svg>

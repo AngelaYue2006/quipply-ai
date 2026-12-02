@@ -126,6 +126,20 @@ describe('checkEligibility', () => {
     expect(rules(input('Expected graduation date between Fall 2026 and Spring 2027.'))).toEqual([]);
   });
 
+  it('grad_window: a "graduating by" deadline blocks when you graduate later, unless it is one option of several', () => {
+    const grad = (g: string) => ({ education: [{ ...fakeProfile().education[0]!, graduation: g }] });
+    // The fake profile graduates 2027-05.
+    expect(status(input('Applicants must be graduating by August 2027.'), 'grad_window')).toBe('pass');
+    expect(status(input('Applicants must be graduating by August 2027.', {}, grad('2028-05')), 'grad_window')).toBe('fail');
+    expect(status(input('You must graduate no later than 6/2027.', {}, grad('2027-06')), 'grad_window')).toBe('pass');
+    expect(status(input('Expected graduation before May 2027.'), 'grad_window')).toBe('fail'); // strictly before
+    // Real posting wording (Dec 1, 2026): the deadline is one of two options, so it only warns.
+    const real = "A bachelor's degree completed in 2024, 2025 or 2026, or graduating by August 2027 with no classes or exams during the internship.";
+    expect(status(input(real, {}, grad('2028-05')), 'grad_window')).toBe('warn');
+    expect(status(input(real, {}, grad('2027-05')), 'grad_window')).toBe('pass');
+    expect(status(input('Graduating by August 2027.', {}, { education: [] }), 'grad_window')).toBe('unknown');
+  });
+
   it('location: a mismatch is a warning, never a blocker', () => {
     const e = checkEligibility(input('', { locations: ['Austin, TX'] }, { preferences: { ...fakeProfile().preferences, locations: ['New York'] } }));
     expect(e.blockers).toEqual([]);

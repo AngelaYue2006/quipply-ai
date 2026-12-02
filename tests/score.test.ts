@@ -1,17 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { assemble, computeScore, verdictFor } from '../src/match/score';
 import type { Eligibility } from '../src/match/eligibility';
-import type { FitChecklist, FitRequirement } from '../src/shared/match';
+import type { CheckedFit, CheckedRequirement } from '../src/shared/match';
 
-const req = (kind: FitRequirement['kind'], met: FitRequirement['met'], category: FitRequirement['category'] = 'skill', text = 'thing'): FitRequirement => ({
+const req = (kind: CheckedRequirement['kind'], met: CheckedRequirement['met'], category: CheckedRequirement['category'] = 'skill', text = 'thing'): CheckedRequirement => ({
   text,
   kind,
   category,
   met,
   jobQuote: text,
+  evidenceIds: met === 'yes' || met === 'partial' ? ['S1'] : [],
   profileEvidence: met === 'yes' || met === 'partial' ? text : null,
 });
-const fit = (requirements: FitRequirement[], hardRequirements: FitChecklist['hardRequirements'] = []): FitChecklist => ({
+const fit = (requirements: CheckedRequirement[], hardRequirements: CheckedFit['hardRequirements'] = []): CheckedFit => ({
   requirements,
   hardRequirements,
   summary: 'ok',
@@ -71,12 +72,12 @@ describe('assemble', () => {
       { skill: 'Go', have: false, partial: true },
     ]);
     expect(r.skills.preferred).toEqual([{ skill: 'Kubernetes', have: false }]);
-    expect(r.warnings.join('\n')).toMatch(/1 item\(s\) quoted text/);
+    expect(r.warnings.join('\n')).toMatch(/1 item\(s\) had a posting quote/);
     expect(r.modelChecks).toContainEqual(expect.objectContaining({ rule: 'model_flag', label: 'Location', status: 'warn', quote: 'based in Austin, TX', source: 'model' }));
   });
 
   it('turns field-of-study items into model checks that never block', () => {
-    const major = (met: FitRequirement['met']) =>
+    const major = (met: CheckedRequirement['met']) =>
       assemble(elig, fit([req('required', 'yes'), { ...req('required', met, 'field_of_study', 'Degree in CS or related field') }]), { quoteFailures: 0, truncated: false });
     expect(major('yes').modelChecks![0]).toMatchObject({ rule: 'field_of_study', status: 'pass', source: 'model' });
     expect(major('no').modelChecks![0]).toMatchObject({ rule: 'field_of_study', status: 'warn' });
