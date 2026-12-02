@@ -20,7 +20,13 @@ V1 is where you enter your information once, pull the current internship list wi
 **Deferred:**
 
 - **Cheaper bulk scoring** (Message Batches API, embedding pre-ranking) — only if scoring cost becomes a problem.
-- **Applying to jobs** — that's V2.
+- **Applying to jobs** — that's V2. *Added Dec 2, 2026:* a **fill demo** for Greenhouse postings (job panel, "Fill in browser"):
+  1. **Read the form.** It reads the form's questions from Greenhouse's public Job Board API (`GET boards-api.greenhouse.io/v1/boards/<board>/jobs/<id>?questions=true`, checked against docs.greenhouse.io/job-board.html and a live response).
+  2. **Plan the answers** (`src/apply/greenhouse-plan.ts`). Code rules decide what the profile answers for each question. Work-authorization choices are picked only when exactly one option fits the profile. EEO answers come only from Standard answers, declining when they're blank. Consents and attestations are never answered.
+  3. **Fill the real form** (`src/apply/fill.ts`, `src/apply/browser.ts`, Playwright 1.65.1 driving the installed Chrome with a fresh temporary profile). It opens the hosted form in a visible window, types and chooses the planned answers, and reads text fields back. Location gets the city typed, then that exact city in the profile's state is picked from the suggestions. The phone's country picker is set too. Fields that need you are outlined amber, consents blue, and failures red. Then it scrolls to the first open field.
+  4. **Hand the window to you.** While it fills, every request other than GET, HEAD or OPTIONS is aborted. After that the block is lifted and the window is yours.
+
+  It **never clicks Submit and never uploads a file**: you attach the resume, review, and submit or close the window yourself. One window at a time. No model is used and nothing is stored. Greenhouse's submit API needs the employer's private key, and the hosted form runs reCAPTCHA and Turnstile, so the app doesn't try to submit by itself.
 - **Automatic or scheduled pulling** — jobs are pulled only when you click the button.
 - **Job sources other than the Simplify internship list** — the source interface allows adding them.
 - **Multiple users or accounts** — single user only.

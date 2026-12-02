@@ -7,6 +7,7 @@ import { shortDate, timeAgo } from '../../format';
 import { USER_STATUSES, type JobDetail, type UserStatus } from '../../../../src/shared/job';
 import { Icon } from '../../components/Icon';
 import { MatchPanel } from './MatchPanel';
+import { FillInBrowser } from './FillInBrowser';
 import { useUpdateJobRow } from './useJobs';
 
 const METHOD_LABEL: Record<string, string> = {
@@ -237,6 +238,7 @@ export function JobPanel({ id, onClose }: { id: number; onClose: () => void }) {
 
           <DescriptionSection job={j} />
           <MatchPanel job={j} />
+          {j.atsType === 'greenhouse' && <FillInBrowser key={j.id} job={j} />}
         </div>
       )}
     </aside></>

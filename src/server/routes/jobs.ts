@@ -6,6 +6,7 @@ import { latestPull, pullJobs } from '../../jobs/pull';
 import { bulkSetStatus, getJobDetail, listJobs, patchJob } from '../../jobs/queries';
 import { fetchAndStoreDescription, saveManualDescription } from '../../jobs/describe';
 import { activeMatcher, scoreJob } from '../../match/service';
+import { fillInBrowser } from '../../apply/fill';
 import { UserError } from '../../profile/resumes';
 
 const Id = z.object({ id: z.coerce.number().int().positive() });
@@ -63,6 +64,20 @@ export const jobRoutes =
       if (!getJobDetail(db, id)) throw new UserError('Job not found.', 404);
       saveManualDescription(db, id, text);
       return getJobDetail(db, id);
+    });
+
+    // Runs only from the "Fill in browser" button: reads the form from Greenhouse's public API, then fills it in a
+    // visible Chrome window and hands it to you. Never clicks Submit. One window at a time.
+    let filling = false;
+    app.post('/jobs/:id/fill-in-browser', async (req) => {
+      const { id } = Id.parse(req.params);
+      if (filling) throw new UserError('Already filling an application; wait for it to finish.', 409);
+      filling = true;
+      try {
+        return await fillInBrowser(db, id, ctx.openForm, ctx.fetchImpl);
+      } finally {
+        filling = false;
+      }
     });
 
     app.post('/jobs/:id/match', async (req) => {

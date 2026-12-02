@@ -1,5 +1,30 @@
 # Changelog
 
+## Fill demo: Greenhouse applications filled in Chrome, never submitted (2026-12-02)
+
+- **What it does:** Greenhouse jobs get an **Apply** section in the job panel. **Fill in browser** opens the job's real application in a visible Chrome window and fills it from your profile. It outlines what's left: amber for needs you (including the resume, which it never attaches), blue for consents, red for anything it couldn't enter. Then it hands the window to you; you finish, then submit or close it. The panel lists every question with its outcome and source. A read-only "application preview" built earlier the same day was replaced by this, at your request.
+- **Safety:** it never clicks Submit and never uploads files. While filling, the window aborts every request other than GET, HEAD or OPTIONS, so even a stray Enter can't submit; the block lifts at hand-over. It uses a fresh temporary Chrome profile (no cookies or logins from your own Chrome), opens one window at a time, and the route refuses a second fill while one runs (409). There's no model call and nothing is stored.
+- **New dependency:** `playwright` **1.65.1** (pinned). Published 2026-11-13; 1.65.2 is one day old, so it's not used. It has no install scripts, so nothing downloads a browser: it drives your installed Chrome (`channel: 'chrome'`). It's imported only when you click the button.
+- **How:** `src/apply/greenhouse-plan.ts` (the answer plan), `src/apply/fill.ts` (enters it), `src/apply/browser.ts` (the Chrome window behind a small `FormPage` interface; tests use a fake). Route `POST /api/jobs/:id/fill-in-browser` runs only from the button. One GET goes to Greenhouse's public Job Board API, through the same queue and timeout as description fetches. Answers come from code rules:
+  - Greenhouse's fixed fields (name, email, phone, resume, location).
+  - Custom questions by wording: LinkedIn, website, current company, legal name, city and state, sponsorship, work authorization, over 18, how you heard, start date, school, major, graduation, GPA.
+  - Consent, GDPR and attestation questions are always **your call**.
+  - A multi-option work-authorization question is answered only when exactly one option fits the profile; blank work authorization means "needs you", never a guess.
+  - EEO questions come only from Standard answers and use the form's decline option when blank.
+  - Choice answers must match one of the form's own options.
+- **Verified:**
+  - **Docs.** docs.greenhouse.io/job-board.html (read Dec 1): `?questions=true` is public. Submitting needs the employer's private Job Board API key. The hosted page loads reCAPTCHA and Turnstile.
+  - **Page structure.** Inspected live on a real form (Dec 2):
+    - text fields are `#<field name>`;
+    - choices are react-select comboboxes with options `react-select-<id>-option-N`;
+    - location is `#candidate-location` and searches by city name only ("Austin" works, "Austin, TX" returns nothing);
+    - the phone has a `#country` picker.
+  - **Live fill.** Headless, on the real Snorkel AI form, with the fake test person, writes blocked, nothing submitted: **14 filled, 0 failed** in about 9 s. Gaps and consents were outlined as designed (screenshot checked). The first run failed on location, which led to the city-only search.
+  - **Real profile.** The answer plan for the real profile on that form: 9 of 14 required answered, with LinkedIn, sponsorship and city/state missing from the profile.
+- **Fixture:** `fixtures/apply/greenhouse-form.json`, a recorded public form with the description removed.
+- **Not done:** Lever, Ashby and other platforms; attaching the resume; submitting (left to you by design). Fuller auto-apply work is on the unmerged `feat/auto-apply-agent` branch.
+- Tests: new `tests/apply-fill.test.ts` (9): answer plan, work-authorization picks, blanks never guessed, EEO, option matching, the fill on a fake page (typed, chosen, outlined, handed over once, no uploads), red-outline failures, location matching, and the route (fake window, non-Greenhouse refused, one fill at a time).
+
 ## Matching: cite profile facts by ID, graduation deadlines (`rubric@5`, `match-fit@3`) (2026-12-01)
 
 - **Problem:** a real job scored 0/100 "weak" based on 1 of 10 requirements. The match model (`tamu:protected.Claude-Haiku-4.5`) wrote summaries as evidence ("Python listed in skills; Machine Learning coursework…") instead of word-for-word profile quotes. The quote check rejected all 9 of those items, leaving only "healthcare data: no".

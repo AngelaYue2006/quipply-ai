@@ -11,6 +11,7 @@ import { createLlmClient } from '../llm/create';
 import { UserError, MAX_RESUME_BYTES } from '../profile/resumes';
 import type { JobSource } from '../jobs/sources/types';
 import { SimplifyInternshipsSource } from '../jobs/sources/simplify-internships';
+import { openFormInChrome, type OpenForm } from '../apply/browser';
 import { registerSecurity } from './security';
 import { profileRoutes } from './routes/profile';
 import { jobRoutes } from './routes/jobs';
@@ -23,6 +24,8 @@ export type AppContext = {
   llm: () => LlmClient;
   source: () => JobSource;
   fetchImpl: typeof fetch;
+  /** Opens a job's application form in a browser window. Tests pass a fake, so they never open a browser. */
+  openForm: OpenForm;
 };
 
 export type BuildOptions = {
@@ -31,6 +34,7 @@ export type BuildOptions = {
   llm?: LlmClient;
   source?: JobSource;
   fetchImpl?: typeof fetch;
+  openForm?: OpenForm;
   logger?: boolean;
 };
 
@@ -44,6 +48,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
     llm: () => (llm ??= createLlmClient(opts.cfg)),
     source: () => opts.source ?? new SimplifyInternshipsSource(opts.cfg.listingsUrl, opts.fetchImpl),
     fetchImpl: opts.fetchImpl ?? fetch,
+    openForm: opts.openForm ?? openFormInChrome,
   };
 
   registerSecurity(app, opts.cfg);

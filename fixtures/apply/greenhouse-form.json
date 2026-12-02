@@ -1,0 +1,439 @@
+{
+  "absolute_url": "https://job-boards.greenhouse.io/snorkelai/jobs/6277005004",
+  "data_compliance": [
+    {
+      "type": "gdpr",
+      "requires_consent": false,
+      "requires_processing_consent": false,
+      "requires_retention_consent": false,
+      "retention_period": null,
+      "demographic_data_consent_applies": false
+    }
+  ],
+  "internal_job_id": 5246107004,
+  "location": {
+    "name": "San Francisco, CA (Hybrid)"
+  },
+  "metadata": [
+    {
+      "id": 21095435004,
+      "name": "Function",
+      "value": "Research",
+      "value_type": "single_select"
+    },
+    {
+      "id": 21095438004,
+      "name": "Work Arrangement",
+      "value": "Remote",
+      "value_type": "single_select"
+    }
+  ],
+  "id": 6277005004,
+  "updated_at": "2026-12-01T19:02:30-05:00",
+  "requisition_id": "731",
+  "title": "Research Internship — RL",
+  "company_name": "Snorkel AI",
+  "first_published": "2026-12-01T19:02:30-05:00",
+  "language": "en",
+  "application_deadline": null,
+  "departments": [
+    {
+      "id": 4121326004,
+      "name": "316 - Research",
+      "child_ids": [],
+      "parent_id": null
+    }
+  ],
+  "offices": [
+    {
+      "id": 4065038004,
+      "name": "San Francisco",
+      "location": null,
+      "child_ids": [],
+      "parent_id": null
+    }
+  ],
+  "ai_disclaimer": "<p>We use Greenhouse’s AI-powered Talent Matching tool to compare your application against our job requirements.</p>",
+  "include_ai_disclaimer": false,
+  "ai_opt_out_request_url": "http://app4.greenhouse.io/ai_opt_out_request/job_post/6277005004/ai_opt_out",
+  "compliance": [
+    {
+      "type": "eeoc",
+      "questions": [
+        {
+          "required": false,
+          "label": "VeteranStatus",
+          "fields": [
+            {
+              "name": "veteran_status",
+              "type": "multi_value_single_select",
+              "values": [
+                {
+                  "label": "I don't wish to answer",
+                  "value": "3"
+                },
+                {
+                  "label": "I identify as one or more of the classifications of a protected veteran",
+                  "value": "2"
+                },
+                {
+                  "label": "I am not a protected veteran",
+                  "value": "1"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "description": "&lt;p&gt;\n  If you believe you belong to any of the categories of protected veterans listed below, please indicate by making the appropriate selection.\n  As a government contractor subject to the Vietnam Era Veterans&#39; Readjustment Assistance Act (VEVRAA), we request this information in order to measure\n  the effectiveness of the outreach and positive recruitment efforts we undertake pursuant to VEVRAA. Classification of protected categories\n  is as follows:\n&lt;/p&gt;\n&lt;p&gt;A &quot;disabled veteran&quot; is one of the following: a veteran of the U.S. military, ground, naval or air service who is entitled to compensation (or who but for the receipt of military retired pay would be entitled to compensation) under laws administered by the Secretary of Veterans Affairs; or a person who was discharged or released from active duty because of a service-connected disability.&lt;/p&gt;\n&lt;p&gt;A &quot;recently separated veteran&quot; means any veteran during the three-year period beginning on the date of such veteran&#39;s discharge or release from active duty in the U.S. military, ground, naval, or air service.&lt;/p&gt;\n&lt;p&gt;An &quot;active duty wartime or campaign badge veteran&quot; means a veteran who served on active duty in the U.S. military, ground, naval or air service during a war, or in a campaign or expedition for which a campaign badge has been authorized under the laws administered by the Department of Defense.&lt;/p&gt;\n&lt;p&gt;An &quot;Armed forces service medal veteran&quot; means a veteran who, while serving on active duty in the U.S. military, ground, naval or air service, participated in a United States military operation for which an Armed Forces service medal was awarded pursuant to Executive Order 12985.&lt;/p&gt;\n"
+    },
+    {
+      "type": "eeoc",
+      "questions": [
+        {
+          "required": false,
+          "label": "Race",
+          "fields": [
+            {
+              "name": "race",
+              "type": "multi_value_single_select",
+              "values": [
+                {
+                  "label": "Decline To Self Identify",
+                  "value": "8"
+                },
+                {
+                  "label": "Two or More Races",
+                  "value": "7"
+                },
+                {
+                  "label": "Native Hawaiian or Other Pacific Islander",
+                  "value": "6"
+                },
+                {
+                  "label": "White",
+                  "value": "5"
+                },
+                {
+                  "label": "Hispanic or Latino",
+                  "value": "4"
+                },
+                {
+                  "label": "Black or African American",
+                  "value": "3"
+                },
+                {
+                  "label": "Asian",
+                  "value": "2"
+                },
+                {
+                  "label": "American Indian or Alaskan Native",
+                  "value": "1"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "required": false,
+          "label": "Gender",
+          "fields": [
+            {
+              "name": "gender",
+              "type": "multi_value_single_select",
+              "values": [
+                {
+                  "label": "Decline To Self Identify",
+                  "value": "3"
+                },
+                {
+                  "label": "Female",
+                  "value": "2"
+                },
+                {
+                  "label": "Male",
+                  "value": "1"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "description": "&lt;h3&gt;&lt;strong&gt;Voluntary Self-Identification&lt;/strong&gt;&lt;/h3&gt;&lt;br/&gt;&lt;p&gt;For government reporting purposes, we ask candidates to respond to the below self-identification survey.\nCompletion of the form is entirely voluntary. Whatever your decision, it will not be considered in the hiring\nprocess or thereafter. Any information that you do provide will be recorded and maintained in a\nconfidential file.&lt;/p&gt;\n\n&lt;p&gt;As set forth in Snorkel AI’s Equal Employment Opportunity policy,\nwe do not discriminate on the basis of any protected group status under any applicable law.&lt;/p&gt;\n"
+    }
+  ],
+  "demographic_questions": null,
+  "questions": [
+    {
+      "description": null,
+      "label": "First Name",
+      "required": true,
+      "fields": [
+        {
+          "name": "first_name",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Last Name",
+      "required": true,
+      "fields": [
+        {
+          "name": "last_name",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Preferred First Name",
+      "required": false,
+      "fields": [
+        {
+          "name": "preferred_name",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Email",
+      "required": true,
+      "fields": [
+        {
+          "name": "email",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Phone",
+      "required": true,
+      "fields": [
+        {
+          "name": "phone",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Resume/CV",
+      "required": true,
+      "fields": [
+        {
+          "name": "resume",
+          "type": "input_file",
+          "values": []
+        },
+        {
+          "name": "resume_text",
+          "type": "textarea",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Cover Letter",
+      "required": false,
+      "fields": [
+        {
+          "name": "cover_letter",
+          "type": "input_file",
+          "values": []
+        },
+        {
+          "name": "cover_letter_text",
+          "type": "textarea",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "LinkedIn Profile",
+      "required": true,
+      "fields": [
+        {
+          "name": "question_20884299004",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Website",
+      "required": false,
+      "fields": [
+        {
+          "name": "question_20884300004",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": "<p><strong>Personal Information Protection Notice for EU and UK Applicants</strong></p>\n<p><strong>1.&nbsp; Introduction</strong></p>\n<p><span style=\"font-weight: 400;\">Snorkel AI and its subsidiaries and affiliates (&ldquo;Company&rdquo; or &ldquo;We&rdquo;) [operate/may operate] in many different countries. Some of these countries have laws related to the collection, use, transfer and disclosure of the personal information of individuals, including applicants.&nbsp; We take these obligations very seriously and are committed to protecting the privacy of our current and former applicants.&nbsp;&nbsp;</span></p>\n<p><span style=\"font-weight: 400;\">The purpose of this Personal Information Protection Notice for EU and UK Applicants (&ldquo;Notice&rdquo;) is to give applicants who are based in the EU and UK, (&ldquo;EU and UK Applicants&rdquo;) information about: what personal information we collect; how we collect, use and disclose that information and the legal grounds for us doing this; and their rights in respect of their personal information.</span></p>\n<p><span style=\"font-weight: 400;\">Snorkel AI is the data controller of your personal information and is responsible for how your personal information is processed.&nbsp;</span></p>\n<p><span style=\"font-weight: 400;\">This Notice does not form part of your application or any future contract of employment and may be updated at any time.&nbsp; We will provide you with a revised Notice if we make any substantial updates.&nbsp; It is important you read this Notice, so that you are aware of how and why we are using your personal information.</span></p>\n<p><strong>2.&nbsp; What Information We Collect About EU and UK Applicants</strong></p>\n<p><span style=\"font-weight: 400;\">Before, during and after their application to the Company, including time spent on the Careers section of our website (located at https://snorkel.ai/company/ (&ldquo;Snorkel Careers&rdquo;) we may collect and process information about EU and UK Applicants.&nbsp; We refer to such information in this Notice as &ldquo;EU and UK Personal Information.&rdquo;&nbsp; We collect the following EU and UK Personal Information:</span></p>\n<ul>\n<li style=\"font-weight: 400;\" aria-level=\"1\"><strong>Personal Details:</strong><span style=\"font-weight: 400;\"> Name, home contact details (email, phone numbers, physical address) languages(s) spoken, gender, date of birth, national identification number, social security number, disability status, emergency contact information and photograph;</span></li>\n<li style=\"font-weight: 400;\" aria-level=\"1\"><strong>Documentation Required under Immigration Laws:</strong><span style=\"font-weight: 400;\"> Citizenship and passport data, details of residency or work permit;</span></li>\n<li style=\"font-weight: 400;\" aria-level=\"1\"><strong>Talent Management Information:</strong><span style=\"font-weight: 400;\"> Details contained in letters of application and resume/CV (previous employment background, education history, professional qualifications and memberships, language and other relevant skills, certification, certification expiration dates), information necessary to complete a background check, information relating to references such as referees&rsquo; names and contact details, details on performance management ratings, development programs planned and attended, e-learning programs, performance and development reviews, willingness to relocate, driver&rsquo;s license information, and information used to populate employee biographies;&nbsp;</span></li>\n<li style=\"font-weight: 400;\" aria-level=\"1\"><strong>Any other information you provide to us:</strong><span style=\"font-weight: 400;\"> such as current salary, desired salary, employment preferences; and</span></li>\n<li style=\"font-weight: 400;\" aria-level=\"1\"><strong>Sensitive Information:&nbsp; </strong><span style=\"font-weight: 400;\">EU and UK Personal Information revealing racial or ethnic origin, political opinions, religious or philosophical beliefs, or trade union membership, and the processing of genetic data or biometric data for the purpose of uniquely identifying a natural person, data concerning health or data concerning a person&rsquo;s sex life or sexual orientation, and criminal conviction data. Data concerning health may include your body temperature, health symptoms and other screening information in connection with the Company&rsquo;s health and safety plans and protocols, including screening required to access Company offices/facilities and other measures designed to prevent the transmission of COVID-19 or other infectious diseases.&nbsp;</span></li>\n</ul>\n<p><span style=\"font-weight: 400;\">We ask that you avoid submitting Sensitive Information, unless such information is legally required and/or the Company requests you to submit such information.</span></p>\n<p><span style=\"font-weight: 400;\">Any information you submit through the Careers Site must be true, complete and not misleading.&nbsp; Submitting inaccurate, incomplete or misleading information may lead to a rejection of your application during the recruitment process or disciplinary action including immediate termination of your employment.&nbsp; In addition, it is your responsibility to ensure that the information you submit does not violate any third party&rsquo;s rights.</span></p>\n<p><span style=\"font-weight: 400;\">If you provide us with personal information of a referee or any other individual as part of your application, it is your responsibility to obtain consent from that individual prior to providing the information to us. </span></p>\n<p><strong>3.&nbsp; Sources of EU</strong> <strong>and UK Personal Information</strong></p>\n<p><span style=\"font-weight: 400;\">We collect EU and UK Personal Information from the following sources:&nbsp;</span></p>\n<ul>\n<li style=\"font-weight: 400;\" aria-level=\"1\"><strong>EU and UK</strong> <strong>Applicants:</strong><span style=\"font-weight: 400;\"> in person, online, by telephone, or in written correspondence and forms;</span></li>\n<li style=\"font-weight: 400;\" aria-level=\"1\"><strong>Third-party websites:</strong><span style=\"font-weight: 400;\"> where you can apply for jobs at the Company;</span></li>\n<li style=\"font-weight: 400;\" aria-level=\"1\"><strong>Previous employers and other referees: </strong><span style=\"font-weight: 400;\">in the form of employment references;</span></li>\n<li style=\"font-weight: 400;\" aria-level=\"1\"><strong>Background and credit check vendors</strong><span style=\"font-weight: 400;\">: as part of the recruitment process;</span></li>\n<li style=\"font-weight: 400;\" aria-level=\"1\"><strong>Employment agencies and recruiters</strong><span style=\"font-weight: 400;\">; and</span></li>\n<li style=\"font-weight: 400;\" aria-level=\"1\"><strong>Providers of sanctions and &ldquo;politically exposed persons&rdquo; screening lists.</strong></li>\n</ul>\n<p><strong>4.&nbsp; How we use and disclose EU and UK Personal Information</strong></p>\n<p><span style=\"font-weight: 400;\">Legal Basis for Processing</span></p>\n<p><span style=\"font-weight: 400;\">We will only use EU and UK Personal Information when the law allows us to.&nbsp; Most commonly, we will use your EU and UK Personal Information in the following circumstances:&nbsp;</span></p>\n<ul>\n<li style=\"font-weight: 400;\" aria-level=\"1\"><span style=\"font-weight: 400;\">where it is necessary in order to take steps at your request prior to entering into an employment contract;&nbsp;</span></li>\n<li style=\"font-weight: 400;\" aria-level=\"1\"><span style=\"font-weight: 400;\">where it is necessary to comply with a legal obligation (including, in respect of Sensitive Information,&nbsp; obligations under employment law) on us; and</span></li>\n<li style=\"font-weight: 400;\" aria-level=\"1\"><span style=\"font-weight: 400;\">where it is necessary for our legitimate interests (or those of a third party) and your interests and fundamental rights do not override those interests.&nbsp; For example, the Company has a legitimate interest in conducting certain background checks on applicants to ensure that it is offering employment to those individuals whom it considers are most likely to be successful when working for the Company.</span></li>\n</ul>\n<p><span style=\"font-weight: 400;\">We may also use your EU and UK Personal Information in the following situations, which are likely to be rare:</span></p>\n<ul>\n<li style=\"font-weight: 400;\" aria-level=\"1\"><span style=\"font-weight: 400;\">where it is necessary to protect your (or someone else's) vital interests (and, in the case of Sensitive Information, where you are incapable of consenting);</span></li>\n<li style=\"font-weight: 400;\" aria-level=\"1\"><span style=\"font-weight: 400;\">where it is necessary for us to defend, prosecute or make a claim against you, us or a third party; and</span></li>\n<li style=\"font-weight: 400;\" aria-level=\"1\"><span style=\"font-weight: 400;\">in the case of Sensitive Information, where you have made the information public.</span></li>\n</ul>\n<p><span style=\"font-weight: 400;\">In particular, we may use your Sensitive Information, such as health/medical information, in order to accommodate a disability or illness during the recruitment process, and reduce the risk of transmission of COVID-19 or other infectious diseases should you be visiting the Company offices, your diversity-related EU and UK Personal Information (such as race or ethnicity) in order to comply with legal obligations relating to diversity and anti-discrimination, and your criminal conviction data only where it is appropriate (given the role for which you are applying) and we are legally able to do so.</span></p>\n<p><span style=\"text-decoration: underline;\"><span style=\"font-weight: 400;\">Purposes of Processing</span></span></p>\n<p><span style=\"font-weight: 400;\">We process EU and UK Personal Information for the following purposes:</span></p>\n<ul>\n<li style=\"font-weight: 400;\" aria-level=\"1\"><strong>Managing Workforce:</strong><span style=\"font-weight: 400;\"> Managing recruitment and assessing your suitability, capabilities and qualifications for a job with us, processing your application and performing background checks if we offer you a job, such as credit checks, anti-fraud checks and checks to prevent fraud and money laundering;</span></li>\n<li style=\"font-weight: 400;\" aria-level=\"1\"><strong>Communications: </strong><span style=\"font-weight: 400;\">Facilitating communication with you regarding your application;&nbsp;</span></li>\n<li style=\"font-weight: 400;\" aria-level=\"1\"><strong>Taking legal action: </strong><span style=\"font-weight: 400;\">Pursuing legal rights and remedies, defending litigation and managing any internal complaints or claims, conducting investigations and complying with internal policies and procedures; and</span></li>\n<li style=\"font-weight: 400;\" aria-level=\"1\"><strong>Compliance and safety:</strong><span style=\"font-weight: 400;\"> Complying with legal (including, in respect of Sensitive Information, obligations under employment law) and other requirements, such as record-keeping and reporting obligations, conducting audits, compliance with government inspections and other requests from government or other public authorities, responding to legal process such as subpoenas. This includes complying with applicable public health guidelines and requirements related to the prevention and control of COVID-19 or other infectious diseases, as well as ensuring the health and safety of employees by controlling access to and monitoring our physical premises (e.g. by requiring health screenings to access Company offices/facilities).</span></li>\n</ul>\n<p><span style=\"font-weight: 400;\">There may be more than one purpose that justifies our use of your EU and UK Personal Information in any particular circumstance.</span></p>\n<p><span style=\"font-weight: 400;\">We will only use your EU and UK Personal Information for the purposes for which we collected it, unless we reasonably consider that we need to use it for another reason and that reason is compatible with the original purpose.&nbsp; If we need to use your EU and UK Personal Information for an unrelated purpose, we will notify you and explain the legal basis which allows us to do so.</span></p>\n<p><span style=\"font-weight: 400;\">If you fail to provide certain EU and UK Personal Information when requested, we may not be able to review your application, or we may be prevented from complying with our legal obligations.</span></p>\n<p><span style=\"text-decoration: underline;\"><span style=\"font-weight: 400;\">Disclosures to third parties</span></span></p>\n<p><span style=\"font-weight: 400;\">We share EU and UK Personal Information with the following unaffiliated third parties:</span></p>\n<ul>\n<li style=\"font-weight: 400;\" aria-level=\"1\"><strong>Service Providers:</strong><span style=\"font-weight: 400;\"> Companies that provide products and services to the Company such as human resources services, IT systems suppliers and support and background check providers, recruiters and headhunters, and hosting service providers; and</span></li>\n<li style=\"font-weight: 400;\" aria-level=\"1\"><strong>Public and Governmental Authorities:</strong><span style=\"font-weight: 400;\"> Entities that regulate or have jurisdiction over the Company such as regulatory authorities, public bodies, and judicial bodies, including to meet national security or law enforcement requirements.</span></li>\n</ul>\n<p><strong>5.&nbsp; Transfer of EU and UK Personal Information</strong></p>\n<p><span style=\"font-weight: 400;\">The Company may disclose EU and UK Personal Information throughout the world to fulfill the purposes described above. This may include transferring EU and UK Personal Information to other countries (including countries other than where an EU or UK Applicant is based and located outside the European Economic Area (&ldquo;EEA&rdquo;) and UK) that have different data protection regimes and which are not deemed to provide an adequate level of protection for EU and UK Personal Information. To ensure that EU and UK Personal Information is sufficiently protected when transferred outside the EEA and UK the Company has put in place protective measures. Further information regarding the Company&rsquo;s protective measures is available from our Data Protection Officer.</span></p>\n<p><strong>6. Data Security</strong></p>\n<p><span style=\"font-weight: 400;\">The Company will take appropriate measures to protect EU and UK Personal Information that are consistent with applicable privacy and data security laws and regulations, including requiring service providers to use appropriate measures to protect the confidentiality and security of EU and UK Personal Information.</span></p>\n<p><span style=\"font-weight: 400;\">Access to EU and UK Personal Information within the Company will be limited to those who have a need to know the information for the purposes described above, and may include personnel in HR, IT, Compliance, Legal, Finance and Accounting.&nbsp; Such personnel will generally have access to EU and UK Applicants&rsquo; business contact information such as name, desired position, telephone number, postal address and email address.</span></p>\n<p><span style=\"font-weight: 400;\">The Company has put in place procedures to deal with any suspected data security breach and will notify you and any applicable regulator of a suspected breach of your EU </span><span style=\"font-weight: 400;\">and UK </span><span style=\"font-weight: 400;\">Personal Information where we are legally required to do so.</span></p>\n<p><strong>7.&nbsp; Data Retention</strong></p>\n<p><span style=\"font-weight: 400;\">The Company&rsquo;s retention periods for EU and UK Personal Information are based on business needs and legal requirements.&nbsp; We retain EU and UK Personal Information for as long as is necessary for the processing purpose(s) for which the information was collected, as set out in this Notice, and any other permissible, related purposes. For example, we may retain certain information to comply with regulatory requirements regarding the retention of such data, or in the event a litigation hold is imposed.&nbsp; When EU and UK Personal Information is no longer needed, we [either irreversibly anonymise the data (and we may further retain and use the anonymized information) or] securely destroy the data. [For more information on specific retention periods, please refer to the Company&rsquo;s Data Retention Policy].</span></p>\n<p><strong>8.&nbsp; Data Accuracy&nbsp;</strong></p>\n<p><span style=\"font-weight: 400;\">The Company will take reasonable steps to ensure that the EU and UK Personal Information processed is reliable for its intended use and is accurate and complete for carrying out the purposes described in this Notice.&nbsp; </span></p>\n<p><strong>9.&nbsp; Automated Decisions</strong></p>\n<p><span style=\"font-weight: 400;\">The Company does not envisage that you will be subject to decisions that will have a significant impact on you based solely on automated decision-making.&nbsp; The Company will notify you in writing if this position changes.</span></p>\n<p><strong>10.&nbsp; Your Rights</strong></p>\n<p><span style=\"font-weight: 400;\">You have the right, in certain circumstances, to object to the processing of your EU and UK Personal Information.&nbsp; You can exercise this right by contacting Liz Sweet, VP of People at liz.sweet@snorkel.ai.&nbsp;&nbsp;</span></p>\n<p><span style=\"font-weight: 400;\">You also have the right, in certain circumstances, to access your EU and UK Personal Information, to correct inaccurate EU and UK Personal Information, to have your EU and UK Personal Information erased, to restrict the processing of your EU and UK Personal Information, to receive the EU and UK Personal Information you have provided to the Company in a structured, commonly used and machine-readable format for onward transmission, and to object to automated decision-making.&nbsp; If you wish to exercise any of these rights, please contact Liz Sweet, VP of People at liz.sweet@snorkel.ai.&nbsp; Please note that certain EU and UK Personal Information may be exempt from such access, correction, erasure, restriction and portability requests in accordance with applicable data protection laws or other laws and regulations.</span></p>\n<p><span style=\"font-weight: 400;\">You also can file a complaint with your local data protection supervisory authority.&nbsp; Please contact Liz Sweet, VP of People at liz.sweet@snorkel.ai for details of the relevant authority.</span></p>\n<p><strong>11.&nbsp; Your Obligations</strong></p>\n<p><span style=\"font-weight: 400;\">You should keep your EU and UK Personal Information up to date and inform us of any significant changes to your EU and UK Personal Information.&nbsp; &nbsp; &nbsp;</span></p>\n<p><strong>12.&nbsp; Questions or Complaints</strong></p>\n<p><span style=\"font-weight: 400;\">Please contact the VP of People, Liz Sweet at liz.sweet@snorkel.ai with any questions or complaints regarding this Notice or the Company&rsquo;s privacy practices.</span></p>\n<p><span style=\"text-decoration: underline;\"><strong>Applicant&rsquo;s Acknowledgment</strong></span></p>\n<p><span style=\"font-weight: 400;\">I acknowledge that I have received a copy of the Company&rsquo;s Personal Information Protection Notice for EU and UK Applicants and that I have read and understood it.</span></p>",
+      "label": "GDPR Disclosure",
+      "required": true,
+      "fields": [
+        {
+          "name": "question_20884301004",
+          "type": "multi_value_single_select",
+          "values": [
+            {
+              "label": "Acknowledge/Confirm",
+              "value": 165352846004
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Current Company",
+      "required": true,
+      "fields": [
+        {
+          "name": "question_20884302004",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Will you require sponsorship or other assistance or support to be authorized to, or otherwise, work from the US?",
+      "required": true,
+      "fields": [
+        {
+          "name": "question_20884303004",
+          "type": "multi_value_single_select",
+          "values": [
+            {
+              "label": "Yes",
+              "value": 1
+            },
+            {
+              "label": "No",
+              "value": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Your authorization to work in the country where you live:",
+      "required": true,
+      "fields": [
+        {
+          "name": "question_20884304004",
+          "type": "multi_value_single_select",
+          "values": [
+            {
+              "label": "I am authorized to work in the US due to my nationality.",
+              "value": 165352847004
+            },
+            {
+              "label": "I am authorized to work in the US based on a valid work permit and do NOT need a company to sponsor my visa.",
+              "value": 165352848004
+            },
+            {
+              "label": "I am authorized to work in the US based on a valid work permit and require a company to sponsor my visa.",
+              "value": 165352849004
+            },
+            {
+              "label": "I am not authorized to work in the US and require visa support.",
+              "value": 165352850004
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Legal First Name",
+      "required": true,
+      "fields": [
+        {
+          "name": "question_20884305004",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Legal Last Name",
+      "required": true,
+      "fields": [
+        {
+          "name": "question_20884306004",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Where do you currently reside? (City, State)",
+      "required": true,
+      "fields": [
+        {
+          "name": "question_20884307004",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    }
+  ],
+  "location_questions": [
+    {
+      "description": null,
+      "label": "Longitude",
+      "required": true,
+      "fields": [
+        {
+          "name": "longitude",
+          "type": "input_hidden",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Latitude",
+      "required": true,
+      "fields": [
+        {
+          "name": "latitude",
+          "type": "input_hidden",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": null,
+      "label": "Location",
+      "required": true,
+      "fields": [
+        {
+          "name": "location",
+          "type": "input_text",
+          "values": []
+        }
+      ]
+    }
+  ]
+}
